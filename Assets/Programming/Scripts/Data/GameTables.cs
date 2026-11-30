@@ -21,6 +21,7 @@ public static class GameTables
     public const string FLOOR_KEY_JSON_PATH = "Assets/Planning/FloorKey.json";
     public const string ENHANCE_MATERIAL_JSON_PATH = "Assets/Planning/EnhanceMaterial.json";
     public const string SELLABLE_JSON_PATH = "Assets/Planning/Sellable.json";
+    public const string LOCALIZATION_JSON_PATH = "Assets/Planning/Localization.json";
 
     private static Dictionary<string, WeaponRow> weaponRows = null;
     private static Dictionary<string, ArmorRow> armorRows = null;
@@ -35,6 +36,7 @@ public static class GameTables
     private static Dictionary<string, FloorKeyRow> floorKeyRows = null;
     private static Dictionary<string, EnhanceMaterialRow> enhanceMaterialRows = null;
     private static Dictionary<string, SellableRow> sellableRows = null;
+    private static Dictionary<string, LocalizationRow> localizationRows = null;   // 한글 이름과 설명
     private static bool bLoadAttempted = false;   // 실패 시 매 조회마다 재시도 방지
 
     // 없는 ID 경고는 ID 마다 1번만
@@ -149,6 +151,7 @@ public static class GameTables
         floorKeyRows = null;
         enhanceMaterialRows = null;
         sellableRows = null;
+        localizationRows = null;
         bLoadAttempted = false;
     }
 
@@ -248,6 +251,46 @@ public static class GameTables
         return new SellableRow();
     }
 
+    // 아이템 한글 테이블 (ItemDataRegistry.Awake 에서 Load 다음에 호출)
+    public static void LoadLocalization(TextAsset _localizationJson)
+    {
+        if (_localizationJson == null)
+        {
+            Debug.LogError("[GameTables] Localization JSON 이 연결되지 않아 아이템 이름이 영문으로 나옵니다. GameCore 의 ItemDataRegistry 를 확인하세요.");
+            return;
+        }
+
+        localizationRows = new Dictionary<string, LocalizationRow>();
+        foreach (LocalizationRow row in JsonUtility.FromJson<LocalizationTable>(_localizationJson.text).rows)
+        {
+            localizationRows[row.Id] = row;
+        }
+    }
+
+    // 표시용 이름 (한글 행이 없으면 기본 테이블의 영문)
+    public static string GetLocalizedName(ItemRow _row)
+    {
+        EnsureLoaded();
+        LocalizationRow loc = null;
+        if (localizationRows != null && localizationRows.TryGetValue(_row.Id, out loc) == true)
+        {
+            return loc.Name;
+        }
+        return _row.Name;
+    }
+
+    // 표시용 설명 (한글 행이 없으면 기본 테이블의 영문)
+    public static string GetLocalizedDescription(ItemRow _row)
+    {
+        EnsureLoaded();
+        LocalizationRow loc = null;
+        if (localizationRows != null && localizationRows.TryGetValue(_row.Id, out loc) == true)
+        {
+            return loc.Description;
+        }
+        return _row.Description;
+    }
+
     public static float[] EnhanceSuccessRates
     {
         get
@@ -317,6 +360,7 @@ public static class GameTables
              UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(FLOOR_KEY_JSON_PATH),
              UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(ENHANCE_MATERIAL_JSON_PATH),
              UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(SELLABLE_JSON_PATH));
+        LoadLocalization(UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(LOCALIZATION_JSON_PATH));
 #endif
     }
 

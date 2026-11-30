@@ -43,6 +43,7 @@ public class ItemDataRegistry : MonoBehaviour
         GameTables.Load(weaponTableJson, armorTableJson, enhanceTableJson, setBonusTableJson, setEffectTableJson,
                         consumableTableJson, relicTableJson,
                         resourceTableJson, floorKeyTableJson, enhanceMaterialTableJson, sellableTableJson);
+        GameTables.LoadLocalization(localizationTableJson);
         BuildDictionary();
     }
 
@@ -60,6 +61,8 @@ public class ItemDataRegistry : MonoBehaviour
     [SerializeField] private TextAsset floorKeyTableJson = null;
     [SerializeField] private TextAsset enhanceMaterialTableJson = null;
     [SerializeField] private TextAsset sellableTableJson = null;
+    [Tooltip("아이템 한글 이름과 설명 (Assets/Planning/Localization.json)")]
+    [SerializeField] private TextAsset localizationTableJson = null;
 
     // ─────────────────────── 등록 목록 ───────────────────────
 

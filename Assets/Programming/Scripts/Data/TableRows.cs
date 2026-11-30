@@ -3,6 +3,8 @@
 ///
 /// Tables/*.xlsx 의 1행 키와 필드 이름이 같아야 한다 (TableConverterMenu 가 이름으로 대조)
 /// 변환된 JSON 은 Assets/Planning 에 있고 GameTables 가 불러온다
+/// enum, bool 열은 엑셀에 번호로 입력하고 번호의 뜻은 Tables/Define.xlsx 에 둔다 (변환기가 이름으로 바꿈)
+/// 아이템 Name, Description 은 영문이고 한글은 Tables/Localization.xlsx 에 둔다
 /// </summary>
 
 // 아이템 공통 열
@@ -10,6 +12,7 @@
 public class ItemRow
 {
     public string     Id = "";
+    public int        nIndex = 0;     // 분류별 구간 번호 (무기 1001~)
     public string     Name = "";
     public string     Description = "";
     public ItemRarity Rarity = ItemRarity.Common;
@@ -119,6 +122,15 @@ public class SellableRow : ItemRow
 {
 }
 
+// Localization.xlsx (아이템 한글 이름과 설명, Id 는 아이템 테이블과 같음)
+[System.Serializable]
+public class LocalizationRow
+{
+    public string Id = "";
+    public string Name = "";
+    public string Description = "";
+}
+
 // JsonUtility 용 감싸기 (최상위 배열을 직접 읽지 못함)
 [System.Serializable]
 public class WeaponTable
@@ -184,4 +196,10 @@ public class EnhanceMaterialTable
 public class SellableTable
 {
     public SellableRow[] rows = new SellableRow[0];
+}
+
+[System.Serializable]
+public class LocalizationTable
+{
+    public LocalizationRow[] rows = new LocalizationRow[0];
 }

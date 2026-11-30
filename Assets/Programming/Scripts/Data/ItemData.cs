@@ -56,8 +56,9 @@ public class ItemData : ScriptableObject
     }
 
     // 테이블 행이 있으면 테이블 값, 없으면 인스펙터 값
-    private string     NameValue        => GetTableRow() != null ? GetTableRow().Name : _itemName;
-    private string     DescriptionValue => GetTableRow() != null ? GetTableRow().Description : _description;
+    // 이름과 설명은 Localization 테이블의 한글 (기본 테이블은 영문)
+    private string     NameValue        => GetTableRow() != null ? GameTables.GetLocalizedName(GetTableRow()) : _itemName;
+    private string     DescriptionValue => GetTableRow() != null ? GameTables.GetLocalizedDescription(GetTableRow()) : _description;
     private ItemRarity RarityValue      => GetTableRow() != null ? GetTableRow().Rarity : _rarity;
     private int        WidthValue       => GetTableRow() != null ? GetTableRow().nWidth : _inventoryWidth;
     private int        HeightValue      => GetTableRow() != null ? GetTableRow().nHeight : _inventoryHeight;
