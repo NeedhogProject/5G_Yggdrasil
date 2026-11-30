@@ -434,6 +434,7 @@ GameObject:
   - component: {fileID: 6494510846120516619}
   - component: {fileID: 6963032750502521354}
   - component: {fileID: 5077407390061007071}
+  - component: {fileID: 4506524488639964428}
   m_Layer: 9
   m_Name: Enemy_Darkness
   m_TagString: Enemy
@@ -744,6 +745,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NetworkEnemy
   _Health: 0
   _MaxHealth: 0
+--- !u!114 &4506524488639964428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 416181612846535914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 879b721b9e0e8f640b6c362e21986447, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackAnimator
+  attackParameterName: IsAttacking
 --- !u!1 &919132149155446097
 GameObject:
   m_ObjectHideFlags: 0

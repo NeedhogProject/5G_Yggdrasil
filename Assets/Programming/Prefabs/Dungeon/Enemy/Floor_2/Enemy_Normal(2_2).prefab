@@ -251,6 +251,7 @@ GameObject:
   - component: {fileID: 3653633499968061546}
   - component: {fileID: 8350679892917842763}
   - component: {fileID: 8861782687297535042}
+  - component: {fileID: 4305511561050239212}
   m_Layer: 9
   m_Name: Enemy_Normal(2_2)
   m_TagString: Enemy
@@ -639,6 +640,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NetworkEnemy
   _Health: 0
   _MaxHealth: 0
+--- !u!114 &4305511561050239212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6103401226807309565}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 879b721b9e0e8f640b6c362e21986447, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackAnimator
+  attackParameterName: IsAttacking
 --- !u!1 &7793765603143891439
 GameObject:
   m_ObjectHideFlags: 0

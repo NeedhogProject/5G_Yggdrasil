@@ -3,6 +3,7 @@
 // 메뉴: Yggdrasil > 타이틀 방 코드 창 만들기 (Title 씬을 연 상태에서 실행)
 // 이미 연결된 칸은 건드리지 않고, 비어 있는 칸만 채운다. 만든 창은 꺼진 상태로 둔다.
 // Multi Play Button 칸이 비어 있으면 같은 Canvas 안의 "Multi Play Button" 오브젝트를 찾아 연결한다.
+// 창에 EscapeButtonClick 을 붙여 ESC 로 취소 버튼을 누르게 하고, PauseMenuManager 감시 목록에 JoinPanel 을 넣는다.
 // 실행 후 Ctrl+Z 로 되돌릴 수 있고, 씬 저장(Ctrl+S)은 직접 해야 한다.
 // 담당: 김보민
 
@@ -101,6 +102,24 @@ public static class TitleJoinPanelBuilder
         Undo.RecordObject(titleUI, "방 코드 창 연결");
         so.ApplyModifiedProperties();
 
+        // ESC 로 취소 버튼을 누르게 (없을 때만 붙인다)
+        Button cancelButton = so.FindProperty("joinCancelButton").objectReferenceValue as Button;
+        EscapeButtonClick escClick = panel.GetComponent<EscapeButtonClick>();
+        if (escClick == null)
+        {
+            escClick = Undo.AddComponent<EscapeButtonClick>(panel);
+        }
+        SerializedObject escSo = new SerializedObject(escClick);
+        SerializedProperty escTarget = escSo.FindProperty("targetButton");
+        if (escTarget.objectReferenceValue == null && cancelButton != null)
+        {
+            escTarget.objectReferenceValue = cancelButton;
+            escSo.ApplyModifiedProperties();
+        }
+
+        // ESC 를 누를 때 설정창이 같이 열리지 않도록 PauseMenuManager 감시 목록에 창 이름 추가
+        bool bWatched = AddWatchedPanelName(PANEL_NAME);
+
         // 처음에는 꺼진 상태 (코드가 열고 닫음)
         if (panel.activeSelf == true)
         {
@@ -114,8 +133,39 @@ public static class TitleJoinPanelBuilder
 
         string sMulti = multiProp.objectReferenceValue != null ? "연결됨" : "못 찾음 (직접 끌어다 넣어 주세요)";
         string sPanel = bCreated == true ? "새로 만듦" : "기존 창 사용";
+        string sWatched = bWatched == true ? "등록됨" : "PauseMenuManager 를 못 찾음 (직접 추가해 주세요)";
         EditorUtility.DisplayDialog("방 코드 창 만들기",
-            "방 코드 창: " + sPanel + "\n멀티 버튼: " + sMulti + "\n\n씬을 저장(Ctrl+S)해 주세요.", "확인");
+            "방 코드 창: " + sPanel + "\n멀티 버튼: " + sMulti + "\nESC 닫기: 연결됨\nESC 감시 목록: " + sWatched + "\n\n씬을 저장(Ctrl+S)해 주세요.", "확인");
+    }
+
+    // PauseMenuManager 의 watchedPanelNames 에 이름이 없으면 추가 (찾았으면 true)
+    private static bool AddWatchedPanelName(string panelName)
+    {
+        PauseMenuManager pause = Object.FindFirstObjectByType<PauseMenuManager>(FindObjectsInactive.Include);
+        if (pause == null)
+        {
+            return false;
+        }
+
+        SerializedObject pauseSo = new SerializedObject(pause);
+        SerializedProperty list = pauseSo.FindProperty("watchedPanelNames");
+        if (list == null)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < list.arraySize; i++)
+        {
+            if (list.GetArrayElementAtIndex(i).stringValue == panelName)
+            {
+                return true;
+            }
+        }
+
+        list.arraySize = list.arraySize + 1;
+        list.GetArrayElementAtIndex(list.arraySize - 1).stringValue = panelName;
+        pauseSo.ApplyModifiedProperties();
+        return true;
     }
 
     // 창 전체를 만든다 (어두운 배경, 가운데 상자, 제목, 입력칸, 안내 문구, 참가/취소 버튼)
