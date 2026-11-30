@@ -286,6 +286,7 @@ MonoBehaviour:
   prefabExplosionVFX: {fileID: 5317235796158255444, guid: 009f4b17f059d4e42b97ae83010bb75a, type: 3}
   prefabTornadoVFX: {fileID: 1083087538061143601, guid: 9ad15344fa2d9e640b535bd2929129c8, type: 3}
   prefabShieldVFX: {fileID: 7092718523648001082, guid: 34da3a88cc7e2d14d9ee44833f1e913c, type: 3}
+  prefabStunVFX: {fileID: 7185828865611005295, guid: 00e0441bb62e40042a81711f14ef8c7a, type: 3}
 --- !u!114 &8208367483789042878
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -300,6 +301,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHitDeathAnimator
   hitTrigger: Attacked
   deathTrigger: Death
+  attackStateName: Attack
   minHitDamage: 1
   hitCooldown: 0.4
 --- !u!1 &4525919307855606178
