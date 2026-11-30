@@ -12607,6 +12607,7 @@ GameObject:
   m_Component:
   - component: {fileID: 393974855}
   - component: {fileID: 393974854}
+  - component: {fileID: 393974856}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -12643,6 +12644,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &393974856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 393974853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab18e7a4e99fa2f43b9b4002704031ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DebugGiveSetArmor
+  dataHelmet: {fileID: 11400000, guid: 0428ffc72e908c447bb983be6de3a781, type: 2}
+  dataChest: {fileID: 11400000, guid: 787b3d3f1eecb4346aa2f25ddb5f8efe, type: 2}
+  dataLegs: {fileID: 11400000, guid: a637f4866bcdc0546ad3ae5cda39cf5d, type: 2}
+  dataBoots: {fileID: 11400000, guid: ef49df8c0b37d1144bc70c68bf3dcb0e, type: 2}
+  keyFire: 31
+  keyWater: 37
+  keyWind: 19
+  keyEarth: 32
+  keyDarkness: 34
 --- !u!1 &395055834
 GameObject:
   m_ObjectHideFlags: 0
