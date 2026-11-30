@@ -12660,11 +12660,11 @@ MonoBehaviour:
   dataChest: {fileID: 11400000, guid: 787b3d3f1eecb4346aa2f25ddb5f8efe, type: 2}
   dataLegs: {fileID: 11400000, guid: a637f4866bcdc0546ad3ae5cda39cf5d, type: 2}
   dataBoots: {fileID: 11400000, guid: ef49df8c0b37d1144bc70c68bf3dcb0e, type: 2}
-  keyFire: 1
-  keyWater: 3
-  keyWind: 2
-  keyEarth: 31
-  keyDarkness: 37
+  keyFire: 31
+  keyWater: 37
+  keyWind: 19
+  keyEarth: 32
+  keyDarkness: 34
 --- !u!1 &395055834
 GameObject:
   m_ObjectHideFlags: 0
