@@ -204,6 +204,35 @@ public static class SaveSystem
         }
     }
 
+    /// <summary>저장 파일 삭제 (다음 싱글 플레이를 새 캐릭터로 마을에서 시작하게 함)</summary>
+    public static void DeleteSave()
+    {
+        if (HasSave == false)
+        {
+            Debug.Log("[SaveSystem] 지울 저장 파일이 없음");
+            return;
+        }
+
+        File.Delete(SavePath);
+        Debug.Log("[SaveSystem] 저장 파일 삭제: " + SavePath);
+    }
+
+#if UNITY_EDITOR
+    // 에디터 상단 메뉴 Yggdrasil 에서 저장 파일 삭제 (테스트용)
+    [UnityEditor.MenuItem("Yggdrasil/저장 파일 삭제")]
+    private static void DeleteSaveMenu()
+    {
+        DeleteSave();
+    }
+
+    // 에디터 상단 메뉴 Yggdrasil 에서 저장 파일이 있는 폴더 열기 (테스트용)
+    [UnityEditor.MenuItem("Yggdrasil/저장 폴더 열기")]
+    private static void OpenSaveFolderMenu()
+    {
+        UnityEditor.EditorUtility.RevealInFinder(Application.persistentDataPath);
+    }
+#endif
+
     /// <summary>창고 복원 — 씬 로드 전 GameManager.ContinueGame 에서 호출</summary>
     public static void ApplyStorage(SaveData _data)
     {

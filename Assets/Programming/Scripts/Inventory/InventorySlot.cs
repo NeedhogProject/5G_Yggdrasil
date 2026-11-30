@@ -470,6 +470,13 @@ public class InventorySlot : MonoBehaviour,
             return;
         }
 
+        // 창고가 열려 있으면 Ctrl + 우클릭: 인벤 아이템은 창고로, 창고 아이템은 인벤으로 바로 옮긴다
+        if (IsCtrlHeld() == true && StorageUI.Instance != null && StorageUI.Instance.IsOpen == true)
+        {
+            TryQuickMoveToOtherContainer();
+            return;
+        }
+
         // 창고 슬롯에서는 우클릭(장착/판매)을 막는다.
         // 창고 아이템을 우클릭하면 장착되면서 인벤토리에 인스턴스가 추가되어 복제가 발생한다.
         if (container == SlotContainer.Storage)
@@ -484,22 +491,13 @@ public class InventorySlot : MonoBehaviour,
             source = ownerSlot;
         }
 
-        // 상점이 판매 모드면 우클릭: 1개씩 판매창에 담고, Shift+우클릭이면 수량 선택창을 연다
+        // 상점이 판매 모드면 우클릭으로 판매창에 1개씩 담는다 (판매 버튼으로 담긴 것 전부 판매)
         // (판매창에서 빼기는 담긴 카드를 좌클릭)
         if (container == SlotContainer.Inventory && ShopSystem.Instance != null && ShopSystem.Instance.IsOpen == true && ShopSystem.Instance.IsSellMode == true)
         {
             if (source.currentItem != null)
             {
-                if (IsShiftHeld() == true)
-                {
-                    // Shift + 우클릭: 담을 수량을 직접 고른다
-                    ShopSystem.Instance.OpenSellConfirm(source);
-                }
-                else
-                {
-                    // 우클릭: 판매창에 1개 담기 (이미 담겨 있으면 1개 추가)
-                    ShopSystem.Instance.StageForSale(source);
-                }
+                ShopSystem.Instance.StageForSale(source);
             }
             return;
         }
@@ -516,6 +514,58 @@ public class InventorySlot : MonoBehaviour,
         {
             InventorySystem.Instance?.UseItem(source.currentItem, source.CurrentInstance);
         }
+    }
+
+    // 인벤과 창고 사이 빠른 이동 (Ctrl + 우클릭). 받는 쪽 빈 자리에 자동으로 넣는다
+    private void TryQuickMoveToOtherContainer()
+    {
+        if (InventorySystem.Instance == null || StorageUI.Instance == null)
+        {
+            return;
+        }
+
+        // 보조 칸이면 주인 슬롯 기준
+        InventorySlot source = this;
+        if (ownerSlot != null && ownerSlot != this)
+        {
+            source = ownerSlot;
+        }
+
+        ItemInstance instance = source.CurrentInstance;
+        if (instance == null)
+        {
+            Debug.LogWarning("[InventorySlot] 인스턴스 없는 아이템은 옮길 수 없습니다.");
+            return;
+        }
+
+        // 판매창에 담긴 아이템은 옮기지 않는다
+        if (source.IsSaleMarked == true)
+        {
+            return;
+        }
+
+        bool bFromStorage = container == SlotContainer.Storage;
+        bool bAdded = false;
+        if (bFromStorage == true)
+        {
+            bAdded = InventorySystem.Instance.AddItem(instance);
+        }
+        else
+        {
+            bAdded = StorageUI.Instance.AddToStorageData(instance);
+        }
+
+        if (bAdded == false)
+        {
+            Debug.Log("[InventorySlot] 받는 쪽에 빈 자리가 없어 옮기지 않습니다.");
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlaySFX(SFXClip.UIError);
+            }
+            return;
+        }
+
+        RemoveFromContainer(bFromStorage, source, instance);
     }
 
     // Ctrl 키가 눌려 있는지

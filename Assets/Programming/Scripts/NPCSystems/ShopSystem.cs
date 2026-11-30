@@ -241,11 +241,13 @@ public class ShopSystem : MonoBehaviour
             menuTalkButton.onClick.AddListener(OnMenuTalkClicked);
         }
 
-        if (confirmSellButton != null)
+        // 판매 확인 팝업 버튼과 같은 버튼이 연결돼 있으면 전체 판매/전체 취소를 붙이지 않는다
+        // (붙이면 팝업의 판매가 담긴 것 전부를 팔고, 취소가 담긴 것 전부를 풀어버린다)
+        if (confirmSellButton != null && confirmSellButton != confirmSellSingleButton)
         {
             confirmSellButton.onClick.AddListener(ConfirmSell);
         }
-        if (cancelSellButton != null)
+        if (cancelSellButton != null && cancelSellButton != cancelSellSingleButton)
         {
             cancelSellButton.onClick.AddListener(CancelSell);
         }
@@ -302,8 +304,15 @@ public class ShopSystem : MonoBehaviour
         SwitchTab(ShopTab.Buy);
     }
 
+    // 판매 버튼: 판매 화면이 아니면 판매 화면으로 전환, 이미 판매 화면이면 판매창에 담긴 것 전부 판매
     private void OnSellTabClicked()
     {
+        if (currentTab == ShopTab.Sell && _stagedItems.Count > 0)
+        {
+            ConfirmSell();
+            return;
+        }
+
         SwitchTab(ShopTab.Sell);
     }
 
@@ -933,7 +942,44 @@ public class ShopSystem : MonoBehaviour
         return Mathf.RoundToInt(item.basePrice * sellPriceRatio);
     }
 
-    // 인벤 아이템을 판매창에 담기 (인벤 슬롯 우클릭 시 호출됨)
+    // 이 칸의 아이템을 지금 팔 수 있는지 (안 되면 벨라 대사로 이유를 알려 준다)
+    private bool CanSell(InventorySlot slot)
+    {
+        if (slot == null || slot.currentItem == null)
+        {
+            return false;
+        }
+
+        if (currentTab != ShopTab.Sell)
+        {
+            return false;
+        }
+
+        // 유물 전용 모드(학자)면 유물이 아닌 아이템은 담지 못한다 (판매 불가 칸 처리)
+        if (_relicOnlyMode == true && slot.currentItem.itemType != ItemType.Relic)
+        {
+            SetDialogue("유물만 판매할 수 있어요!");
+            return false;
+        }
+
+        // 일반 상점에서는 유물을 판매할 수 없다 (유물은 유물 전용 판매창에서만 거래)
+        if (_relicOnlyMode == false && slot.currentItem.itemType == ItemType.Relic)
+        {
+            SetDialogue("유물은 여기서 받지 않아요. 유물 판매에서 팔아주세요!");
+            return false;
+        }
+
+        // 미감정 유물은 판매 불가 (감정 후 판매)
+        if (slot.CurrentInstance is RelicInstance relic && relic.IsIdentified == false)
+        {
+            SetDialogue("감정하지 않은 유물은 받을 수 없어요. 먼저 감정을 받아주세요!");
+            return false;
+        }
+
+        return true;
+    }
+
+    // 인벤 아이템을 판매창에 담기 (인벤 슬롯 Ctrl+우클릭 시 호출됨)
     // 인벤에서 빼지 않고 슬롯을 어둡게 마킹만 한다 (실제 제거는 판매 확정 시)
     public void StageForSale(InventorySlot slot)
     {
@@ -942,29 +988,8 @@ public class ShopSystem : MonoBehaviour
             return;
         }
 
-        if (currentTab != ShopTab.Sell)
+        if (CanSell(slot) == false)
         {
-            return;
-        }
-
-        // 유물 전용 모드(학자)면 유물이 아닌 아이템은 담지 못한다 (판매 불가 칸 처리)
-        if (_relicOnlyMode == true && slot.currentItem.itemType != ItemType.Relic)
-        {
-            SetDialogue("유물만 판매할 수 있어요!");
-            return;
-        }
-
-        // 일반 상점에서는 유물을 판매할 수 없다 (유물은 유물 전용 판매창에서만 거래)
-        if (_relicOnlyMode == false && slot.currentItem.itemType == ItemType.Relic)
-        {
-            SetDialogue("유물은 여기서 받지 않아요. 유물 판매에서 팔아주세요!");
-            return;
-        }
-
-        // 미감정 유물은 판매 불가 (감정 후 판매)
-        if (slot.CurrentInstance is RelicInstance relic && relic.IsIdentified == false)
-        {
-            SetDialogue("감정하지 않은 유물은 받을 수 없어요. 먼저 감정을 받아주세요!");
             return;
         }
 
@@ -1157,29 +1182,23 @@ public class ShopSystem : MonoBehaviour
         AudioManager.Instance?.PlaySFX(SFXClip.ItemPickup);
     }
 
-    // 판매창에 담긴 아이템을 우클릭하면 판매 확인 팝업을 연다 (InventorySlot 에서 호출)
+    // 인벤 아이템을 우클릭하면 그 물건 하나만 파는 판매 확인 팝업을 연다 (InventorySlot 에서 호출)
+    // 판매창에 담지 않고 바로 연다. 이미 담겨 있던 물건이면 담긴 수량을 처음 수량으로 쓴다
     public void OpenSellConfirm(InventorySlot slot)
     {
-        if (slot == null || slot.currentItem == null)
+        if (CanSell(slot) == false)
         {
             return;
         }
 
-        // 아직 담기지 않은 아이템이면 먼저 1개 담는다 (수량 선택창을 바로 열 수 있도록)
         StagedSellItem existing = FindStaged(slot);
-        if (existing == null)
-        {
-            StageForSale(slot);
-            existing = FindStaged(slot);
-        }
-        if (existing == null)
-        {
-            // 담기지 못한 아이템 (판매 불가 등) 이면 팝업을 열지 않는다
-            return;
-        }
 
         _pendingSellSlot = slot;
-        _pendingSellQuantity = existing.quantity;
+        _pendingSellQuantity = 1;
+        if (existing != null)
+        {
+            _pendingSellQuantity = existing.quantity;
+        }
 
         if (sellConfirmPopup != null)
         {
@@ -1323,7 +1342,8 @@ public class ShopSystem : MonoBehaviour
         }
     }
 
-    // 확인 버튼: 선택한 수량만큼 판매창에 담는다 (실제 판매는 판매 버튼에서 한꺼번에)
+    // 판매 확인 팝업의 판매 버튼: 팝업에 띄운 그 물건만 선택한 수량만큼 바로 판다
+    // (Ctrl+우클릭으로 판매창에 담아 둔 다른 물건들은 그대로 담긴 채 남는다)
     public void ConfirmSellSingle()
     {
         if (_pendingSellSlot == null || _pendingSellSlot.currentItem == null)
@@ -1332,27 +1352,48 @@ public class ShopSystem : MonoBehaviour
             return;
         }
 
-        int maxQuantity = GetMaxSellQuantity(_pendingSellSlot);
+        InventorySlot slot = _pendingSellSlot;
+        int maxQuantity = GetMaxSellQuantity(slot);
         int quantity = Mathf.Clamp(_pendingSellQuantity, 1, maxQuantity);
 
-        // 이미 담긴 항목이면 수량만 바꾸고, 없으면 새로 담는다
-        StagedSellItem entry = FindStaged(_pendingSellSlot);
-        if (entry == null)
+        // 다른 담긴 물건은 잠시 빼 둔다
+        List<StagedSellItem> others = new List<StagedSellItem>();
+        for (int i = 0; i < _stagedItems.Count; i++)
         {
-            entry = new StagedSellItem();
-            entry.data = _pendingSellSlot.currentItem;
-            entry.instance = _pendingSellSlot.CurrentInstance;
-            entry.slot = _pendingSellSlot;
-
-            _pendingSellSlot.SetSaleMarked(true);
-            _stagedItems.Add(entry);
+            if (_stagedItems[i].slot != slot)
+            {
+                others.Add(_stagedItems[i]);
+            }
         }
+
+        StagedSellItem entry = new StagedSellItem();
+        entry.data = slot.currentItem;
+        entry.instance = slot.CurrentInstance;
+        entry.slot = slot;
         entry.quantity = quantity;
 
-        RefreshSellStaging();
-        AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);
+        _stagedItems.Clear();
+        _stagedItems.Add(entry);
 
         CloseSellConfirm();
+
+        // 이 물건 하나만 담긴 상태로 판매 처리 (골드 지급, 대사, 소리 포함)
+        ConfirmSell();
+
+        // 빼 두었던 물건을 다시 담는다 (함께 팔려서 사라진 유물 칸 등은 제외)
+        for (int i = 0; i < others.Count; i++)
+        {
+            StagedSellItem other = others[i];
+            if (other.slot == null || other.instance == null || other.slot.CurrentInstance != other.instance)
+            {
+                continue;
+            }
+            other.quantity = Mathf.Clamp(other.quantity, 1, GetMaxSellQuantity(other.slot));
+            other.slot.SetSaleMarked(true);
+            _stagedItems.Add(other);
+        }
+
+        RefreshSellStaging();
     }
 
     // 같은 종류의 감정된 유물을 지정 수량만큼 인벤에서 찾아 판매 처리한다 (유물 전용)

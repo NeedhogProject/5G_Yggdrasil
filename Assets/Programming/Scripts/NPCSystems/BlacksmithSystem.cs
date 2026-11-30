@@ -35,11 +35,18 @@ public class BlacksmithSystem : MonoBehaviour
     public TMP_Text costText;           // 강화 비용
     public TMP_Text balanceAfterText;   // 강화 후 잔액
 
-    [Header("재료 칸 (3종 — 재료 미정, 뼈대만)")]
-    // 재료 종류가 확정되면 아이콘/필요량 데이터를 연결한다.
-    // 현재는 보유/필요 표시만 가능하도록 배열로 받아둔다.
+    [Tooltip("선택한 무기 아이콘을 띄울 칸 (틀 이미지). 비워두면 강화 패널 안의 WeaponIcon 을 찾아 쓴다")]
+    public Image weaponIconFrame;
+    [SerializeField] private float weaponIconPadding = 6f; // 틀 안쪽 여백
+
+    [Header("재료 칸 (최대 3종)")]
+    // 강화 단계별 필요 재료를 아이콘과 보유/필요 개수로 보여준다. 안 쓰는 칸은 숨긴다.
     public Image[] materialIcons;       // 재료 아이콘 3개
     public TMP_Text[] materialCountTexts; // 보유/필요 텍스트 3개 (예: 12/50)
+
+    [Header("재료 부족 표시 색")]
+    [SerializeField] private Color materialEnoughColor = Color.white;
+    [SerializeField] private Color materialLackColor = new Color(1f, 0.35f, 0.35f, 1f);
 
     [Header("시스템 연동")]
     [SerializeField] private EnhancementSystem enhancementSystem;
@@ -71,6 +78,34 @@ public class BlacksmithSystem : MonoBehaviour
 
     // 무기 강화 배율은 GameTables.AttackMultipliers / GameTables.SpeedMultipliers 를 사용한다
 
+    // ─────────────────────── 강화 재료 표 ───────────────────────
+    // 기획서(판매 및 재료 아이템) 3-1 강화 단계별 필요 재료. 무기 종류와 관계없이 같다.
+    // 재료는 에셋 GUID 로 ItemDataRegistry 에서 찾는다 (에셋 이름이 바뀌어도 유지됨)
+    private const string MAT_JELLY = "cd248aaf0a2bce64e862bef0d222330c"; // 슬라임 젤리 (EH_Norm_Jelly-01)
+    private const string MAT_SCARF = "bea588e8ff4251c47b41bc45f216e313"; // 머슈룸의 목도리 (EH_Norm_Scarf-01)
+    private const string MAT_FANG = "2722ca1185d55ea458ff8db81f2dba9c";  // 날카로운 독니 (EH_Norm_Fang-01)
+    private const string MAT_SHELL = "1d758dffce48332489bf3ad9de0fd5ec"; // 단단한 등껍질 (EH_Norm_Shell-01)
+
+    // [현재 강화 단계][칸] 재료 GUID (0 에서 1 강화가 [0])
+    private static readonly string[][] MATERIAL_IDS = new string[][]
+    {
+        new string[] { MAT_JELLY },
+        new string[] { MAT_JELLY, MAT_SCARF },
+        new string[] { MAT_JELLY, MAT_SCARF, MAT_FANG },
+        new string[] { MAT_SCARF, MAT_FANG, MAT_SHELL },
+        new string[] { MAT_FANG, MAT_SHELL }
+    };
+
+    // [현재 강화 단계][칸] 필요 개수 (MATERIAL_IDS 와 같은 자리)
+    private static readonly int[][] MATERIAL_COUNTS = new int[][]
+    {
+        new int[] { 4 },
+        new int[] { 5, 3 },
+        new int[] { 6, 4, 1 },
+        new int[] { 8, 4, 1 },
+        new int[] { 8, 7 }
+    };
+
     private int _talkIndex = 0;
 
     // 현재 선택된 무기와 카드
@@ -85,6 +120,11 @@ public class BlacksmithSystem : MonoBehaviour
 
     // 현재 진행 중인 타이핑 코루틴
     private Coroutine _typingCoroutine = null;
+
+    // 틀 안에 만들어 쓰는 무기 아이콘 (틀 그림은 그대로 둔다)
+    private Image _weaponIconImage = null;
+    private const string WEAPON_ICON_FRAME_NAME = "WeaponIcon";
+    private const string WEAPON_ICON_CHILD_NAME = "WeaponIconImage";
 
     // 대장간이 열려 있는지
     public bool IsOpen => _isOpen;
@@ -266,6 +306,9 @@ public class BlacksmithSystem : MonoBehaviour
             return;
         }
 
+        // 같은 ESC 로 설정창이 열리지 않게 이번 프레임은 처리했다고 표시 (PauseMenuManager 가 확인)
+        EscapeButtonClick.LastHandledFrame = Time.frameCount;
+
         // X 버튼과 동일하게 — 강화창을 닫고 NPC 대화 선택 메뉴로 복귀
         GoBackToMenu();
     }
@@ -402,6 +445,26 @@ public class BlacksmithSystem : MonoBehaviour
         UpdatePreview();
     }
 
+    // 무기 카드 우클릭 시 BlacksmithItemUI 가 호출: 선택된 카드면 선택을 푼다
+    public void DeselectWeaponFromList(BlacksmithItemUI card)
+    {
+        if (_isEnhancing == true)
+        {
+            return;
+        }
+        if (card == null || card != _selectedCard)
+        {
+            return;
+        }
+
+        _selectedCard.SetSelected(false);
+        _selectedCard = null;
+        _selectedWeapon = null;
+
+        ClearPreview();
+        SetDialogue("강화할 무기를 골라보게.");
+    }
+
     // (구) 인벤토리 우클릭 선택 호환용 — 외부에서 WeaponInstance 직접 넘기는 경우
     public void SelectWeapon(WeaponInstance weapon)
     {
@@ -439,6 +502,8 @@ public class BlacksmithSystem : MonoBehaviour
         {
             weaponNameText.text = _selectedWeapon.Data.itemName;
         }
+
+        SetWeaponIcon(_selectedWeapon.Data.itemIcon);
 
         if (currentLevelText != null)
         {
@@ -509,33 +574,202 @@ public class BlacksmithSystem : MonoBehaviour
             balanceAfterText.text = balanceAfter.ToString();
         }
 
-        // 재료 칸 갱신 (재료 미정 — 현재는 0/0 표시)
-        UpdateMaterialSlots();
+        // 재료 칸 갱신 (아이콘, 보유/필요, 부족하면 빨간색)
+        UpdateMaterialSlots(level);
 
-        // 버튼 활성화 (골드 충분 + 최대강 미만)
+        // 버튼 활성화 (골드 충분 + 재료 충분 + 최대강 미만)
         bool canAfford = PlayerStats.Instance != null && PlayerStats.Instance.gold >= cost;
+        bool hasMaterials = HasEnoughMaterials(level);
         if (enhanceButton != null)
         {
-            enhanceButton.interactable = canAfford == true && level < 5;
+            enhanceButton.interactable = canAfford == true && hasMaterials == true && level < 5;
         }
     }
 
-    // 재료 칸 갱신
-    // 재료 시스템이 미정이라 현재는 0/0 으로 표시만 한다.
-    // 재료가 정해지면 여기서 보유량/필요량을 채우고 부족 시 빨간색 처리한다.
-    private void UpdateMaterialSlots()
+    // 재료 칸 갱신: 현재 단계에 필요한 재료만 보여주고 나머지 칸은 숨긴다
+    private void UpdateMaterialSlots(int level)
     {
-        if (materialCountTexts == null)
+        int slotCount = 0;
+        if (materialCountTexts != null)
+        {
+            slotCount = materialCountTexts.Length;
+        }
+        if (materialIcons != null && materialIcons.Length > slotCount)
+        {
+            slotCount = materialIcons.Length;
+        }
+
+        int needCount = GetMaterialKindCount(level);
+
+        for (int i = 0; i < slotCount; i++)
+        {
+            Image icon = null;
+            if (materialIcons != null && i < materialIcons.Length)
+            {
+                icon = materialIcons[i];
+            }
+
+            TMP_Text countText = null;
+            if (materialCountTexts != null && i < materialCountTexts.Length)
+            {
+                countText = materialCountTexts[i];
+            }
+
+            // 이 단계에서 안 쓰는 칸은 비운다
+            if (i >= needCount)
+            {
+                if (icon != null)
+                {
+                    icon.enabled = false;
+                }
+                if (countText != null)
+                {
+                    countText.text = "";
+                }
+                continue;
+            }
+
+            ItemData material = GetMaterialData(level, i);
+            int need = GetMaterialNeed(level, i);
+            int owned = GetOwnedCount(material);
+
+            if (icon != null)
+            {
+                if (material != null && material.itemIcon != null)
+                {
+                    icon.sprite = material.itemIcon;
+                    icon.preserveAspect = true;
+                    icon.enabled = true;
+                }
+                else
+                {
+                    icon.enabled = false;
+                }
+            }
+
+            if (countText != null)
+            {
+                countText.text = owned.ToString() + "/" + need.ToString();
+                if (owned >= need)
+                {
+                    countText.color = materialEnoughColor;
+                }
+                else
+                {
+                    countText.color = materialLackColor;
+                }
+            }
+        }
+    }
+
+    // 재료 칸 전부 비우기 (무기 선택 전)
+    private void ClearMaterialSlots()
+    {
+        UpdateMaterialSlots(-1);
+    }
+
+    // ─────────────────────── 강화 재료 ───────────────────────
+
+    // 현재 강화 단계에서 쓰는 재료 종류 수 (최대 강화거나 범위 밖이면 0)
+    private int GetMaterialKindCount(int level)
+    {
+        if (level < 0 || level >= MATERIAL_IDS.Length)
+        {
+            return 0;
+        }
+        return MATERIAL_IDS[level].Length;
+    }
+
+    // 현재 강화 단계 index 번째 재료 데이터 (못 찾으면 null)
+    private ItemData GetMaterialData(int level, int index)
+    {
+        if (index < 0 || index >= GetMaterialKindCount(level))
+        {
+            return null;
+        }
+        if (ItemDataRegistry.Instance == null)
+        {
+            return null;
+        }
+        return ItemDataRegistry.Instance.FindById(MATERIAL_IDS[level][index]);
+    }
+
+    // 현재 강화 단계 index 번째 재료 필요 개수
+    private int GetMaterialNeed(int level, int index)
+    {
+        if (index < 0 || index >= GetMaterialKindCount(level))
+        {
+            return 0;
+        }
+        return MATERIAL_COUNTS[level][index];
+    }
+
+    // 인벤토리에 있는 재료 개수 (여러 묶음 합산)
+    private int GetOwnedCount(ItemData material)
+    {
+        if (material == null || InventorySystem.Instance == null)
+        {
+            return 0;
+        }
+        return InventorySystem.Instance.GetItemCount(material);
+    }
+
+    // 현재 강화 단계에 필요한 재료가 전부 있는지
+    private bool HasEnoughMaterials(int level)
+    {
+        int kinds = GetMaterialKindCount(level);
+        for (int i = 0; i < kinds; i++)
+        {
+            ItemData material = GetMaterialData(level, i);
+            if (material == null)
+            {
+                // 위험: 재료 데이터를 못 찾으면 강화 불가 처리 (ItemDataRegistry 수집 확인 필요)
+                return false;
+            }
+            if (GetOwnedCount(material) < GetMaterialNeed(level, i))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // 현재 강화 단계 재료 차감 (HasEnoughMaterials 확인 후 호출)
+    private void ConsumeMaterials(int level)
+    {
+        if (InventorySystem.Instance == null)
         {
             return;
         }
 
-        for (int i = 0; i < materialCountTexts.Length; i++)
+        int kinds = GetMaterialKindCount(level);
+        for (int i = 0; i < kinds; i++)
         {
-            if (materialCountTexts[i] != null)
+            ItemData material = GetMaterialData(level, i);
+            int need = GetMaterialNeed(level, i);
+            if (material != null && need > 0)
             {
-                materialCountTexts[i].text = "0/0";
-                materialCountTexts[i].color = Color.white;
+                InventorySystem.Instance.RemoveItemCount(material, need);
+            }
+        }
+    }
+
+    // 강화를 시작하지 못했을 때 차감한 재료 돌려주기
+    private void RefundMaterials(int level)
+    {
+        if (InventorySystem.Instance == null)
+        {
+            return;
+        }
+
+        int kinds = GetMaterialKindCount(level);
+        for (int i = 0; i < kinds; i++)
+        {
+            ItemData material = GetMaterialData(level, i);
+            int need = GetMaterialNeed(level, i);
+            if (material != null && need > 0)
+            {
+                InventorySystem.Instance.AddItemStack(material, need);
             }
         }
     }
@@ -590,6 +824,84 @@ public class BlacksmithSystem : MonoBehaviour
         {
             enhanceButton.interactable = false;
         }
+        ClearMaterialSlots();
+        SetWeaponIcon(null);
+    }
+
+    // 무기 아이콘 표시 (null 이면 숨김)
+    private void SetWeaponIcon(Sprite icon)
+    {
+        Image image = GetWeaponIconImage();
+        if (image == null)
+        {
+            return;
+        }
+
+        if (icon == null)
+        {
+            image.enabled = false;
+            return;
+        }
+
+        image.sprite = icon;
+        image.enabled = true;
+    }
+
+    // 틀 안의 아이콘 Image 가져오기 (없으면 틀 안쪽에 새로 만든다)
+    private Image GetWeaponIconImage()
+    {
+        if (_weaponIconImage != null)
+        {
+            return _weaponIconImage;
+        }
+
+        if (weaponIconFrame == null && blacksmithPanel != null)
+        {
+            weaponIconFrame = FindImageByName(blacksmithPanel.transform, WEAPON_ICON_FRAME_NAME);
+        }
+        if (weaponIconFrame == null)
+        {
+            return null;
+        }
+
+        Transform existing = weaponIconFrame.transform.Find(WEAPON_ICON_CHILD_NAME);
+        if (existing != null)
+        {
+            _weaponIconImage = existing.GetComponent<Image>();
+            if (_weaponIconImage != null)
+            {
+                return _weaponIconImage;
+            }
+        }
+
+        GameObject iconObj = new GameObject(WEAPON_ICON_CHILD_NAME, typeof(RectTransform), typeof(Image));
+        RectTransform rect = iconObj.GetComponent<RectTransform>();
+        rect.SetParent(weaponIconFrame.transform, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.offsetMin = new Vector2(weaponIconPadding, weaponIconPadding);
+        rect.offsetMax = new Vector2(-weaponIconPadding, -weaponIconPadding);
+
+        _weaponIconImage = iconObj.GetComponent<Image>();
+        _weaponIconImage.preserveAspect = true;
+        _weaponIconImage.raycastTarget = false;
+        _weaponIconImage.enabled = false;
+        return _weaponIconImage;
+    }
+
+    // 자식 중 이름이 같은 Image 찾기 (꺼진 것 포함)
+    private Image FindImageByName(Transform root, string objName)
+    {
+        Image[] images = root.GetComponentsInChildren<Image>(true);
+        for (int i = 0; i < images.Length; i++)
+        {
+            if (images[i].gameObject.name == objName)
+            {
+                return images[i];
+            }
+        }
+        return null;
     }
 
     // ─────────────────────── 강화 버튼 ───────────────────────
@@ -623,8 +935,16 @@ public class BlacksmithSystem : MonoBehaviour
             return;
         }
 
-        // 재료 확인 (재료 미정 — 추후 여기서 보유량 검사)
-        // if (HasEnoughMaterials() == false) { ... return; }
+        // 재료 확인
+        if (HasEnoughMaterials(_selectedWeapon.EnhancementLevel) == false)
+        {
+            SetDialogue("재료가 모자라네. 몬스터한테서 더 구해오게.");
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlaySFX(SFXClip.UIError);
+            }
+            return;
+        }
 
         if (CoinFlipUI.Instance == null)
         {
@@ -632,11 +952,9 @@ public class BlacksmithSystem : MonoBehaviour
             return;
         }
 
-        // 골드 차감
+        // 골드, 재료 차감 (성공/실패와 관계없이 소모)
         PlayerStats.Instance.gold = PlayerStats.Instance.gold - cost;
-
-        // 재료 차감 (재료 미정 — 추후 구현)
-        // ConsumeMaterials();
+        ConsumeMaterials(_selectedWeapon.EnhancementLevel);
 
         StartCoinFlip();
     }
@@ -660,9 +978,10 @@ public class BlacksmithSystem : MonoBehaviour
 
         if (started == false)
         {
-            // 코인이 이미 돌고 있으면 골드 환불 후 취소
+            // 코인이 이미 돌고 있으면 골드, 재료 환불 후 취소
             int cost = CalculateEnhancementCost(_selectedWeapon.EnhancementLevel);
             PlayerStats.Instance.gold = PlayerStats.Instance.gold + cost;
+            RefundMaterials(_selectedWeapon.EnhancementLevel);
 
             SetDialogue("잠시 후 다시 시도해주게.");
 

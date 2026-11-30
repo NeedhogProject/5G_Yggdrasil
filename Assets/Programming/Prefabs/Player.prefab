@@ -50,6 +50,7 @@ GameObject:
   - component: {fileID: 7483592433788517892}
   - component: {fileID: 2333802226974840277}
   - component: {fileID: 1803725478684613465}
+  - component: {fileID: 8208367483789042878}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -285,6 +286,22 @@ MonoBehaviour:
   prefabExplosionVFX: {fileID: 5317235796158255444, guid: 009f4b17f059d4e42b97ae83010bb75a, type: 3}
   prefabTornadoVFX: {fileID: 1083087538061143601, guid: 9ad15344fa2d9e640b535bd2929129c8, type: 3}
   prefabShieldVFX: {fileID: 7092718523648001082, guid: 34da3a88cc7e2d14d9ee44833f1e913c, type: 3}
+--- !u!114 &8208367483789042878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3523993642365406597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5cc13833bf52fb245a2c0dc2d6296918, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHitDeathAnimator
+  hitTrigger: Attacked
+  deathTrigger: Death
+  minHitDamage: 1
+  hitCooldown: 0.4
 --- !u!1 &4525919307855606178
 GameObject:
   m_ObjectHideFlags: 0
