@@ -3,7 +3,32 @@ guid: 02ac9c71f4e296b4c8c030dbbde28c1c
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: 02 Sage ventral plates.005
+    second: {fileID: 2100000, guid: 5eb7d1d1551ca704bb785d6751d3da9e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: 04 Teal wing fingers.005
+    second: {fileID: 2100000, guid: 5eb7d1d1551ca704bb785d6751d3da9e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Crown \u2022 crimson scrollwork.005"
+    second: {fileID: 2100000, guid: 71a9dcca7d8a3be4cbbb32ae632d52c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Teeth \u2022 warm ivory.005"
+    second: {fileID: 2100000, guid: 5eb7d1d1551ca704bb785d6751d3da9e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "Tongue \u2022 muted crimson.005"
+    second: {fileID: 2100000, guid: 5eb7d1d1551ca704bb785d6751d3da9e, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
