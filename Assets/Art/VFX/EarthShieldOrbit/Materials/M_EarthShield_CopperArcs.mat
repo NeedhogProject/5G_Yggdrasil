@@ -54,7 +54,7 @@ Material:
     - _QueueOffset: 0
     m_Colors:
     - _HDRColor: {r: 2, g: 2, b: 2, a: 1}
-    - _Tint: {r: 0.5283019, g: 0.27832803, b: 0.12210752, a: 1}
+    - _Tint: {r: 0.7987421, g: 0.45863685, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &7705258284620923489
