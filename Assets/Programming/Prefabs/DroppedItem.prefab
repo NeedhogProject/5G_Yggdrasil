@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4561266167239950890}
   - component: {fileID: 8624991158858395722}
   - component: {fileID: -291752962069434322}
+  - component: {fileID: 8921399571155062189}
   m_Layer: 0
   m_Name: DroppedItem
   m_TagString: Untagged
@@ -130,3 +131,19 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9050273253143957091}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &8921399571155062189
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9050273253143957091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27b74cfa1ad38024b9b2b26cd38f278c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DroppedItemModelFitter
+  targetSize: 0.8
+  heightOffset: 0.3
+  hidePlaceholder: 1
+  maxWaitFrames: 10
