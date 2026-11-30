@@ -20,7 +20,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Shader Graphs_Dissolve
+  m_Name: Shader Graphs_Dissolve _Wind
   m_Shader: {fileID: -6465566751694194690, guid: 3bb3c697b099b6445858a3e545ef7e17, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -57,13 +57,13 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cutoff_Height: 3
-    - _Edge_Width: 0.1
+    - _Edge_Width: 0.2
     - _Noise_Scale: 50
     - _Noise_Strength: 1
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
     - _Albedo: {r: 1, g: 1, b: 1, a: 1}
-    - _Edge_Color: {r: 0, g: 0.8213606, b: 10.680627, a: 1}
+    - _Edge_Color: {r: 0.12465313, g: 8.071402, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

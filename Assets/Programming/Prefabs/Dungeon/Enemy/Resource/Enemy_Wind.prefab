@@ -436,7 +436,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5fd4406895c8b0445b14bbf57ba79fca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDeathDissolve
-  dissolveMaterial: {fileID: 2100000, guid: ea429010c02632c4e9669cbf01671e46, type: 2}
+  dissolveMaterial: {fileID: 2100000, guid: d21a9ede675769a4690d232cf339452a, type: 2}
   duration: 1.5
 --- !u!114 &4063561958138079989
 MonoBehaviour:
