@@ -60,13 +60,13 @@ Material:
     - _FlowTiling: 2.05
     - _HDRBrightness: 1.21
     - _Intensity: 1
-    - _Opacity: 0.71
+    - _Opacity: 0.903
     - _PulseSpeed: 0.9
     - _PulseStrength: 0.09
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
     - _HDRColor: {r: 1, g: 1, b: 1, a: 1}
-    - _Tint: {r: 0.3962264, g: 0.38389105, b: 0.37566748, a: 1}
+    - _Tint: {r: 0.48427665, g: 0.33533874, b: 0.23604678, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

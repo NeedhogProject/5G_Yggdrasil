@@ -88,7 +88,7 @@ Material:
     - _Intensity: 1
     - _Metallic: 0
     - _Mode: 0
-    - _Opacity: 0.3
+    - _Opacity: 0.794
     - _PulseSpeed: 0.5
     - _PulseStrength: 0
     - _QueueControl: 0
@@ -108,9 +108,9 @@ Material:
     - _CameraFadeParams: {r: 0, g: Infinity, b: 0, a: 0}
     - _Color: {r: 0.69, g: 0.45999992, b: 0.23999995, a: 0.3}
     - _EmissionColor: {r: 0.14, g: 0.055, b: 0.01, a: 1}
-    - _HDRColor: {r: 1, g: 1, b: 1, a: 1}
+    - _HDRColor: {r: 2, g: 2, b: 2, a: 1}
     - _SoftParticleFadeParams: {r: 0, g: 0, b: 0, a: 0}
-    - _Tint: {r: 0.7, g: 0.46, b: 0.23, a: 1}
+    - _Tint: {r: 0.5283019, g: 0.30432987, b: 0.091372885, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &3966332079852191241
