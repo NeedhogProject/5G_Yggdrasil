@@ -324,6 +324,20 @@
 
 ## 작업 기록 (최신순)
 
+### 2026-12-01 (김보민) 줄기 도착 위치, 줄기 선택창, 로딩 화면 (Programming/UI 브랜치, 집 PC)
+- 줄기 도착 위치 (GameManager)
+  - 위층으로 올라갈 때만 올라간 줄기와 같은 방향의 위층 줄기 앞에 도착한다. 내려갈 때는 기존 Spawn_DungeonStart (포탈 자리) 도착.
+  - RememberUsedStem 이 열린 줄기(IsUnlocked)의 방향을 기억하고, MovePlayerToArrivalStem 이 줄기 트리거 바깥 + 1.5 지점을 NavMesh 로 찾아 옮긴다.
+  - 시작 지점을 거쳐 옮기면 포탈 트리거 힌트가 남아서, 줄기 도착이 성공하면 시작 지점 이동을 건너뛴다.
+- StemChoicePanelUI (줄기 위/아래 선택창)
+  - 버튼 대상 줄기를 StemConnector 의 _playerInRange (리플렉션으로 읽기만) 기준으로 고른다. 없으면 트리거 모양 기준 가장 가까운 줄기.
+  - 범위 안 줄기가 없으면 창을 닫는다. 씬에 켜진 채 저장돼 층 도착 직후 뜨던 문제 방지.
+- LoadingScreen (새 파일, Scripts/Core)
+  - 스스로 생성되는 DontDestroyOnLoad 캔버스(정렬 1000). 그림은 Resources/UI/LoadingImage.png, 글자 Loading 점 애니메이션.
+  - GameManager.LoadScene 에서 0.3초 덮은 뒤 DoLoadScene(상태 변경, 몬스터 정리, 로드), HandleSceneLoaded 에서 Hide (최소 1초 표시 후 0.4초 걷어냄).
+  - 타이틀로 갈 때는 플레이어 정리 직후라 기다리지 않고 바로 덮고 로드한다.
+- Editor 도구: StemSetupTool (2층 줄기 다시 놓기), BossModelLinker (정건희 보스 푸시 전까지 실행 금지), DroppedItemModelFitter 등.
+
 ### 2026-11-25 기획 테이블 1차: 무기, 방어구, 강화 (Programming/GamePlay, Planning 브랜치)
 - 흐름: 레포 루트 Tables/*.xlsx(기획자 수정)를 Unity 메뉴 Tools > 테이블 변환으로 Assets/Planning/*.json 으로 바꾸고, GameTables 가 불러온다.
   - 엑셀 형식: A열 비움, 1행 키(행 클래스 필드 이름), 2행 한글 설명, 3행부터 데이터. 키가 빈 열과 키 열이 빈 행은 무시한다.

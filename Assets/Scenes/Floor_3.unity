@@ -79654,11 +79654,11 @@ PrefabInstance:
       objectReference: {fileID: 11400000, guid: e4d0410b2ad4fc442b3ed83cc2ad3e6b, type: 2}
     - target: {fileID: 2626631651464971502, guid: 622565fbd7366794fa3dcae098dac01d, type: 3}
       propertyPath: currentFloor
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2626631651464971502, guid: 622565fbd7366794fa3dcae098dac01d, type: 3}
       propertyPath: nextSceneName
-      value: Floor_3
+      value: Ending
       objectReference: {fileID: 0}
     - target: {fileID: 2626631651464971502, guid: 622565fbd7366794fa3dcae098dac01d, type: 3}
       propertyPath: 'stems.Array.data[0]'

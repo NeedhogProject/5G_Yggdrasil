@@ -107,6 +107,14 @@ public class GameManager : MonoBehaviour
     // 이어하기 위치 보정: 저장된 위치에서 이 거리 안의 NavMesh 로 옮김
     private const float SAVED_POSITION_SNAP_RANGE = 2f;
 
+    // 줄기로 위층에 올라갈 때 탄 줄기 방향 (도착 층의 같은 방향 줄기 앞에서 시작)
+    private bool _bHasArrivalStem = false;
+    private StemDirection _arrivalStemDirection = StemDirection.North;
+
+    // 도착 줄기 앞 위치 보정: 줄기에서 맵 가운데 쪽으로 감지 범위 밖 + 이 거리만큼 떨어진 곳
+    private const float STEM_ARRIVAL_MARGIN = 1.5f;
+    private const float STEM_ARRIVAL_SNAP_RANGE = 6f;
+
     // 게임 시작 흐름
 
     /// <summary>새 게임 여부 — StartingEquipment 가 참조 (타이틀을 거치지 않고 씬에서 바로 시작해도 지급되도록 기본 true)</summary>
@@ -208,6 +216,9 @@ public class GameManager : MonoBehaviour
 
         CurrentFloor++;
 
+        // 내려갈 때는 줄기 방향을 쓰지 않고 기본 시작 지점(이그드라실 포탈 자리)에서 시작
+        _bHasArrivalStem = false;
+
         string sceneName;
 
         if (CurrentFloor == 1)
@@ -260,7 +271,14 @@ public class GameManager : MonoBehaviour
     /// <summary>층 번호로 직접 씬 이동 — FloorManager.LoadFloor(int) 에서 호출</summary>
     public void GoToFloor(int floor)
     {
+        // 위층으로 올라갈 때만 탄 줄기 방향을 기억 (아래로 가거나 포탈로 갈 때는 기본 시작 지점)
+        int previousFloor = CurrentFloor;
         CurrentFloor = Mathf.Clamp(floor, 0, MAX_FLOOR);
+        _bHasArrivalStem = false;
+        if (CurrentFloor > 0 && CurrentFloor < previousFloor)
+        {
+            RememberUsedStem();
+        }
 
         string sceneName;
 
@@ -314,6 +332,9 @@ public class GameManager : MonoBehaviour
         // 로드 완료, 다음 전환 요청 허용
         _bSceneLoading = false;
 
+        // 로딩 화면 걷어내기 (최소 표시 시간 채운 뒤)
+        LoadingScreen.Hide();
+
         // 어떤 경로로 진입해도 층 번호를 씬 이름 기준으로 동기화
         SyncFloor(scene.name);
 
@@ -337,11 +358,19 @@ public class GameManager : MonoBehaviour
             // 던전 씬: 영속 플레이어가 이전 씬 위치를 들고 오므로 시작 지점으로 이동
             if (CurrentState == GameState.Dungeon)
             {
-                MovePlayerToSpawn("Spawn_DungeonStart");
+                // 위층으로 올라온 경우 시작 지점(포탈 자리)을 거치지 않고 바로 같은 방향 줄기 앞으로 (포탈 힌트가 켜지는 것 방지)
+                if (MovePlayerToArrivalStem() == false)
+                {
+                    MovePlayerToSpawn("Spawn_DungeonStart");
+                }
                 RestoreSavedPosition();
             }
+            _bHasArrivalStem = false;
             return;
         }
+
+        // 마을로 오면 줄기 기억은 지운다
+        _bHasArrivalStem = false;
 
         // 던전 복귀 시 마을 중앙으로 이동
         if (_townEntry == TownEntry.DungeonReturn)
@@ -425,6 +454,84 @@ public class GameManager : MonoBehaviour
         }
 
         MovePlayerTo(spawn.transform.position);
+    }
+
+    // 지금 씬에서 열린(사용한) 줄기 방향을 기억한다 (없으면 기억 안 함, 기본 시작 지점 사용)
+    private void RememberUsedStem()
+    {
+        _bHasArrivalStem = false;
+
+        StemConnector[] stems = FindObjectsByType<StemConnector>(FindObjectsSortMode.None);
+        for (int i = 0; i < stems.Length; i++)
+        {
+            if (stems[i].IsUnlocked == true)
+            {
+                _arrivalStemDirection = stems[i].Direction;
+                _bHasArrivalStem = true;
+                return;
+            }
+        }
+    }
+
+    // 도착한 층에서 탄 줄기와 같은 방향 줄기 앞으로 이동 (같은 방향 줄기가 없으면 시작 지점 유지)
+    // 옮겼으면 true, 같은 방향 줄기가 없거나 바닥을 못 찾으면 false (그때는 시작 지점 사용)
+    private bool MovePlayerToArrivalStem()
+    {
+        if (_bHasArrivalStem == false || PlayerController.Instance == null)
+        {
+            return false;
+        }
+
+        StemConnector target = null;
+        StemConnector[] stems = FindObjectsByType<StemConnector>(FindObjectsSortMode.None);
+        for (int i = 0; i < stems.Length; i++)
+        {
+            if (stems[i].Direction == _arrivalStemDirection)
+            {
+                target = stems[i];
+                break;
+            }
+        }
+        if (target == null)
+        {
+            return false;
+        }
+
+        // 줄기에서 맵 가운데(시작 지점) 쪽으로 감지 범위 바깥까지 떨어진 곳
+        Vector3 stemPos = target.transform.position;
+        Vector3 center = Vector3.zero;
+        GameObject spawn = GameObject.Find("Spawn_DungeonStart");
+        if (spawn != null)
+        {
+            center = spawn.transform.position;
+        }
+
+        Vector3 toCenter = center - stemPos;
+        toCenter.y = 0f;
+        if (toCenter.sqrMagnitude < 0.0001f)
+        {
+            toCenter = Vector3.forward;
+        }
+        toCenter.Normalize();
+
+        float radius = 0f;
+        Collider area = target.GetComponent<Collider>();
+        if (area != null)
+        {
+            radius = Mathf.Max(area.bounds.extents.x, area.bounds.extents.z);
+        }
+
+        Vector3 wanted = stemPos + toCenter * (radius + STEM_ARRIVAL_MARGIN);
+
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(wanted, out hit, STEM_ARRIVAL_SNAP_RANGE, NavMesh.AllAreas) == false)
+        {
+            Debug.LogWarning("[GameManager] " + _arrivalStemDirection + " 줄기 앞에 걸을 수 있는 바닥이 없어 시작 지점에서 출발");
+            return false;
+        }
+
+        MovePlayerTo(hit.position);
+        return true;
     }
 
     // 위치 직접 설정 후 속도 0 으로 (옮긴 뒤 미끄러짐 방지)
@@ -636,6 +743,22 @@ public class GameManager : MonoBehaviour
         }
 
         _bSceneLoading = true;
+
+        // 타이틀로 갈 때는 플레이어를 이미 지운 뒤라 기다리지 않고 바로 덮고 로드
+        if (nextState == GameState.Title)
+        {
+            LoadingScreen.ShowInstant();
+            DoLoadScene(sceneName, nextState);
+            return;
+        }
+
+        // 로딩 화면으로 서서히 덮은 뒤 로드 (새 씬 준비되면 HandleSceneLoaded 에서 걷어냄)
+        LoadingScreen.ShowThen(() => DoLoadScene(sceneName, nextState));
+    }
+
+    // 실제 씬 로드
+    private void DoLoadScene(string sceneName, GameState nextState)
+    {
         ChangeState(nextState);
         // 멀티 호스트: 떠나는 씬의 몬스터를 네트워크에서 먼저 제거 (세션 밖이면 아무 일도 하지 않음)
         NetworkEnemy.DespawnAll();
