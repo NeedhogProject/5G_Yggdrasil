@@ -10961,6 +10961,8 @@ MonoBehaviour:
   successRateText: {fileID: 1303947188}
   costText: {fileID: 414276531}
   balanceAfterText: {fileID: 633863414}
+  weaponIconFrame: {fileID: 0}
+  weaponIconPadding: 6
   materialIcons:
   - {fileID: 1361551512}
   - {fileID: 12242243}
@@ -10969,6 +10971,8 @@ MonoBehaviour:
   - {fileID: 981922577}
   - {fileID: 119921483}
   - {fileID: 1609240180}
+  materialEnoughColor: {r: 1, g: 1, b: 1, a: 1}
+  materialLackColor: {r: 1, g: 0.35, b: 0.35, a: 1}
   enhancementSystem: {fileID: 314361598}
   baseCost: 100
   menuPanel: {fileID: 0}
@@ -26633,10 +26637,6 @@ PrefabInstance:
     - target: {fileID: 8504884823566818889, guid: ae6160f6070a2f6489aacd7c5770eb0a, type: 3}
       propertyPath: m_Name
       value: CoinFlipRoot
-      objectReference: {fileID: 0}
-    - target: {fileID: 8504884823566818889, guid: ae6160f6070a2f6489aacd7c5770eb0a, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

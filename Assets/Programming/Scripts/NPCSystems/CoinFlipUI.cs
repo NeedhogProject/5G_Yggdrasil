@@ -31,6 +31,10 @@ public class CoinFlipUI : MonoBehaviour
     public Color successColor = Color.green;
     public Color failColor = Color.red;
 
+    [Header("배경 (강화 연출 중에만 보임)")]
+    [Tooltip("코인 연출 뒤 어두운 배경. 비워두면 이 오브젝트의 Image 를 쓴다")]
+    public Image backgroundImage;
+
     [Header("Scale Animation")]
     // 애니메이션 중 코인 크기 진동폭
     public float scaleAmplitude = 0.15f;
@@ -65,8 +69,24 @@ public class CoinFlipUI : MonoBehaviour
             _defaultCoinSprite = coinImage.sprite;
         }
 
+        // 배경은 평소에 숨긴다 (이 오브젝트는 켜둬야 Instance 가 유지되므로 Image 만 끈다)
+        if (backgroundImage == null)
+        {
+            backgroundImage = GetComponent<Image>();
+        }
+        SetBackgroundVisible(false);
+
         coinObject.SetActive(false);
         resultPanel.SetActive(false);
+    }
+
+    // 배경 보이기/숨기기
+    private void SetBackgroundVisible(bool visible)
+    {
+        if (backgroundImage != null)
+        {
+            backgroundImage.enabled = visible;
+        }
     }
 
     // 앞면 그림 (앞면 칸이 비어 있으면 CoinImage 에 넣어둔 기본 그림을 쓴다)
@@ -118,6 +138,7 @@ public class CoinFlipUI : MonoBehaviour
         StopAllCoroutines();
         coinObject.SetActive(false);
         resultPanel.SetActive(false);
+        SetBackgroundVisible(false);
         _isFlipping = false;
         _onComplete = null;
     }
@@ -127,6 +148,7 @@ public class CoinFlipUI : MonoBehaviour
     private IEnumerator CoinFlipAnimation(bool result)
     {
         _isFlipping = true;
+        SetBackgroundVisible(true);
         coinObject.SetActive(true);
         resultPanel.SetActive(false);
 
@@ -197,6 +219,7 @@ public class CoinFlipUI : MonoBehaviour
 
         coinObject.SetActive(false);
         resultPanel.SetActive(false);
+        SetBackgroundVisible(false);
 
         _isFlipping = false;
     }

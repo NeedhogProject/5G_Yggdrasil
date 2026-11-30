@@ -268,6 +268,9 @@ public class InscriptionMasterSystem : MonoBehaviour
             return;
         }
 
+        // 같은 ESC 로 설정창이 열리지 않게 이번 프레임은 처리했다고 표시 (PauseMenuManager 가 확인)
+        EscapeButtonClick.LastHandledFrame = Time.frameCount;
+
         GoBackToMenu();
     }
 

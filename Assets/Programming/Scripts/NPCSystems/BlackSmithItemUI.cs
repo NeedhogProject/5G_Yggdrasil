@@ -1,6 +1,6 @@
 /*
  * BlacksmithItemUI.cs
- * 대장장이 무기 목록 카드 — 아이콘 + 무기 이름 + 강화 단계 표시, 클릭 시 선택
+ * 대장장이 무기 목록 카드 — 아이콘 + 무기 이름 + 강화 단계 표시, 좌클릭 선택, 우클릭 선택 해제
  * 담당: 김보민
  */
 
@@ -65,17 +65,21 @@ public class BlacksmithItemUI : MonoBehaviour, IPointerClickHandler
         get { return _weapon; }
     }
 
-    // 좌클릭 시 이 무기를 선택
+    // 좌클릭 시 이 무기를 선택, 우클릭 시 선택 해제
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left)
+        if (_blacksmith == null || _weapon == null)
         {
             return;
         }
 
-        if (_blacksmith != null && _weapon != null)
+        if (eventData.button == PointerEventData.InputButton.Left)
         {
             _blacksmith.SelectWeaponFromList(this);
+        }
+        else if (eventData.button == PointerEventData.InputButton.Right)
+        {
+            _blacksmith.DeselectWeaponFromList(this);
         }
     }
 }
