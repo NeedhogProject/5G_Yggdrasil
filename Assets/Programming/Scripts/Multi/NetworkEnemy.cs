@@ -150,6 +150,27 @@ public class NetworkEnemy : NetworkBehaviour
         EnemyStatusEffect.GetOrAdd(_base).ApplyStun(_fDuration);
     }
 
+    /// <summary>
+    /// EnemyStatusEffect.ApplyStun 에서 호출 (기절은 호스트에서만 적용됨)
+    /// 세션 몬스터면 모든 PC 에 기절 이펙트를 알리고 true, 그 외에는 false
+    /// </summary>
+    public bool RouteStunVFX(float _fDuration)
+    {
+        if (_bSpawned == false)
+        {
+            return false;
+        }
+
+        RPC_StunVFX(_fDuration);
+        return true;
+    }
+
+    [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+    public void RPC_StunVFX(float _fDuration)
+    {
+        EnemyStatusEffect.GetOrAdd(_base).ShowStunVFX(_fDuration);
+    }
+
     // ─────────────────────── 사망 ───────────────────────
 
     /// <summary>

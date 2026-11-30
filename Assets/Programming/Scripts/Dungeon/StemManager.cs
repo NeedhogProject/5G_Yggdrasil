@@ -11,6 +11,8 @@ using System.Collections.Generic;
 /// - 어떤 생명체가 어떤 열쇠를 갖는지 플레이어는 모름 → 탐색 필요
 /// - 올라가기 전용 줄기(3층)는 열쇠 불필요, 열쇠 분배 대상에서 제외
 /// - 플레이어가 줄기 앞에서 E키 → 인벤에 맞는 열쇠 있으면 삽입 → 구멍 연출 → 입장
+/// - (11.30) 열쇠는 파티 공유 목록(PartyKeyRing)으로 확인하고 소모하지 않음, 줄기 방향과 같은 방향 열쇠가 필요
+///   (두 PC 가 같은 줄기에 같은 열쇠를 요구해야 하므로 방향 섞기 없음)
 /// </summary>
 public class StemManager : MonoBehaviour
 {
@@ -87,19 +89,11 @@ public class StemManager : MonoBehaviour
             return;
         }
 
-        // 1~2층: 줄기 4개, 열쇠 4종 1:1 랜덤 배정
-        List<KeyDirection> directions = new List<KeyDirection>
-            { KeyDirection.North, KeyDirection.South, KeyDirection.East, KeyDirection.West };
-
-        // Fisher-Yates 셔플
-        for (int i = directions.Count - 1; i > 0; i--)
+        // 1~2층: 줄기 4개, 줄기 방향과 같은 방향 열쇠 (어느 몬스터가 갖는지만 랜덤)
+        foreach (StemConnector stem in keyStems)
         {
-            int j = Random.Range(0, i + 1);
-            (directions[i], directions[j]) = (directions[j], directions[i]);
+            _directionKeyMap[ToKeyDirection(stem.Direction)] = GetKeyByDirection(ToKeyDirection(stem.Direction));
         }
-
-        for (int i = 0; i < keyStems.Count && i < directions.Count; i++)
-            _directionKeyMap[ToKeyDirection(keyStems[i].Direction)] = GetKeyByDirection(directions[i]);
 
         FillPendingKeys();
         Debug.Log($"[StemManager] {currentFloor}층 열쇠 분배 완료");
@@ -168,21 +162,13 @@ public class StemManager : MonoBehaviour
             return;
         }
 
-        // ── 인벤토리 연동 (InventorySystem 완성 후 주석 해제) ──────────────
-        /*
-        InventorySystem inventory = playerObj.GetComponent<InventorySystem>();
-        if (inventory == null) return;
-
-        bool hasKey = inventory.TryConsumeItem(requiredKey);
-        if (hasKey == false)
+        // 파티 열쇠 목록 확인 (소모하지 않음)
+        if (PartyKeyRing.Has(requiredKey) == false)
         {
-            Debug.Log($"[StemManager] {stem.Direction} 열쇠 없음 — 삽입 불가");
-            // TODO: UI 메시지 ("맞는 열쇠가 없습니다") 표시
+            PartyKeyRing.ShowNotice(requiredKey.itemName + " 가 필요합니다.");
             return;
         }
-        */
 
-        // ── 임시: 열쇠 체크 없이 바로 성공 (InventorySystem 연동 전) ────────
         Debug.Log($"[StemManager] {stem.Direction} 열쇠 삽입 성공 → 구멍 연출 시작");
         stem.OnKeyInserted();
     }
@@ -221,6 +207,9 @@ public class StemManager : MonoBehaviour
             _                  => null
         };
     }
+
+    /// <summary>이 층 줄기에 쓰이는 열쇠 (보유 열쇠 UI 용)</summary>
+    public IEnumerable<FloorKeyData> FloorKeys => _directionKeyMap.Values;
 
     /// <summary>현재 층 번호</summary>
     public int CurrentFloor => currentFloor;

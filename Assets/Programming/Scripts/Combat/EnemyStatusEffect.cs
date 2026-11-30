@@ -7,7 +7,7 @@ using UnityEngine.AI;
 /// [기획 반영]
 /// - 점화 : 지속 시간 동안 초당 피해, 타오르는 이펙트 부착 (불 3세트)
 /// - 둔화 : 이동 속도 % 감소 (물 2세트)
-/// - 기절 : 이동/공격 정지 (땅 4세트, 보스 제외는 호출 측에서 판정)
+/// - 기절 : 이동/공격 정지 (땅 4세트, 보스 제외는 호출 측에서 판정), 머리 위(VFX_Head) 이펙트를 모든 PC 에 표시
 ///
 /// [사용법]
 /// - 프리팹에 붙일 필요 없음. SetEffectController 가 GetOrAdd 로 런타임 부착
@@ -32,6 +32,12 @@ public class EnemyStatusEffect : MonoBehaviour
     // 기절
     private float _fStunTimer = 0f;
     private bool _bAgentWasStopped = false;
+    private Transform _trHead;               // 기절 이펙트 위치 (없으면 루트)
+    private GameObject _objStunVFX;
+    private float _fStunVFXTimer = 0f;
+
+    /// <summary>기절 이펙트 프리팹 (각 PC 의 SetEffectController 가 등록)</summary>
+    public static GameObject prefabStunVFX = null;
 
     /// <summary>점화 상태 여부 (불 4세트 폭발 판정)</summary>
     public bool IsIgnited => _fIgniteTimer > 0f;
@@ -53,6 +59,12 @@ public class EnemyStatusEffect : MonoBehaviour
         _ai = GetComponent<EnemyAI>();
         _agent = GetComponent<NavMeshAgent>();
         _netEnemy = GetComponent<NetworkEnemy>();
+
+        _trHead = transform.Find("VFX_Head");
+        if (_trHead == null)
+        {
+            _trHead = transform;
+        }
     }
 
     private void Update()
@@ -60,12 +72,14 @@ public class EnemyStatusEffect : MonoBehaviour
         if (_base.IsDead == true)
         {
             ClearIgniteVFX();
+            ClearStunVFX();
             return;
         }
 
         UpdateIgnite();
         UpdateSlow();
         UpdateStun();
+        UpdateStunVFX();
     }
 
     // ─────────────────────── 점화 ───────────────────────
@@ -169,6 +183,51 @@ public class EnemyStatusEffect : MonoBehaviour
             }
         }
         _fStunTimer = Mathf.Max(_fStunTimer, _fDuration);
+
+        // 세션 몬스터면 모든 PC 에 이펙트 표시, 아니면 이 PC 에만
+        if (_netEnemy == null || _netEnemy.RouteStunVFX(_fDuration) == false)
+        {
+            ShowStunVFX(_fDuration);
+        }
+    }
+
+    /// <summary>머리 위 기절 이펙트 표시 (재적용 시 남은 시간 갱신)</summary>
+    public void ShowStunVFX(float _fDuration)
+    {
+        if (prefabStunVFX == null)
+        {
+            return;
+        }
+
+        if (_objStunVFX == null)
+        {
+            _objStunVFX = Instantiate(prefabStunVFX, _trHead.position, Quaternion.identity, _trHead);
+        }
+        _fStunVFXTimer = Mathf.Max(_fStunVFXTimer, _fDuration);
+    }
+
+    private void UpdateStunVFX()
+    {
+        if (_fStunVFXTimer <= 0f)
+        {
+            return;
+        }
+
+        _fStunVFXTimer -= Time.deltaTime;
+        if (_fStunVFXTimer <= 0f)
+        {
+            ClearStunVFX();
+        }
+    }
+
+    private void ClearStunVFX()
+    {
+        _fStunVFXTimer = 0f;
+        if (_objStunVFX != null)
+        {
+            Destroy(_objStunVFX);
+            _objStunVFX = null;
+        }
     }
 
     private void UpdateStun()

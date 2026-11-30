@@ -1,7 +1,7 @@
 {"rows":[
-{"Id":"Resource_Darkness","Name":"어둠 원소 광석","Description":"","Rarity":0,"nWidth":1,"nHeight":1,"nPrice":0,"bDroppable":true,"bStackable":true,"nMaxStack":1,"Element":4},
-{"Id":"Resource_Earth","Name":"땅 원소 광석","Description":"땅 원소 광석입니다.","Rarity":0,"nWidth":1,"nHeight":1,"nPrice":0,"bDroppable":true,"bStackable":true,"nMaxStack":1,"Element":3},
-{"Id":"Resource_Fire","Name":"불 원소 광석","Description":"불 원소 광석입니다.","Rarity":0,"nWidth":1,"nHeight":1,"nPrice":0,"bDroppable":true,"bStackable":true,"nMaxStack":1,"Element":0},
-{"Id":"Resource_Water","Name":"물 원소 광석","Description":"물 원소 광석입니다.","Rarity":0,"nWidth":1,"nHeight":1,"nPrice":0,"bDroppable":true,"bStackable":true,"nMaxStack":1,"Element":1},
-{"Id":"Resource_Wind","Name":"바람 원소 광석","Description":"바람 원소 광석입니다.","Rarity":0,"nWidth":1,"nHeight":1,"nPrice":0,"bDroppable":true,"bStackable":true,"nMaxStack":1,"Element":2}
+{"Id":"Resource_Darkness","nIndex":5001,"Name":"Darkness Element Ore","Description":"","Rarity":0,"nWidth":1,"nHeight":1,"nPrice":0,"bDroppable":true,"bStackable":true,"nMaxStack":1,"Element":4},
+{"Id":"Resource_Earth","nIndex":5002,"Name":"Earth Element Ore","Description":"An ore of the earth element.","Rarity":0,"nWidth":1,"nHeight":1,"nPrice":0,"bDroppable":true,"bStackable":true,"nMaxStack":1,"Element":3},
+{"Id":"Resource_Fire","nIndex":5003,"Name":"Fire Element Ore","Description":"An ore of the fire element.","Rarity":0,"nWidth":1,"nHeight":1,"nPrice":0,"bDroppable":true,"bStackable":true,"nMaxStack":1,"Element":0},
+{"Id":"Resource_Water","nIndex":5004,"Name":"Water Element Ore","Description":"An ore of the water element.","Rarity":0,"nWidth":1,"nHeight":1,"nPrice":0,"bDroppable":true,"bStackable":true,"nMaxStack":1,"Element":1},
+{"Id":"Resource_Wind","nIndex":5005,"Name":"Wind Element Ore","Description":"An ore of the wind element.","Rarity":0,"nWidth":1,"nHeight":1,"nPrice":0,"bDroppable":true,"bStackable":true,"nMaxStack":1,"Element":2}
 ]}

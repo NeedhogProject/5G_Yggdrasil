@@ -203,10 +203,9 @@ public class EnemyBase : MonoBehaviour
 
     private void DropKey(FloorKeyData key)
     {
-        // 열쇠 아이템을 월드에 스폰
-        // InventorySystem 완성 전 임시: 로그만 출력
-        Debug.Log($"[{gameObject.name}] {key.KeyDirection} 열쇠 드롭");
-        // TODO: 열쇠 아이템 프리팹 스폰 → 플레이어 획득 시 인벤토리 추가
+        // 바닥 드롭 없이 파티 열쇠 목록에 바로 추가 (멀티는 모든 PC 에 알림)
+        Debug.Log($"[{gameObject.name}] {key.KeyDirection} 열쇠 획득");
+        PartyKeyRing.AddFromKill(key);
     }
 
     // 달란 지급 — 이번 학기는 즉시 지급(인스펙터 확률/범위 기반)
