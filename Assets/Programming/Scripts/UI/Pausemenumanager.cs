@@ -6,6 +6,7 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 using System.Collections.Generic;
 
 /// <summary>
@@ -47,8 +48,13 @@ public class PauseMenuManager : MonoBehaviour
         "ShopMenuPanel",
         "ShopUI",
         "StoragePanel",
-        "SaveSlotPanel"
+        "SaveSlotPanel",
+        "JoinPanel"
     };
+
+    // 타이틀 방 코드 입력 창과 그 안의 취소 버튼 이름 (ESC 로 닫기용)
+    private const string JOIN_PANEL_NAME = "JoinPanel";
+    private const string JOIN_CANCEL_NAME = "JoinCancelButton";
 
     // 직전 프레임에 감시 창이 켜져있었는지 기록
     private bool _watchedOpenLastFrame = false;
@@ -106,6 +112,18 @@ public class PauseMenuManager : MonoBehaviour
             return;
         }
 
+        // 같은 ESC 로 다른 창(예: 방 코드 입력 창)이 방금 닫혔으면 설정창은 건드리지 않음
+        if (EscapeButtonClick.LastHandledFrame == Time.frameCount)
+        {
+            return;
+        }
+
+        // 타이틀 방 코드 입력 창이 떠 있으면 그 창만 닫고 설정창은 열지 않음
+        if (TryCloseJoinPanel() == true)
+        {
+            return;
+        }
+
         // 설정창이 이미 열려있으면 닫기
         if (settingPanel.activeSelf == true)
         {
@@ -124,6 +142,69 @@ public class PauseMenuManager : MonoBehaviour
 
         // 아무 창도 없었으면 설정창 열기
         OpenSetting();
+    }
+
+    // 타이틀 방 코드 입력 창(JoinPanel)이 켜져 있으면 취소 버튼을 대신 눌러 닫는다 (창이 켜져 있었으면 true)
+    // 접속 중이라 취소 버튼이 잠겨 있으면 닫지 않고 ESC 만 무시한다
+    private bool TryCloseJoinPanel()
+    {
+        Transform panel = FindActiveByName(JOIN_PANEL_NAME);
+        if (panel == null)
+        {
+            return false;
+        }
+
+        Transform cancel = FindChildByName(panel, JOIN_CANCEL_NAME);
+        if (cancel != null)
+        {
+            Button cancelButton = cancel.GetComponent<Button>();
+            if (cancelButton != null && cancelButton.interactable == true)
+            {
+                cancelButton.onClick.Invoke();
+            }
+        }
+        return true;
+    }
+
+    // 이름이 일치하고 화면에 보이는 오브젝트를 찾는다 (없으면 null)
+    private Transform FindActiveByName(string objName)
+    {
+        Transform[] allTransforms = Resources.FindObjectsOfTypeAll<Transform>();
+        for (int i = 0; i < allTransforms.Length; i++)
+        {
+            Transform t = allTransforms[i];
+            if (t.name != objName)
+            {
+                continue;
+            }
+            if (t.gameObject.scene.IsValid() == false)
+            {
+                continue;
+            }
+            if (t.gameObject.activeInHierarchy == true)
+            {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    // 자식 중에서 이름으로 찾는다 (꺼진 자식 포함)
+    private Transform FindChildByName(Transform root, string objName)
+    {
+        if (root.name == objName)
+        {
+            return root;
+        }
+        foreach (Transform child in root)
+        {
+            Transform found = FindChildByName(child, objName);
+            if (found != null)
+            {
+                return found;
+            }
+        }
+        return null;
     }
 
     // 감시 대상 창 중 하나라도 켜져있는지 (이름으로 탐지)

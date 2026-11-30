@@ -134,6 +134,12 @@ public class InventorySystem : MonoBehaviour
             return false;
         }
 
+        // 소모품(물약, 주문서)은 한 칸에 하나씩만 들어간다. 여러 개 묶음으로 오면 나눠서 넣는다
+        if (IsOnePerSlot(instance.Data) == true && instance.StackCount > 1)
+        {
+            return AddSeparated(instance);
+        }
+
         // 중첩 가능 아이템은 기존 묶음에 전부 들어가면 새 칸을 쓰지 않음
         if (CanMergeAll(instance.Data, instance.StackCount) == true)
         {
@@ -177,6 +183,22 @@ public class InventorySystem : MonoBehaviour
             return 0;
         }
 
+        // 소모품은 개수만큼 한 칸씩 따로 넣는다
+        if (IsOnePerSlot(_item) == true)
+        {
+            int nLeft = _nCount;
+            while (nLeft > 0)
+            {
+                ItemInstance single = CreateInstanceFromData(_item);
+                if (AddItem(single) == false)
+                {
+                    break;
+                }
+                nLeft = nLeft - 1;
+            }
+            return nLeft;
+        }
+
         int nRemain = MergeIntoStacks(_item, _nCount);
         if (nRemain <= 0)
         {
@@ -194,6 +216,30 @@ public class InventorySystem : MonoBehaviour
         return nRemain - nAmount;
     }
 
+    // 한 칸에 하나씩만 넣는 아이템인지 (소모품: 체력/정신력 물약, 초기화 주문서)
+    private bool IsOnePerSlot(ItemData _item)
+    {
+        return _item is ConsumableData;
+    }
+
+    // 여러 개 묶음으로 온 소모품을 한 칸에 하나씩 나눠 넣는다.
+    // 다 못 넣으면 남은 수량을 원래 인스턴스에 남기고 false 를 돌려준다 (바닥 아이템이 남은 수량으로 유지됨)
+    private bool AddSeparated(ItemInstance _instance)
+    {
+        // 원래 인스턴스는 마지막 1개로 쓰고, 나머지는 새 인스턴스로 만든다
+        while (_instance.StackCount > 1)
+        {
+            ItemInstance single = CreateInstanceFromData(_instance.Data);
+            if (AddItem(single) == false)
+            {
+                return false;
+            }
+            _instance.RemoveStack(1);
+        }
+
+        return AddItem(_instance);
+    }
+
     // 해당 아이템이 놓인 주인 칸 목록 (상점 판매창에 담긴 칸은 제외)
     private List<InventorySlot> GetItemSlots(ItemData _item)
     {
@@ -203,7 +249,7 @@ public class InventorySystem : MonoBehaviour
     // 기존 묶음의 남은 칸으로 수량 전부를 받을 수 있는지
     private bool CanMergeAll(ItemData _item, int _nCount)
     {
-        if (_item.IsStackable == false)
+        if (_item.IsStackable == false || IsOnePerSlot(_item) == true)
         {
             return false;
         }
@@ -220,6 +266,12 @@ public class InventorySystem : MonoBehaviour
     private int MergeIntoStacks(ItemData _item, int _nCount)
     {
         int nRemain = _nCount;
+
+        // 소모품은 기존 칸에 합치지 않는다
+        if (IsOnePerSlot(_item) == true)
+        {
+            return nRemain;
+        }
 
         foreach (InventorySlot slot in GetItemSlots(_item))
         {
@@ -254,6 +306,11 @@ public class InventorySystem : MonoBehaviour
 
             ItemData data = slot.CurrentInstance.Data;
             if (data == null || data.IsStackable == false)
+            {
+                continue;
+            }
+            // 소모품은 한 칸에 하나씩 두므로 합치지 않는다
+            if (IsOnePerSlot(data) == true)
             {
                 continue;
             }

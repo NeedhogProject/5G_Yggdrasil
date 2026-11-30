@@ -112,6 +112,9 @@ public class GameManager : MonoBehaviour
     /// <summary>새 게임 여부 — StartingEquipment 가 참조 (타이틀을 거치지 않고 씬에서 바로 시작해도 지급되도록 기본 true)</summary>
     public bool IsNewGame { get; private set; } = true;
 
+    /// <summary>엔딩 때 함께 싸운 인원 (1 또는 2). TriggerEnding 에서 기록, EndingUI 가 엔딩 이미지 선택에 사용</summary>
+    public int EndingPartySize { get; private set; } = 1;
+
     /// <summary>
     /// 저장 슬롯 개념은 제거되었으나 다른 파일 호환을 위해 프로퍼티만 남겨둔다.
     /// 항상 -1 을 유지한다.
@@ -603,6 +606,13 @@ public class GameManager : MonoBehaviour
     /// <summary>니드호그 처치 후 엔딩으로 전환. BossNidhogg 에서 호출</summary>
     public void TriggerEnding()
     {
+        // 엔딩 씬으로 넘어가기 전에 함께 싸운 인원을 기록 (씬이 바뀌면 동료 정보가 사라질 수 있음)
+        EndingPartySize = 1;
+        if (NetworkPlayerAvatar.HasTeammates == true)
+        {
+            EndingPartySize = 2;
+        }
+
         ChangeState(GameState.Ending);
         LoadScene(endingSceneName, GameState.Ending);
     }

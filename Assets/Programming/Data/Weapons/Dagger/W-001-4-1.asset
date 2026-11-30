@@ -18,12 +18,12 @@ MonoBehaviour:
   _itemType: 0
   _rarity: 3
   _icon: {fileID: 21300000, guid: 3eba2fbd7eb3c204893666506991badb, type: 3}
-  _prefab3D: {fileID: 0}
+  _prefab3D: {fileID: 2876920675173450792, guid: 37e289a9374789544b6565751007a6df, type: 3}
   _inventoryWidth: 2
   _inventoryHeight: 1
   _price: 4200
   _isDroppable: 1
   _isStackable: 0
   _maxStack: 1
-  weaponModelPrefab: {fileID: 0}
+  weaponModelPrefab: {fileID: 2876920675173450792, guid: 37e289a9374789544b6565751007a6df, type: 3}
   enhancementLevel: 0
