@@ -23,6 +23,7 @@ public static class GameTables
     public const string SELLABLE_JSON_PATH = "Assets/Planning/Sellable.json";
     public const string LOCALIZATION_JSON_PATH = "Assets/Planning/Localization.json";
     public const string PLAYER_JSON_PATH = "Assets/Planning/Player.json";
+    public const string MONSTER_JSON_PATH = "Assets/Planning/Monster.json";
 
     private static Dictionary<string, WeaponRow> weaponRows = null;
     private static Dictionary<string, ArmorRow> armorRows = null;
@@ -39,6 +40,7 @@ public static class GameTables
     private static Dictionary<string, SellableRow> sellableRows = null;
     private static Dictionary<string, LocalizationRow> localizationRows = null;   // 한글 이름과 설명
     private static Dictionary<string, float> playerValues = null;   // 플레이어 기본 스탯
+    private static Dictionary<string, MonsterRow> monsterRows = null;   // 몬스터 행동 수치
     private static bool bLoadAttempted = false;   // 실패 시 매 조회마다 재시도 방지
 
     // 없는 ID 경고는 ID 마다 1번만
@@ -155,6 +157,7 @@ public static class GameTables
         sellableRows = null;
         localizationRows = null;
         playerValues = null;
+        monsterRows = null;
         bLoadAttempted = false;
     }
 
@@ -303,6 +306,41 @@ public static class GameTables
         }
         ReportMissing("Player", _id);
         return 0f;
+    }
+
+    // 몬스터 행동 수치 테이블 (ItemDataRegistry.Awake 에서 Load 다음에 호출)
+    public static void LoadMonster(TextAsset _monsterJson)
+    {
+        if (_monsterJson == null)
+        {
+            Debug.LogError("[GameTables] Monster JSON 이 연결되지 않아 몬스터가 움직이지 않습니다. GameCore 의 ItemDataRegistry 를 확인하세요.");
+            return;
+        }
+
+        monsterRows = new Dictionary<string, MonsterRow>();
+        foreach (MonsterRow row in JsonUtility.FromJson<MonsterTable>(_monsterJson.text).rows)
+        {
+            monsterRows[row.Id] = row;
+        }
+    }
+
+    // 몬스터 행동 수치 (없으면 null)
+    public static MonsterRow GetMonster(string _id)
+    {
+#if UNITY_EDITOR
+        // 에디터는 GameCore 에 연결 안 됐어도 파일에서 직접 읽음 (테스트 씬)
+        if (monsterRows == null)
+        {
+            LoadMonster(UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(MONSTER_JSON_PATH));
+        }
+#endif
+        MonsterRow row = null;
+        if (monsterRows != null && monsterRows.TryGetValue(_id, out row) == true)
+        {
+            return row;
+        }
+        ReportMissing("Monster", _id);
+        return null;
     }
 
     // 표시용 이름 (한글 행이 없으면 기본 테이블의 영문)

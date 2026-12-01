@@ -266,7 +266,8 @@ public class PlayerCombat : MonoBehaviour
             }
 
             float damage = CalculateDamage(hitIndex);
-            enemy.TakeDamage(damage);
+            // 직접 공격 (일반 몬스터 경직 대상)
+            enemy.TakeDirectHit(damage);
 
             // 세트 특수 효과 (점화/둔화/회복/영혼 등)
             if (_setEffect != null)

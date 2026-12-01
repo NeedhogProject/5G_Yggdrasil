@@ -169,6 +169,20 @@ public class EnemyStatusEffect : MonoBehaviour
             return;
         }
 
+        // 일반 몬스터는 AI 의 기절 상태로 처리 (기절 중 갱신 없음, 면역 시간이면 무시)
+        if (_ai != null)
+        {
+            if (_ai.TryStun(_fDuration) == false)
+            {
+                return;
+            }
+            if (_netEnemy == null || _netEnemy.RouteStunVFX(_fDuration) == false)
+            {
+                ShowStunVFX(_fDuration);
+            }
+            return;
+        }
+
         if (_fStunTimer <= 0f)
         {
             if (_ai != null)
