@@ -46,6 +46,7 @@ public static class TableConverterMenu
         new TableDef { Name = "FloorKey", RowType = typeof(FloorKeyRow), KeyField = "Id", JsonPath = GameTables.FLOOR_KEY_JSON_PATH, AssetType = typeof(FloorKeyData), IndexBase = 6000 },
         new TableDef { Name = "EnhanceMaterial", RowType = typeof(EnhanceMaterialRow), KeyField = "Id", JsonPath = GameTables.ENHANCE_MATERIAL_JSON_PATH, AssetType = typeof(EnhanceMaterialData), IndexBase = 7000 },
         new TableDef { Name = "Sellable", RowType = typeof(SellableRow), KeyField = "Id", JsonPath = GameTables.SELLABLE_JSON_PATH, AssetType = typeof(SellableData), IndexBase = 8000 },
+        new TableDef { Name = "Player", RowType = typeof(PlayerRow), KeyField = "Id", JsonPath = GameTables.PLAYER_JSON_PATH, AssetType = null },
         new TableDef { Name = LOCALIZATION_TABLE, RowType = typeof(LocalizationRow), KeyField = "Id", JsonPath = GameTables.LOCALIZATION_JSON_PATH, AssetType = null },
     };
 

@@ -83,6 +83,15 @@ public class SetEffectRow
     public float  fValue = 0f;
 }
 
+// Player.xlsx (플레이어 기본 스탯 1개당 1행, Id 로 조회)
+[System.Serializable]
+public class PlayerRow
+{
+    public string Id = "";
+    public string Description = "";
+    public float  fValue = 0f;
+}
+
 // Consumable.xlsx
 [System.Serializable]
 public class ConsumableRow : ItemRow
@@ -160,6 +169,12 @@ public class SetBonusTable
 public class SetEffectTable
 {
     public SetEffectRow[] rows = new SetEffectRow[0];
+}
+
+[System.Serializable]
+public class PlayerTable
+{
+    public PlayerRow[] rows = new PlayerRow[0];
 }
 
 [System.Serializable]

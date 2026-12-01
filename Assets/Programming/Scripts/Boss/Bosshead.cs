@@ -32,9 +32,6 @@ public class BossHead : EnemyBase
     [Header("연출")]
     [Tooltip("공격 시 Attack 트리거를 받을 애니메이터 (선택)")]
     [SerializeField] private Animator animator;
-    [Tooltip("죽었을 때 회색으로 바꿀 렌더러들 (비우면 자식 전체)")]
-    [SerializeField] private Renderer[] deadTintRenderers;
-    [SerializeField] private Color deadColor = new Color(0.35f, 0.35f, 0.35f);
 
     private bool _bInvincible = false;
     private bool _bStopped = false;
@@ -137,7 +134,7 @@ public class BossHead : EnemyBase
         NetworkPlayerAvatar.SendBossHealth(role, _currentHealth);
     }
 
-    // 사망 — 오브젝트를 없애지 않고 남김 (좌우 머리는 회색)
+    // 사망 — 오브젝트를 없애지 않고 석화 후 디졸브 연출 (BossHeadDeathEffect)
     protected override void Die()
     {
         // 멀티 세션에서는 호스트가 모든 PC 에 사망을 알리고, 각 PC 가 ProcessDeath 로 처리
@@ -164,15 +161,20 @@ public class BossHead : EnemyBase
         StopAllCoroutines();
         _bAttacking = false;
 
-        // 좌우 머리만 회색으로 남김 (가운데 머리는 Die 애니메이션으로 사라지는 연출)
-        if (role != HeadRole.Center)
-        {
-            ApplyDeadTint();
-        }
-
         if (animator != null)
         {
             animator.SetTrigger("Die");
+        }
+
+        // 세 머리 모두 석화 후 디졸브 (가운데는 BossHeadDeathEffect.startDelay 로 Die 애니메이션 대기)
+        BossHeadDeathEffect deathEffect = GetComponent<BossHeadDeathEffect>();
+        if (deathEffect != null)
+        {
+            deathEffect.Play();
+        }
+        else
+        {
+            Debug.LogWarning("[BossHead] " + name + " 에 BossHeadDeathEffect 가 없어 사망 연출을 생략합니다.");
         }
     }
 
@@ -182,16 +184,6 @@ public class BossHead : EnemyBase
         _bStopped = true;
         _bAttacking = false;
         StopAllCoroutines();
-    }
-
-    private void ApplyDeadTint()
-    {
-        Renderer[] renderers = deadTintRenderers != null && deadTintRenderers.Length > 0 ? deadTintRenderers : GetComponentsInChildren<Renderer>();
-        foreach (Renderer rend in renderers)
-        {
-            // URP Lit 의 기본 색 (Base Map 에 곱해짐)
-            rend.material.SetColor("_BaseColor", deadColor);
-        }
     }
 
     // 담당 구역 안의 공격 대상 (살아 있는 내 캐릭터 우선, 없으면 구역 안의 상대 플레이어 분신). 없으면 null

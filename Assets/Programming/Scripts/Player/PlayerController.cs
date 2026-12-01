@@ -30,15 +30,14 @@ public class PlayerController : MonoBehaviour
 
     // ─────────────────────── 이동 설정 ───────────────────────
 
-    [Header("이동 속도")]
-    [SerializeField] private float walkSpeed   = 5f;
-    [SerializeField] private float sprintSpeed = 9f;
+    // 이동 속도 (Awake 에서 Player 테이블로 채움)
+    private float walkSpeed   = 0f;
+    private float sprintSpeed = 0f;
 
     // ─────────────────────── 달리기 설정 ───────────────────────
 
-    [Header("달리기")]
-    [Tooltip("달리기 중 초당 정신력 소모량. 0이면 무제한.")]
-    [SerializeField] private float sprintMentalCostPerSec = 2f;
+    // 달리기 중 초당 정신력 소모량, 0이면 무제한 (Player 테이블)
+    private float sprintMentalCostPerSec = 0f;
 
     // ─────────────────────── 마우스 회전 설정 ───────────────────────
 
@@ -158,6 +157,10 @@ public class PlayerController : MonoBehaviour
 
         // 모든 씬에서 플레이어(인벤토리/장비/스탯 단위)를 유지
         DontDestroyOnLoad(gameObject);
+
+        walkSpeed              = GameTables.GetPlayerValue("WalkSpeed");
+        sprintSpeed            = GameTables.GetPlayerValue("SprintSpeed");
+        sprintMentalCostPerSec = GameTables.GetPlayerValue("SprintMentalCostPerSec");
 
         _rb         = GetComponent<Rigidbody>();
         _stats      = GetComponent<PlayerStats>();

@@ -22,6 +22,7 @@ public static class GameTables
     public const string ENHANCE_MATERIAL_JSON_PATH = "Assets/Planning/EnhanceMaterial.json";
     public const string SELLABLE_JSON_PATH = "Assets/Planning/Sellable.json";
     public const string LOCALIZATION_JSON_PATH = "Assets/Planning/Localization.json";
+    public const string PLAYER_JSON_PATH = "Assets/Planning/Player.json";
 
     private static Dictionary<string, WeaponRow> weaponRows = null;
     private static Dictionary<string, ArmorRow> armorRows = null;
@@ -37,6 +38,7 @@ public static class GameTables
     private static Dictionary<string, EnhanceMaterialRow> enhanceMaterialRows = null;
     private static Dictionary<string, SellableRow> sellableRows = null;
     private static Dictionary<string, LocalizationRow> localizationRows = null;   // 한글 이름과 설명
+    private static Dictionary<string, float> playerValues = null;   // 플레이어 기본 스탯
     private static bool bLoadAttempted = false;   // 실패 시 매 조회마다 재시도 방지
 
     // 없는 ID 경고는 ID 마다 1번만
@@ -152,6 +154,7 @@ public static class GameTables
         enhanceMaterialRows = null;
         sellableRows = null;
         localizationRows = null;
+        playerValues = null;
         bLoadAttempted = false;
     }
 
@@ -265,6 +268,41 @@ public static class GameTables
         {
             localizationRows[row.Id] = row;
         }
+    }
+
+    // 플레이어 기본 스탯 테이블 (ItemDataRegistry.Awake 에서 Load 다음에 호출)
+    public static void LoadPlayer(TextAsset _playerJson)
+    {
+        if (_playerJson == null)
+        {
+            Debug.LogError("[GameTables] Player JSON 이 연결되지 않아 플레이어 스탯이 0 으로 나옵니다. GameCore 의 ItemDataRegistry 를 확인하세요.");
+            return;
+        }
+
+        playerValues = new Dictionary<string, float>();
+        foreach (PlayerRow row in JsonUtility.FromJson<PlayerTable>(_playerJson.text).rows)
+        {
+            playerValues[row.Id] = row.fValue;
+        }
+    }
+
+    // 플레이어 기본 스탯 수치 (없으면 0)
+    public static float GetPlayerValue(string _id)
+    {
+#if UNITY_EDITOR
+        // 에디터는 GameCore 에 연결 안 됐어도 파일에서 직접 읽음 (테스트 씬)
+        if (playerValues == null)
+        {
+            LoadPlayer(UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(PLAYER_JSON_PATH));
+        }
+#endif
+        float fValue = 0f;
+        if (playerValues != null && playerValues.TryGetValue(_id, out fValue) == true)
+        {
+            return fValue;
+        }
+        ReportMissing("Player", _id);
+        return 0f;
     }
 
     // 표시용 이름 (한글 행이 없으면 기본 테이블의 영문)

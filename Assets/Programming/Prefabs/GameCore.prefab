@@ -352,6 +352,7 @@ MonoBehaviour:
   enhanceMaterialTableJson: {fileID: 4900000, guid: 98e3cc244ef0b254bb4cb40ac5fc673d, type: 3}
   sellableTableJson: {fileID: 4900000, guid: a499abec028cc6f489d5c05fe1db916c, type: 3}
   localizationTableJson: {fileID: 4900000, guid: 5e5643d505568914aa89b435dcfdbe6f, type: 3}
+  playerTableJson: {fileID: 4900000, guid: b3154d584a78493ab97f53c4d413e11c, type: 3}
   items:
   - id: 00b57ccc80c09d042b3cf287bf15a1b4
     data: {fileID: 11400000, guid: 00b57ccc80c09d042b3cf287bf15a1b4, type: 2}
