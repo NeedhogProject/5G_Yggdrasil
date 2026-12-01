@@ -180,10 +180,6 @@ public class BossHeadDeathEffect : MonoBehaviour
 
         for (int i = 0; i < _renderers.Count; i++)
         {
-            if (_renderers[i] == null)
-            {
-                continue;
-            }
             Material[] originals = _renderers[i].sharedMaterials;
             Material[] replaced = new Material[originals.Length];
             for (int j = 0; j < originals.Length; j++)
@@ -211,10 +207,6 @@ public class BossHeadDeathEffect : MonoBehaviour
 
         for (int i = 0; i < _renderers.Count; i++)
         {
-            if (_renderers[i] == null)
-            {
-                continue;
-            }
             Material[] stones = _renderers[i].sharedMaterials;
             Material[] replaced = new Material[stones.Length];
             for (int j = 0; j < stones.Length; j++)
@@ -260,24 +252,6 @@ public class BossHeadDeathEffect : MonoBehaviour
                 continue;
             }
             if (_original == entry.originalMaterial)
-            {
-                return entry.stoneMaterial;
-            }
-        }
-
-        // 실행 중 복제된 머티리얼(이름 뒤 Instance)은 이름과 기본 텍스처로 대조
-        for (int i = 0; i < petrifyMaterialOverrides.Length; i++)
-        {
-            PetrifyMaterialOverride entry = petrifyMaterialOverrides[i];
-            if (entry == null || entry.originalMaterial == null || entry.stoneMaterial == null)
-            {
-                continue;
-            }
-            Material source = entry.originalMaterial;
-            if (_original.name == source.name + " (Instance)"
-                && _original.HasProperty(ID_BASE_MAP) == true
-                && source.HasProperty(ID_BASE_MAP) == true
-                && _original.GetTexture(ID_BASE_MAP) == source.GetTexture(ID_BASE_MAP))
             {
                 return entry.stoneMaterial;
             }
@@ -333,17 +307,11 @@ public class BossHeadDeathEffect : MonoBehaviour
     private void BeginSweep()
     {
         Bounds bounds = new Bounds(transform.position, Vector3.zero);
-        bool bHasBounds = false;
         for (int i = 0; i < _renderers.Count; i++)
         {
-            if (_renderers[i] == null)
-            {
-                continue;
-            }
-            if (bHasBounds == false)
+            if (i == 0)
             {
                 bounds = _renderers[i].bounds;
-                bHasBounds = true;
             }
             else
             {
@@ -379,10 +347,7 @@ public class BossHeadDeathEffect : MonoBehaviour
     {
         for (int i = 0; i < _instances.Count; i++)
         {
-            if (_instances[i] != null)
-            {
-                _instances[i].SetFloat(ID_CUTOFF_HEIGHT, _fHeight);
-            }
+            _instances[i].SetFloat(ID_CUTOFF_HEIGHT, _fHeight);
         }
     }
 

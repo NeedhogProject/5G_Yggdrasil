@@ -31,7 +31,7 @@
 - [낮음] EnemyFacePlayer 의 faceWhileAttacking 이 켜져 있으면 Attack 중 몸이 플레이어를 따라 돈다. 판정은 공격 준비 때 고정한 방향이라 끄는 것이 문서와 맞다 (김보민 확인).
 - [중간] 무기별 클립(Idle, Walk, Run, Attack)을 Unity 에 넣은 뒤 Player_Dagger, Player_Sword, Player_Spear 의 해당 칸에 지정 필요 (12.01).
 - [중간] 보스 가운데 머리 Die 상태에 클립이 없고 머리 animator 칸도 비어 있어 BossHeadDeathEffect Start Delay 는 0 (12.01). Die 클립이 들어오면 그 길이로 설정, endingDelay(5초)도 다시 확인.
-- [중간] MT_Petrification 의 Stone Texture 가 비어 있어 돌 부분이 흰색으로 보일 수 있다 (VFX 담당 전달, 12.01)
+- [중간] 보스 가운데 머리 석화: 기본 MT_Petrification 의 Stone Texture 가 아직 비어 있고(돌 부분이 흰색), 만들어 둔 MT_Petrification_Main_Crown, Main_Tongue 이 BossTest 가운데 머리의 petrifyMaterialOverrides 에 연결되지 않았다. 좌우 머리는 MT_Petrification _Sub 로 정상 (배정우 전달, 12.01)
 - [낮음] Enemy_Earth 프리팹에 VFX_Head 소켓이 없다 (기절 이펙트가 루트 위치에 붙음, VFX 담당 전달)
 - [정리] 불필요한 코드
   - InventorySystem.DropItem(ItemData) 는 호출하는 곳이 없다.
@@ -331,6 +331,14 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-01 (정건희) UI, VFX 브랜치 병합 정리와 점검 (PR #112, #113)
+- UI(김보민 12.01 오후): 열쇠 알림 카드 KeyNoticeUI(PartyKeyRing.OnNotice 로 받음, 없으면 기존 임시 OnGUI), 퀵슬롯 단축키 표시, 부활 시 집 고정 카메라, 마을 모델 폴더를 Scenes/Town 으로 이동, 테스트 도구 DebugGiveSpear, DebugKeyNotice, StemRangeWidener
+- EnemyAI 충돌: 김보민 수정(배회 중심을 Start 에서 다시 기록, 네트워크 생성 몬스터가 원점에서 옮겨져 1층 포탈 주변에 몰리던 문제)을 새 EnemyAI 에 옮기고 Awake 의 중복 기록 제거
+- VFX(배정우 12.01): 석화 셰이더에 노멀/메탈릭, Cutoff 아래가 돌로 바뀌어 석화는 아래에서 위로 진행. 머리 부위별 석화 머티리얼(MT_Petrification _Sub, Main_Crown, Main_Tongue)과 돌 텍스처. BossHeadDeathEffect 에 원본 머티리얼별 석화 머티리얼(petrifyMaterialOverrides), 노멀/메탈릭 전달 추가
+- BossHeadDeathEffect: 배정우 동작은 유지하고 코드 규칙에 맞게 정리. 점검에서 실행되지 않는 부분(복제 머티리얼 이름 대조, 렌더러/인스턴스 null 검사) 제거
+- 삭제: Art/VFX/Petrification/PetrificationEffect.cs (석화 연출의 예전 시험용 스크립트, 씬/프리팹 어디에도 붙어 있지 않음, BossHeadDeathEffect 가 대신함)
+- 병합 후 집 PC 컴파일과 Floor_1 플레이 확인 (몬스터가 각자 자리에서 배회)
 
 ### 2026-12-01 (정건희) 미사용 코드와 에셋 삭제
 - 코드: PlayerStats 의 BaseDefense, EquipmentDefense, ModifyBaseDefense, SetEquipmentDefense / PlayerController 의 CurrentSpeed (호출하는 곳 없음)
