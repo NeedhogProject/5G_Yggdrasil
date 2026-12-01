@@ -2472,8 +2472,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93a5d1ce152c4c2bbe2f2c81fc3da347, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHeadDeathEffect
-  petrifyMaterial: {fileID: 0}
-  dissolveMaterial: {fileID: 0}
+  petrifyMaterial: {fileID: 2100000, guid: f7e7f8cbfef80c44990672184d48fa9b, type: 2}
+  dissolveMaterial: {fileID: 2100000, guid: ea429010c02632c4e9669cbf01671e46, type: 2}
   startDelay: 0
   petrifyDuration: 1.5
   holdDuration: 0.5
@@ -8361,8 +8361,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93a5d1ce152c4c2bbe2f2c81fc3da347, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHeadDeathEffect
-  petrifyMaterial: {fileID: 0}
-  dissolveMaterial: {fileID: 0}
+  petrifyMaterial: {fileID: 2100000, guid: f7e7f8cbfef80c44990672184d48fa9b, type: 2}
+  dissolveMaterial: {fileID: 2100000, guid: ea429010c02632c4e9669cbf01671e46, type: 2}
   startDelay: 0
   petrifyDuration: 1.5
   holdDuration: 0.5
@@ -8466,8 +8466,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93a5d1ce152c4c2bbe2f2c81fc3da347, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHeadDeathEffect
-  petrifyMaterial: {fileID: 0}
-  dissolveMaterial: {fileID: 0}
+  petrifyMaterial: {fileID: 2100000, guid: f7e7f8cbfef80c44990672184d48fa9b, type: 2}
+  dissolveMaterial: {fileID: 2100000, guid: ea429010c02632c4e9669cbf01671e46, type: 2}
   startDelay: 0
   petrifyDuration: 1.5
   holdDuration: 0.5
