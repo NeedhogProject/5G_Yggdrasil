@@ -278,9 +278,7 @@ public class RuneInscriptionSystem : MonoBehaviour
 
     // ─────────────────────── 세트 효과 재계산 ───────────────────────
 
-    // 장착 중인 방어구의 각인이 바뀌면 세트 효과를 다시 계산한다.
-    // ArmorSetManager 는 장착/해제 시에만 재계산하므로, 해제에서 재장착으로 트릭을 써서 갱신한다.
-    // (정건희 ArmorSetManager 에 공개 재계산 훅이 생기면 그것으로 교체 예정)
+    // 장착 중인 방어구의 각인이 바뀌면 ArmorSetManager.RefreshSetEffects 로 세트 효과를 다시 계산한다.
     private void RefreshSetIfEquipped(ArmorInstance armor)
     {
         if (armor == null)
@@ -298,8 +296,8 @@ public class RuneInscriptionSystem : MonoBehaviour
             return;
         }
 
-        manager.OnArmorUnequipped(armor);
-        manager.OnArmorEquipped(armor);
+        // 착용 중인 방어구 각인이 바뀌었으니 세트 효과만 다시 계산
+        manager.RefreshSetEffects();
     }
 
     // ─────────────────────── 원소 변환 / 표시 ───────────────────────

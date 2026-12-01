@@ -64,10 +64,6 @@ public class HouseSystem : MonoBehaviour
     [Tooltip("휴식 시 회복되는 정신력량. 100 = 전체 회복")]
     [SerializeField] private float restMentalRestore   = 100f;
 
-    [Header("회복 비용 (미정 — 0이면 무료)")]
-    [SerializeField] private int sleepCost = 0;
-    [SerializeField] private int restCost  = 0;
-
     // ─────────────────────── 창고 런타임 ───────────────────────
 
     /// <summary>창고에 보관 중인 아이템 목록</summary>
@@ -183,20 +179,13 @@ public class HouseSystem : MonoBehaviour
     public bool TryRecover(RecoveryType type)
     {
         // 마을에서만 사용 가능
-        if (GameManager.Instance != null && !GameManager.Instance.IsInTown)
+        if (GameManager.Instance != null && GameManager.Instance.IsInTown == false)
         {
             Debug.Log("[HouseSystem] 마을에서만 사용 가능합니다.");
             return false;
         }
 
-        // 비용 확인 (코인 시스템 완성 후 연동)
-        int cost = GetRecoveryCost(type);
-        if (cost > 0)
-        {
-            // TODO: 코인 시스템 연동
-            Debug.Log($"[HouseSystem] {type} 비용: {cost} 코인 (코인 시스템 연동 후 처리)");
-        }
-
+        // 회복은 무료 (기획 확정)
         switch (type)
         {
             case RecoveryType.Sleep: return DoSleep();
@@ -232,13 +221,6 @@ public class HouseSystem : MonoBehaviour
         Debug.Log($"[HouseSystem] 휴식 — 정신력 +{restMentalRestore} 회복");
         return true;
     }
-
-    private int GetRecoveryCost(RecoveryType type) => type switch
-    {
-        RecoveryType.Sleep => sleepCost,
-        RecoveryType.Rest  => restCost,
-        _                  => 0
-    };
 
     // ─────────────────────── 창고 시스템 ───────────────────────
 
