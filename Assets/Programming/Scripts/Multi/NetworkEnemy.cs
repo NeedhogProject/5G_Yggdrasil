@@ -103,7 +103,7 @@ public class NetworkEnemy : NetworkBehaviour
     /// EnemyBase.TakeDamage 에서 호출
     /// 클라이언트면 피해를 호스트로 보내고 true (로컬 체력 계산 생략), 그 외에는 false
     /// </summary>
-    public bool RouteDamage(float _fRawDamage)
+    public bool RouteDamage(float _fRawDamage, bool _bDirectHit)
     {
         if (_bSpawned == false)
         {
@@ -120,17 +120,25 @@ public class NetworkEnemy : NetworkBehaviour
             return false;
         }
 
-        RPC_Damage(_fRawDamage);
+        RPC_Damage(_fRawDamage, _bDirectHit);
         return true;
     }
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RPC_Damage(float _fRawDamage, RpcInfo _info = default)
+    public void RPC_Damage(float _fRawDamage, NetworkBool _bDirectHit, RpcInfo _info = default)
     {
         _lastAttacker = _info.Source;
 
+        // 직접 공격 여부를 유지해야 호스트 AI 가 경직을 판정함
         _bRemoteHit = true;
-        _base.TakeDamage(_fRawDamage);
+        if (_bDirectHit == true)
+        {
+            _base.TakeDirectHit(_fRawDamage);
+        }
+        else
+        {
+            _base.TakeDamage(_fRawDamage);
+        }
         _bRemoteHit = false;
     }
 

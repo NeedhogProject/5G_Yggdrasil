@@ -5,7 +5,7 @@ using System;
 /// 적 베이스 클래스
 ///
 /// [기획 반영]
-/// - 체력/공격력/이동속도/공격범위 스탯
+/// - 체력/공격력/이동속도 스탯 (사거리 등 행동 수치는 Monster 테이블, EnemyAI)
 /// - 피격 시 HP바 표시
 /// - 사망 시 StemManager 에 열쇠 드롭 알림
 /// - 층이 깊어질수록 스탯 강화 (DungeonDifficultyScaler 연동)
@@ -19,7 +19,6 @@ public class EnemyBase : MonoBehaviour
     [SerializeField] protected float maxHealth    = 100f;
     [SerializeField] protected float attackPower  = 10f;
     [SerializeField] protected float moveSpeed    = 3f;
-    [SerializeField] protected float attackRange  = 1.5f;
 
     [Header("방어력")]
     [Tooltip("0~100. PlayerStats 의 방어력 공식과 동일하게 적용")]
@@ -46,8 +45,13 @@ public class EnemyBase : MonoBehaviour
 
     public bool IsDead => _isDead;
 
-    /// <summary>지금 피해를 받을 수 있는지 (사망 시 false, 보스 머리는 무적일 때도 false)</summary>
-    public virtual bool IsDamageable => _isDead == false;
+    // 생성 무적 (EnemyAI Spawn 상태)
+    private bool _bSpawnInvincible = false;
+    // 지금 받는 피해가 플레이어 직접 공격인지 (TakeDirectHit 동안만 true)
+    private bool _bDirectHitPending = false;
+
+    /// <summary>지금 피해를 받을 수 있는지 (사망, 생성 무적 시 false, 보스 머리는 무적일 때도 false)</summary>
+    public virtual bool IsDamageable => _isDead == false && _bSpawnInvincible == false;
 
     // 멀티 동기화 컴포넌트 (없거나 세션 밖이면 기존 싱글 동작)
     private NetworkEnemy _netEnemy;
@@ -74,6 +78,8 @@ public class EnemyBase : MonoBehaviour
 
     public event Action<float, float> OnHealthChanged; // (current, max)
     public event Action<EnemyBase>    OnDied;
+    /// <summary>피해를 받고 살아 있을 때 (호스트/싱글), 인자는 플레이어 직접 공격 여부</summary>
+    public event Action<bool>         OnDamaged;
     /// <summary>적 사망 전역 알림 (SetEffectController 영혼 스택용)</summary>
     public static event Action<EnemyBase> OnAnyDied;
 
@@ -83,7 +89,6 @@ public class EnemyBase : MonoBehaviour
     public float Health      => _currentHealth;
     public float AttackPower => attackPower;
     public float MoveSpeed   => moveSpeed;
-    public float AttackRange => attackRange;
 
     // ─────────────────────── 초기화 ───────────────────────
 
@@ -108,9 +113,13 @@ public class EnemyBase : MonoBehaviour
     public virtual void TakeDamage(float rawDamage)
     {
         if (_isDead) return;
+        if (_bSpawnInvincible == true)
+        {
+            return;
+        }
 
         // 멀티 세션에서 클라이언트가 때린 경우 호스트로 전달 (체력 계산은 호스트만)
-        if (_netEnemy != null && _netEnemy.RouteDamage(rawDamage) == true)
+        if (_netEnemy != null && _netEnemy.RouteDamage(rawDamage, _bDirectHitPending) == true)
         {
             return;
         }
@@ -123,7 +132,28 @@ public class EnemyBase : MonoBehaviour
 
         Debug.Log($"[{gameObject.name}] 피격 — 데미지: {actualDamage:F1} / 체력: {_currentHealth:F1}/{maxHealth}");
 
-        if (_currentHealth <= 0f) Die();
+        if (_currentHealth <= 0f)
+        {
+            Die();
+        }
+        else
+        {
+            OnDamaged?.Invoke(_bDirectHitPending);
+        }
+    }
+
+    /// <summary>플레이어 직접 공격 피해 (PlayerCombat 에서 호출, 경직 판정 대상)</summary>
+    public void TakeDirectHit(float _fRawDamage)
+    {
+        _bDirectHitPending = true;
+        TakeDamage(_fRawDamage);
+        _bDirectHitPending = false;
+    }
+
+    /// <summary>생성 무적 설정 (EnemyAI 가 호출)</summary>
+    public void SetSpawnInvincible(bool _bInvincible)
+    {
+        _bSpawnInvincible = _bInvincible;
     }
 
     /// <summary>
@@ -299,14 +329,4 @@ public class EnemyBase : MonoBehaviour
         attackPower  *= attackMult;
         _currentHealth = maxHealth;
     }
-
-    // ─────────────────────── 에디터 기즈모 ───────────────────────
-#if UNITY_EDITOR
-    private void OnDrawGizmosSelected()
-    {
-        // 공격 범위 시각화
-        Gizmos.color = new Color(1f, 0f, 0f, 0.3f);
-        Gizmos.DrawWireSphere(transform.position, attackRange);
-    }
-#endif
 }

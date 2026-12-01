@@ -1,26 +1,33 @@
 using UnityEngine;
 using UnityEngine.AI;
+using System.Collections.Generic;
 
 /// <summary>
-/// 적 AI — 순찰/추적/공격 상태머신
+/// 적 AI — 기획 몬스터 FSM/BT V1.0 기준 상태머신
 ///
 /// [상태]
-/// - Idle    : 대기 (시작 상태)
-/// - Patrol  : 순찰 (랜덤 waypoint 이동)
-/// - Chase   : 플레이어 추적
-/// - Attack  : 공격 (사거리 안에서 쿨다운마다 공격)
-/// - Dead    : 사망
+/// - Spawn       : 생성 무적, 행동 없음
+/// - Idle        : 대기 (배회 후 대기, 사거리 안 쿨타임 대기)
+/// - Patrol      : 스폰 위치 기준 배회
+/// - Chase       : 대상 추적
+/// - AttackReady : 대상, 위치, 방향 고정 후 준비
+/// - Attack      : 피해 판정 (일반 경직 면역), 이 순간 쿨타임 시작
+/// - Recovery    : 후딜레이
+/// - Hit         : 피격 경직 (플레이어 직접 공격만, 시간 연장 없음)
+/// - Stun        : 기절 (시간 갱신 없음)
+/// - Return      : 최대 추적 거리 초과 시 스폰 위치로 복귀 (복귀 중 공격당하면 바로 추적)
+/// - Dead        : 사망
 ///
-/// [전환 조건]
-/// Idle/Patrol → Chase  : 플레이어가 감지 범위 안에 들어옴
-/// Chase       → Attack : 플레이어가 공격 범위 안에 들어옴
-/// Attack      → Chase  : 플레이어가 공격 범위 밖으로 나감
-/// Chase/Attack→ Patrol : 플레이어가 감지 범위 밖으로 나감
+/// [우선순위] Death > Stun > Hit > 공격 유지(준비~후딜) > Return > AttackReady > Chase > Patrol > Idle
+/// 상태가 끝나면 Reevaluate 로 다음 상태를 고른다.
+///
+/// [수치] Monster 테이블(Tables/Monster.xlsx), 행 Id 는 프리팹 이름 (복제본의 (Clone) 제외)
 ///
 /// [컴포넌트 설정]
 /// - NavMeshAgent 부착 필수
 /// - EnemyBase 와 같은 오브젝트에 부착
 /// - Rigidbody 는 실행 시 Kinematic 으로 전환 (이동은 NavMeshAgent 전담, 충돌로 플레이어를 밀지 않게)
+/// - 멀티: 호스트에서만 동작 (NetworkEnemy 가 클라이언트에서 끔)
 /// </summary>
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(EnemyBase))]
@@ -28,60 +35,57 @@ public class EnemyAI : MonoBehaviour
 {
     // ─────────────────────── 상태 열거형 ───────────────────────
 
-    public enum AIState { Idle, Patrol, Chase, Attack, Dead }
+    // 위험: EnemyAttackAnimator, EnemyAttackModelSwap, EnemyFacePlayer 가 Chase, Attack, Dead 를 읽으므로 기존 값 유지, 새 상태는 뒤에 추가
+    public enum AIState { Idle, Patrol, Chase, Attack, Dead, Spawn, AttackReady, Recovery, Hit, Stun, Return }
 
-    // ─────────────────────── 감지 설정 ───────────────────────
+    // ─────────────────────── 공통 값 (테이블에 몬스터별 값 없음) ───────────────────────
 
-    [Header("감지 범위")]
-    [Tooltip("플레이어를 감지하기 시작하는 거리")]
-    [SerializeField] private float detectionRange  = 8f;
-
-    [Tooltip("감지 후 플레이어가 이 거리 밖으로 나가면 추적 포기")]
-    [SerializeField] private float loseTargetRange = 12f;
-
-    // ─────────────────────── 순찰 설정 ───────────────────────
-
-    [Header("순찰")]
-    [Tooltip("순찰 반경 (스폰 지점 기준)")]
-    [SerializeField] private float patrolRadius   = 5f;
-
-    [Tooltip("순찰 지점 도착 후 대기 시간 (초)")]
-    [SerializeField] private float patrolWaitTime = 2f;
-
-    // ─────────────────────── 공격 설정 ───────────────────────
-
-    [Header("공격")]
-    [Tooltip("공격 쿨다운 (초)")]
-    [SerializeField] private float attackCooldown = 1.5f;
-
-    // 추적 정지 거리 = 공격 범위 x 비율 (몸이 닿기 전에 멈춤)
+    // 기절 종료 후 경직 면역 (초)
+    private const float STUN_END_HIT_IMMUNE = 2f;
+    // 복귀 시작 후 플레이어 인식 불가 (초)
+    private const float RETURN_IGNORE_TIME = 2f;
+    // 추적 정지 거리 = 공격 사거리 x 비율 (몸이 닿기 전에 멈춤)
     private const float STOP_DISTANCE_RATIO = 0.8f;
+    // 스폰 위치 도착 판정 거리
+    private const float RETURN_ARRIVE_DISTANCE = 0.5f;
+    // 공격 대상 갱신 주기 (가장 가까운 플레이어 재탐색)
+    private const float TARGET_REFRESH_INTERVAL = 0.5f;
 
     // ─────────────────────── 내부 참조 ───────────────────────
 
     private NavMeshAgent _agent;
     private EnemyBase    _base;
-    private Transform    _player;
+    private MonsterRow   _row;
+    private Transform    _target;
 
     // ─────────────────────── 런타임 상태 ───────────────────────
 
     public AIState CurrentState { get; private set; } = AIState.Idle;
 
-    private Vector3 _spawnPosition;
-    private float   _stateTimer       = 0f;
-    private float   _attackCooldownTimer = 0f;
+    private Vector3 _vSpawnPosition;
+    private Vector3 _vAttackDir = Vector3.forward;   // 공격 준비 때 고정한 방향
+    private float   _fStateTimer = 0f;
+    private float   _fCooldownTimer = 0f;
+    private float   _fHitImmuneTimer = 0f;
+    private float   _fStunImmuneTimer = 0f;
+    private float   _fIgnoreTimer = 0f;              // 복귀 직후 인식 불가
+    private float   _fTargetRefreshTimer = 0f;
+    private bool    _bAware = false;                 // 플레이어 인식 중
+    private bool    _bNeedReturn = false;            // 최대 추적 거리 초과로 복귀 필요
 
-    // 공격 대상 갱신 주기 (가장 가까운 플레이어 재탐색)
-    private const float TARGET_REFRESH_INTERVAL = 0.5f;
-    private float _fTargetRefreshTimer = 0f;
+    private readonly List<Transform> _players = new List<Transform>();
+
+    // 공격 준비부터 후딜레이까지 (대상 고정, 일반 행동 판정 안 함)
+    private bool IsAttackSequence => CurrentState == AIState.AttackReady
+                                  || CurrentState == AIState.Attack
+                                  || CurrentState == AIState.Recovery;
 
     // ─────────────────────── 초기화 ───────────────────────
 
     private void Awake()
     {
-        _agent         = GetComponent<NavMeshAgent>();
-        _base          = GetComponent<EnemyBase>();
-        _spawnPosition = transform.position;
+        _agent          = GetComponent<NavMeshAgent>();
+        _base           = GetComponent<EnemyBase>();
 
         // 물리 Rigidbody 와 NavMeshAgent 가 동시에 위치를 움직이면 서로 밀어내므로 Kinematic 으로 고정
         Rigidbody body = GetComponent<Rigidbody>();
@@ -90,144 +94,347 @@ public class EnemyAI : MonoBehaviour
             body.isKinematic = true;
         }
 
-        // EnemyBase 사망 이벤트 구독
         _base.OnDied += _ => TransitionTo(AIState.Dead);
+        _base.OnDamaged += OnDamaged;
     }
 
     private void Start()
     {
-        // 순찰 중심을 여기서 다시 기록 (김보민 12.01)
-        // 위험: 네트워크 생성은 원점에서 만들어진 뒤 자리로 옮겨져서, Awake 에서 잰 위치는 (0,0,0) 이다.
-        //       그대로 두면 모든 몬스터가 원점(1층 포탈) 주변을 순찰하며 한곳에 몰린다
-        _spawnPosition = transform.position;
+        // 배회 중심을 여기서 다시 기록 (김보민 12.01)
+        // 위험: 네트워크 생성은 원점에서 만들어진 뒤 자리로 옮겨져서 Awake 에서 잰 위치는 (0,0,0), 그대로 두면 모든 몬스터가 1층 포탈 주변에 몰림
+        _vSpawnPosition = transform.position;
 
-        // 플레이어 자동 탐색
-        GameObject playerObj = GameObject.FindWithTag("Player");
-        if (playerObj != null) _player = playerObj.transform;
+        _row = GameTables.GetMonster(gameObject.name.Replace("(Clone)", "").Trim());
+        if (_row == null)
+        {
+            Debug.LogError("[EnemyAI] " + gameObject.name + " 의 Monster 테이블 행이 없어 AI 를 끕니다. Tables/Monster.xlsx 의 Id 를 프리팹 이름과 맞추세요.");
+            enabled = false;
+            return;
+        }
 
-        // NavMeshAgent 스탯 동기화
         _agent.speed = _base.MoveSpeed;
+        // 플레이어 중심까지 파고들지 않도록 공격 사거리 안쪽에서 정지
+        _agent.stoppingDistance = _row.fAttackRange * STOP_DISTANCE_RATIO;
 
-        // 플레이어 중심까지 파고들지 않도록 공격 범위 안쪽에서 정지
-        _agent.stoppingDistance = _base.AttackRange * STOP_DISTANCE_RATIO;
+        TransitionTo(AIState.Spawn);
+    }
 
-        TransitionTo(AIState.Patrol);
+    private void OnDestroy()
+    {
+        if (_base != null)
+        {
+            _base.OnDamaged -= OnDamaged;
+        }
     }
 
     // ─────────────────────── 업데이트 ───────────────────────
 
     private void Update()
     {
-        if (CurrentState == AIState.Dead) return;
+        if (CurrentState == AIState.Dead)
+        {
+            return;
+        }
 
-        _stateTimer          -= Time.deltaTime;
-        _attackCooldownTimer -= Time.deltaTime;
+        float fDt = Time.deltaTime;
+        _fStateTimer      -= fDt;
+        _fCooldownTimer   -= fDt;
+        _fHitImmuneTimer  -= fDt;
+        _fStunImmuneTimer -= fDt;
+        _fIgnoreTimer     -= fDt;
 
-        // 가장 가까운 플레이어를 대상으로 삼음 (멀티에서는 상대 플레이어 분신 포함)
-        _fTargetRefreshTimer -= Time.deltaTime;
-        if (_fTargetRefreshTimer <= 0f)
+        // 공격 준비부터 후딜레이까지는 대상을 바꾸지 않음
+        _fTargetRefreshTimer -= fDt;
+        if (_fTargetRefreshTimer <= 0f && IsAttackSequence == false)
         {
             _fTargetRefreshTimer = TARGET_REFRESH_INTERVAL;
-            // 살아 있는 플레이어가 없으면 null (추적 상태에서 순찰로 돌아감)
-            _player = NetworkPlayerAvatar.FindNearestPlayer(transform.position);
+            // 살아 있는 플레이어가 없으면 null
+            _target = NetworkPlayerAvatar.FindNearestPlayer(transform.position);
         }
 
         switch (CurrentState)
         {
-            case AIState.Idle:    UpdateIdle();    break;
-            case AIState.Patrol:  UpdatePatrol();  break;
-            case AIState.Chase:   UpdateChase();   break;
-            case AIState.Attack:  UpdateAttack();  break;
+            case AIState.Spawn:
+                UpdateSpawn();
+                break;
+            case AIState.Idle:
+                UpdateIdle();
+                break;
+            case AIState.Patrol:
+                UpdatePatrol();
+                break;
+            case AIState.Chase:
+                UpdateChase();
+                break;
+            case AIState.AttackReady:
+                UpdateAttackReady();
+                break;
+            case AIState.Attack:
+                UpdateAttack();
+                break;
+            case AIState.Recovery:
+                UpdateRecovery();
+                break;
+            case AIState.Hit:
+                UpdateHit();
+                break;
+            case AIState.Stun:
+                UpdateStun();
+                break;
+            case AIState.Return:
+                UpdateReturn();
+                break;
         }
     }
 
     // ─────────────────────── 상태별 업데이트 ───────────────────────
 
+    private void UpdateSpawn()
+    {
+        if (_fStateTimer > 0f)
+        {
+            return;
+        }
+        _base.SetSpawnInvincible(false);
+        Reevaluate();
+    }
+
     private void UpdateIdle()
     {
-        if (_stateTimer <= 0f) TransitionTo(AIState.Patrol);
-        if (IsPlayerInRange(detectionRange)) TransitionTo(AIState.Chase);
+        // 사거리 안에서 쿨타임 대기 중이면 대상 바라보기
+        if (_bAware == true)
+        {
+            LookAtTarget();
+        }
+        Reevaluate();
     }
 
     private void UpdatePatrol()
     {
-        if (IsPlayerInRange(detectionRange))
-        {
-            TransitionTo(AIState.Chase);
-            return;
-        }
-
-        // 목적지 도착 시 대기 후 새 목적지
+        // 배회 완료 시 대기 (대기 타이머는 Idle 진입 때 초기화)
         if (_agent.pathPending == false && _agent.remainingDistance <= _agent.stoppingDistance)
         {
-            _stateTimer = patrolWaitTime;
             TransitionTo(AIState.Idle);
+            return;
         }
+        Reevaluate();
     }
 
     private void UpdateChase()
     {
-        if (_player == null) { TransitionTo(AIState.Patrol); return; }
-
-        // 플레이어 위치 추적
-        _agent.SetDestination(_player.position);
-
-        // 공격 범위 안 → 공격
-        if (IsPlayerInRange(_base.AttackRange))
+        // 최대 추적 거리 초과 시 복귀 필요
+        if (DistanceFromSpawn() > _row.fMaxChaseDistance)
         {
-            TransitionTo(AIState.Attack);
-            return;
+            _bNeedReturn = true;
         }
 
-        // 감지 범위 밖 → 순찰 복귀
-        if (IsPlayerInRange(loseTargetRange) == false)
-            TransitionTo(AIState.Patrol);
+        Reevaluate();
+        if (CurrentState == AIState.Chase && _target != null)
+        {
+            _agent.SetDestination(_target.position);
+        }
+    }
+
+    private void UpdateAttackReady()
+    {
+        if (_fStateTimer <= 0f)
+        {
+            TransitionTo(AIState.Attack);
+        }
     }
 
     private void UpdateAttack()
     {
-        if (_player == null) { TransitionTo(AIState.Patrol); return; }
-
-        // 플레이어 바라보기
-        LookAtPlayer();
-
-        // 공격 범위 밖 → 추적
-        if (IsPlayerInRange(_base.AttackRange) == false)
+        if (_fStateTimer <= 0f)
         {
-            TransitionTo(AIState.Chase);
+            TransitionTo(AIState.Recovery);
+        }
+    }
+
+    private void UpdateHit()
+    {
+        if (_fStateTimer > 0f)
+        {
+            return;
+        }
+        _fHitImmuneTimer = _row.fHitImmune;
+        Reevaluate();
+    }
+
+    private void UpdateStun()
+    {
+        if (_fStateTimer > 0f)
+        {
+            return;
+        }
+        _fStunImmuneTimer = _row.fStunImmune;
+        _fHitImmuneTimer = Mathf.Max(_fHitImmuneTimer, STUN_END_HIT_IMMUNE);
+        Reevaluate();
+    }
+
+    private void UpdateReturn()
+    {
+        if (_agent.pathPending == true)
+        {
+            return;
+        }
+        if (_agent.remainingDistance <= RETURN_ARRIVE_DISTANCE)
+        {
+            _bNeedReturn = false;
+            Reevaluate();
+        }
+    }
+
+    // 후딜레이가 끝나면 재판정
+    private void UpdateRecovery()
+    {
+        if (_fStateTimer <= 0f)
+        {
+            Reevaluate();
+        }
+    }
+
+    // ─────────────────────── 상태 재판정 ───────────────────────
+
+    // 우선순위대로 다음 상태를 골라 바뀌었을 때만 전환
+    private void Reevaluate()
+    {
+        AIState next = Decide();
+        if (next != CurrentState)
+        {
+            TransitionTo(next);
+        }
+    }
+
+    private AIState Decide()
+    {
+        if (_bNeedReturn == true)
+        {
+            return AIState.Return;
+        }
+
+        UpdateAwareness();
+
+        if (_bAware == true)
+        {
+            if (IsTargetInRange(_row.fAttackRange) == false)
+            {
+                return AIState.Chase;
+            }
+            return _fCooldownTimer <= 0f ? AIState.AttackReady : AIState.Idle;
+        }
+
+        // 미인식: 배회 중이면 유지, 대기 중이면 대기 시간이 끝난 뒤 배회
+        if (CurrentState == AIState.Patrol)
+        {
+            return AIState.Patrol;
+        }
+        if (CurrentState == AIState.Idle && _fStateTimer > 0f)
+        {
+            return AIState.Idle;
+        }
+        return CurrentState == AIState.Idle ? AIState.Patrol : AIState.Idle;
+    }
+
+    // 인식 범위 안에 들어오면 인식, 인식 상실 거리 밖이면 상실
+    private void UpdateAwareness()
+    {
+        if (_target == null)
+        {
+            _bAware = false;
             return;
         }
 
-        // 감지 범위 밖 → 순찰
-        if (IsPlayerInRange(loseTargetRange) == false)
+        float fDist = Vector3.Distance(transform.position, _target.position);
+        if (_bAware == false && _fIgnoreTimer <= 0f && fDist <= _row.fDetectRange)
         {
-            TransitionTo(AIState.Patrol);
+            _bAware = true;
+        }
+        else if (_bAware == true && fDist > _row.fLoseRange)
+        {
+            _bAware = false;
+        }
+    }
+
+    // ─────────────────────── 피격, 기절 ───────────────────────
+
+    // 피해를 받았을 때 (호스트/싱글, 사망하지 않은 경우만 EnemyBase 가 호출)
+    private void OnDamaged(bool _bDirectHit)
+    {
+        if (CurrentState == AIState.Dead || CurrentState == AIState.Spawn || _row == null)
+        {
             return;
         }
 
-        // 공격 쿨다운마다 공격
-        if (_attackCooldownTimer <= 0f)
-            PerformAttack();
+        // 인식 못 한 상태(복귀 중 포함)에서 공격당하면 바로 추적
+        if (_bAware == false)
+        {
+            _target = NetworkPlayerAvatar.FindNearestPlayer(transform.position);
+            if (_target != null)
+            {
+                _bAware = true;
+                _bNeedReturn = false;
+                _fIgnoreTimer = 0f;
+                if (IsAttackSequence == false && CurrentState != AIState.Hit && CurrentState != AIState.Stun)
+                {
+                    TransitionTo(AIState.Chase);
+                }
+            }
+        }
+
+        // 플레이어 직접 공격만 경직 (공격 중 슈퍼아머, 경직/기절 중 연장 없음, 면역 시간)
+        if (_bDirectHit == true
+            && CurrentState != AIState.Attack
+            && CurrentState != AIState.Hit
+            && CurrentState != AIState.Stun
+            && _fHitImmuneTimer <= 0f)
+        {
+            TransitionTo(AIState.Hit);
+        }
+    }
+
+    /// <summary>기절 적용 (EnemyStatusEffect 가 호출). 기절 중이거나 면역이면 false (시간 갱신 없음)</summary>
+    public bool TryStun(float _fDuration)
+    {
+        if (_row == null || enabled == false)
+        {
+            return false;
+        }
+        if (CurrentState == AIState.Dead || CurrentState == AIState.Spawn || CurrentState == AIState.Stun)
+        {
+            return false;
+        }
+        if (_fStunImmuneTimer > 0f)
+        {
+            return false;
+        }
+
+        TransitionTo(AIState.Stun);
+        _fStateTimer = _fDuration;
+        return true;
     }
 
     // ─────────────────────── 상태 전환 ───────────────────────
 
-    private void TransitionTo(AIState newState)
+    private void TransitionTo(AIState _newState)
     {
-        // 이전 상태 종료
-        OnExitState(CurrentState);
-        CurrentState = newState;
-        // 새 상태 진입
-        OnEnterState(newState);
+        CurrentState = _newState;
+        OnEnterState(_newState);
     }
 
-    private void OnEnterState(AIState state)
+    private void OnEnterState(AIState _state)
     {
-        switch (state)
+        switch (_state)
         {
+            case AIState.Spawn:
+                StopAgent();
+                _base.SetSpawnInvincible(true);
+                _fStateTimer = _row.fSpawnInvincible;
+                break;
+
             case AIState.Idle:
-                _agent.isStopped = true;
-                _stateTimer = patrolWaitTime;
+                StopAgent();
+                _fStateTimer = _row.fPatrolWait;
                 break;
 
             case AIState.Patrol:
@@ -237,14 +444,39 @@ public class EnemyAI : MonoBehaviour
 
             case AIState.Chase:
                 _agent.isStopped = false;
-                _agent.speed     = _base.MoveSpeed;
+                break;
+
+            case AIState.AttackReady:
+                StopAgent();
+                LockAttackDirection();
+                _fStateTimer = _row.fAttackReady;
                 break;
 
             case AIState.Attack:
-                _agent.isStopped = true;
-                _agent.ResetPath();
-                // 위험: isStopped 만으로는 가속도(8)로 서서히 멈춰 최대 1.5m 더 미끄러지며 플레이어를 밀어냄
-                _agent.velocity = Vector3.zero;
+                // 쿨타임은 실제 공격 시작 때부터
+                _fCooldownTimer = _row.fAttackCooldown;
+                _fStateTimer = _row.fAttackTime;
+                ApplyAttackDamage();
+                break;
+
+            case AIState.Recovery:
+                _fStateTimer = _row.fRecovery;
+                break;
+
+            case AIState.Hit:
+                StopAgent();
+                _fStateTimer = _row.fHitTime;
+                break;
+
+            case AIState.Stun:
+                StopAgent();
+                break;
+
+            case AIState.Return:
+                _bAware = false;
+                _fIgnoreTimer = RETURN_IGNORE_TIME;
+                _agent.isStopped = false;
+                _agent.SetDestination(_vSpawnPosition);
                 break;
 
             case AIState.Dead:
@@ -254,82 +486,163 @@ public class EnemyAI : MonoBehaviour
                     _agent.isStopped = true;
                     _agent.enabled   = false;
                 }
-                enabled          = false;
+                enabled = false;
                 break;
         }
     }
 
-    private void OnExitState(AIState state) { }
+    // 제자리 정지 (위험: isStopped 만으로는 가속도로 미끄러지며 플레이어를 밀어냄)
+    private void StopAgent()
+    {
+        if (_agent.enabled == false)
+        {
+            return;
+        }
+        _agent.isStopped = true;
+        _agent.ResetPath();
+        _agent.velocity = Vector3.zero;
+    }
 
     // ─────────────────────── 공격 ───────────────────────
 
-    private void PerformAttack()
+    // 공격 준비 때 대상 쪽 방향을 고정하고 그쪽을 바로 봄
+    private void LockAttackDirection()
     {
-        _attackCooldownTimer = attackCooldown;
-
-        // 플레이어에게 데미지 전달
-        if (_player == null) return;
-
-        PlayerStats playerStats = _player.GetComponent<PlayerStats>();
-        if (playerStats == null)
+        if (_target != null)
         {
-            // 대상이 상대 플레이어 분신이면 그 플레이어의 PC 에서 피해 적용
-            NetworkPlayerAvatar avatar = _player.GetComponent<NetworkPlayerAvatar>();
+            Vector3 vDir = _target.position - transform.position;
+            vDir.y = 0f;
+            if (vDir.sqrMagnitude > 0.01f)
+            {
+                _vAttackDir = vDir.normalized;
+                transform.rotation = Quaternion.LookRotation(_vAttackDir);
+                return;
+            }
+        }
+        _vAttackDir = transform.forward;
+    }
+
+    // 고정한 방향 기준 범위 안의 플레이어 모두에게 피해 (멀티는 상대 PC 에서 적용)
+    private void ApplyAttackDamage()
+    {
+        NetworkPlayerAvatar.GetAlivePlayers(_players);
+        for (int i = 0; i < _players.Count; i++)
+        {
+            if (IsInAttackShape(_players[i].position) == false)
+            {
+                continue;
+            }
+
+            if (PlayerController.Instance != null && _players[i] == PlayerController.Instance.transform)
+            {
+                if (PlayerStats.Instance != null)
+                {
+                    PlayerStats.Instance.TakeDamage(_base.AttackPower);
+                }
+                continue;
+            }
+
+            NetworkPlayerAvatar avatar = _players[i].GetComponent<NetworkPlayerAvatar>();
             if (avatar != null)
             {
                 avatar.RPC_TakeDamage(_base.AttackPower);
             }
-            return;
+        }
+    }
+
+    // 판정 모양 (부채꼴, 원형, 직선형) 안인지
+    private bool IsInAttackShape(Vector3 _vPos)
+    {
+        Vector3 vLocal = _vPos - transform.position;
+        vLocal.y = 0f;
+
+        if (_row.AttackShape == MonsterAttackShape.Circle)
+        {
+            return vLocal.magnitude <= _row.fHitRadius;
         }
 
-        float actualDamage = playerStats.TakeDamage(_base.AttackPower);
-        Debug.Log($"[{gameObject.name}] 플레이어 공격 — 데미지: {actualDamage:F1}");
+        if (_row.AttackShape == MonsterAttackShape.Line)
+        {
+            float fForward = Vector3.Dot(vLocal, _vAttackDir);
+            float fSide = Vector3.Cross(_vAttackDir, vLocal).magnitude;
+            return fForward >= 0f && fForward <= _row.fHitRadius && fSide <= _row.fLineWidth * 0.5f;
+        }
+
+        if (vLocal.magnitude > _row.fHitRadius)
+        {
+            return false;
+        }
+        return Vector3.Angle(_vAttackDir, vLocal) <= _row.fAttackAngle * 0.5f;
     }
 
     // ─────────────────────── 유틸 ───────────────────────
 
-    private bool IsPlayerInRange(float range)
+    private bool IsTargetInRange(float _fRange)
     {
-        if (_player == null) return false;
-        return Vector3.Distance(transform.position, _player.position) <= range;
+        if (_target == null)
+        {
+            return false;
+        }
+        return Vector3.Distance(transform.position, _target.position) <= _fRange;
     }
 
-    private void LookAtPlayer()
+    private float DistanceFromSpawn()
     {
-        if (_player == null) return;
-        Vector3 dir = (_player.position - transform.position);
-        dir.y = 0f;
-        if (dir.sqrMagnitude > 0.01f)
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation, Quaternion.LookRotation(dir), 10f * Time.deltaTime);
+        Vector3 vDiff = transform.position - _vSpawnPosition;
+        vDiff.y = 0f;
+        return vDiff.magnitude;
+    }
+
+    private void LookAtTarget()
+    {
+        if (_target == null)
+        {
+            return;
+        }
+        Vector3 vDir = _target.position - transform.position;
+        vDir.y = 0f;
+        if (vDir.sqrMagnitude > 0.01f)
+        {
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(vDir), 10f * Time.deltaTime);
+        }
     }
 
     private void SetRandomPatrolDestination()
     {
-        // 스폰 지점 기반 랜덤 순찰 위치
-        Vector3 randomDir = Random.insideUnitSphere * patrolRadius;
-        randomDir.y = 0f;
-        Vector3 target = _spawnPosition + randomDir;
+        // 스폰 지점 기준 랜덤 배회 위치
+        Vector3 vRandom = Random.insideUnitSphere * _row.fPatrolRadius;
+        vRandom.y = 0f;
+        Vector3 vTarget = _vSpawnPosition + vRandom;
 
-        if (NavMesh.SamplePosition(target, out NavMeshHit hit, patrolRadius, NavMesh.AllAreas))
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(vTarget, out hit, _row.fPatrolRadius, NavMesh.AllAreas) == true)
+        {
             _agent.SetDestination(hit.position);
+        }
     }
 
     // ─────────────────────── 에디터 기즈모 ───────────────────────
 #if UNITY_EDITOR
     private void OnDrawGizmosSelected()
     {
-        // 감지 범위
+        if (_row == null)
+        {
+            return;
+        }
+
+        // 인식 범위
         Gizmos.color = new Color(1f, 1f, 0f, 0.2f);
-        Gizmos.DrawWireSphere(transform.position, detectionRange);
+        Gizmos.DrawWireSphere(transform.position, _row.fDetectRange);
 
-        // 추적 포기 범위
+        // 인식 상실 거리
         Gizmos.color = new Color(1f, 0.5f, 0f, 0.15f);
-        Gizmos.DrawWireSphere(transform.position, loseTargetRange);
+        Gizmos.DrawWireSphere(transform.position, _row.fLoseRange);
 
-        // 순찰 범위
+        // 배회 반경과 최대 추적 거리 (스폰 위치 기준)
         Gizmos.color = new Color(0f, 1f, 1f, 0.15f);
-        Gizmos.DrawWireSphere(Application.isPlaying ? _spawnPosition : transform.position, patrolRadius);
+        Gizmos.DrawWireSphere(_vSpawnPosition, _row.fPatrolRadius);
+        Gizmos.color = new Color(1f, 0f, 1f, 0.1f);
+        Gizmos.DrawWireSphere(_vSpawnPosition, _row.fMaxChaseDistance);
     }
 #endif
 }
