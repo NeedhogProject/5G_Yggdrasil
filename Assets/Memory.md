@@ -328,6 +328,38 @@
 
 ## 작업 기록 (최신순)
 
+### 2026-12-01 (김보민) 정건희 요청 정리, 툴팁 개편, X 버튼, NPC 창 달란, 상점 쉼표 (Programming/UI 브랜치, 학교 PC)
+- 정건희 요청 정리
+  - InventorySlot: "스택표시 확인" 임시 로그 삭제
+  - HouseSystem: 회복 비용 코드(sleepCost, restCost, GetRecoveryCost) 삭제. 회복은 무료
+  - RuneInscriptionSystem: 각인 변경 후 세트 갱신을 해제/재장착 대신 ArmorSetManager.RefreshSetEffects() 로
+  - KeySettingUI: 깨진 주석 재작성, $"" 와 ?. 디버그 로그 삭제. Title 씬 keySlots 의 Move 슬롯 제거는 씬 작업으로 남음
+  - GameOverPanel: Title 의 PersistentCanvas 안에 있어 정상 흐름에서는 문제없음. 층 씬을 바로 열면 못 찾는 경고(테스트 전용)
+  - 몬스터 시체 길막: 정건희 EnemyDeathDissolve 가 사망 시 콜라이더를 끔 (해결됨)
+- UIItemTooltip (세로 카드)
+  - 위에서부터 이름(윗띠 가운데, 굵게) / 구분선 / 왼쪽 아이콘 칸 + 오른쪽 수치 / 설명(왼쪽 위 정렬)
+  - 씬에 없는 아이콘 칸(IconFrame, IconRarityBg, Icon), 구분선, 수치 글자(StatsText)는 실행 중 생성. 생성물은 글자와 같은 Canvas 정렬(111)을 써야 테두리에 안 가려짐
+  - 바탕: RarityBorderBack 에 InventoryPanel 그림(등급 색 섞음), RarityBorder 는 그림 없이 검정 반투명 덮개(cardOverlayColor). 구분선은 배경 윗띠 비율(headerBandRatio 0.0816) 위치
+  - 등급 색: 아이콘 칸 테두리, 칸 안쪽 바탕(iconRarityAlpha), 이름 글자, 카드 바탕(cardRarityTint)
+  - 무기 수치: 강화 N강 / 기본 공격력 / 추가 공격력 (다음 강화 성공률 표시는 뺌)
+  - 아이콘 칸 그림은 Resources/UI/TooltipIconFrame.png (InventorySlot 복사본)
+  - EquipmentSlotUI: 툴팁에 장착 중인 인스턴스(WeaponInstance, ArmorInstance)를 넘김
+- 창 X 버튼: CloseXButton(원래 closeButton 을 대신 누름) + 메뉴 Yggdrasil/창마다 X 버튼 넣기 (상점, 대장장이, 학자, 각인술사, 설정). 인벤토리와 창고는 원래 X 있음
+- NPC 창 보유 달란: GoldDisplayUI + 메뉴 Yggdrasil/NPC 창에 보유 달란 넣기 (학자, 각인술사, 대장장이 창 왼쪽 위)
+- 상점: 보유 골드, 총 가격, 거래 후 잔액 숫자에 세 자리 쉼표 (N0)
+- LoadingScreen: 글자 글꼴을 Eulyoo1945-Regular SDF 로 (불러온 글꼴 중 이름으로 찾음), 덮기 0.15초 / 최소 1.4초 / 걷기 0.2초
+- 불 자원 몬스터: FireCat.mat 텍스처를 prj_cat_UVmap.png 로, Enemy_Fire 모델 두 곳에 FireCat.mat 연결 (아트 파일, 전달 필요)
+- 키 설정: 메뉴 Yggdrasil/키 설정 이동키 칸 지우기 (Title 씬 keySlots 의 Move 4줄과 Row_Move 오브젝트 삭제)
+- 방 코드 입력창(TitleSceneUI, 정건희 파일): 영문과 숫자만, 입력 중 한글 입력(IME) 끔. 한글 조합 중 지우면 TMP_InputField 버그로 오류 나던 문제
+- HUDManager: 어둠 세트 [영혼] 스택을 체력 바 위에 "영혼 N / 최대" 로 표시, 0 이면 숨김 (SetEffectController.OnSoulStacksChanged)
+- 보스 애니메이션: 메뉴 Yggdrasil/보스 애니메이터 준비 (Boss, LeftHead, RightHead 컨트롤러에 Attack, Die 트리거와 상태, BossTest 머리 animator 칸 연결). 공격, 사망 클립은 아직 없어 Motion 칸 비움. 받은 BOSS.fbx, SUB_BOSS.fbx 는 기존과 동일 파일(대기 동작뿐)
+  - 보스 가운데 머리 모델 연결(BossModelLinker) 메뉴는 정건희 새 모델을 덮어쓰므로 사용 금지
+  - 보스 석화 그림(boss_stone, SubBoss_stone) 은 사용 방식 미정으로 보류
+- 창 모델: Weapon/Spear 에 Spear.fbx, 재질 3개, Spear.prefab 추가. 메뉴 Yggdrasil/창 모델 연결 (WeaponSpear.prefab 을 만들어 Weapons/Spear 데이터의 손, 드롭 모델에 연결. 장검 기준 길이 1.6배, 굵은 쪽이 칼끝 방향)
+- 학자: Scholar_Texture.png 추가, 메뉴 이름을 Yggdrasil/학자 재질 입히기 로 바꾸고 텍스처를 Base Map 에 넣음. 받은 학자_옷.fbx 는 기존 Scholar.fbx 와 동일
+- 장검(longsword) 은 .blend 만 받아 FBX 내보내기 필요 (아트 전달)
+- 주의: 커밋 전에 Pull 하면 작업이 Stashed Changes 로 빠진다. GitHub Desktop 에서 Restore 로 복구됨. Pull 전에 먼저 커밋
+
 ### 2026-12-01 (정건희) 브랜치 동기화, 플레이어 스탯 테이블, 보스 머리 석화 연출 (Programming/GamePlay 브랜치, 밖에서 작업 후 집 PC pull)
 - 브랜치: main 을 5개 파트 브랜치(Art/Modeling, Art/VFX, Planning, Programming/GamePlay, Programming/UI)에 병합해 모두 main 과 같게 맞춤.
 - 플레이어 스탯 테이블 (Tables/Player.xlsx 에서 Assets/Planning/Player.json 으로 변환)

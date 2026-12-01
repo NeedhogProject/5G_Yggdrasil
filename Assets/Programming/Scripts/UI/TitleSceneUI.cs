@@ -7,6 +7,7 @@
 
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class TitleSceneUI : MonoBehaviour
@@ -49,6 +50,33 @@ public class TitleSceneUI : MonoBehaviour
         if (joinPanel != null)
         {
             joinPanel.SetActive(false);
+        }
+
+        // 방 코드는 영문과 숫자만 받는다
+        // 위험: 한글 입력 상태로 지우면 유니티 입력창 버그로 오류가 나서, 입력창을 누르는 동안 한글 입력을 끈다
+        if (roomCodeInput != null)
+        {
+            roomCodeInput.contentType = TMP_InputField.ContentType.Alphanumeric;
+            roomCodeInput.onSelect.AddListener(OnRoomCodeSelected);
+            roomCodeInput.onDeselect.AddListener(OnRoomCodeDeselected);
+        }
+    }
+
+    // 방 코드 입력창 선택 시 한글 입력 끄기
+    private void OnRoomCodeSelected(string _sText)
+    {
+        if (Keyboard.current != null)
+        {
+            Keyboard.current.SetIMEEnabled(false);
+        }
+    }
+
+    // 방 코드 입력창에서 나가면 한글 입력 다시 켜기
+    private void OnRoomCodeDeselected(string _sText)
+    {
+        if (Keyboard.current != null)
+        {
+            Keyboard.current.SetIMEEnabled(true);
         }
     }
 
@@ -104,6 +132,7 @@ public class TitleSceneUI : MonoBehaviour
         {
             roomCodeInput.text = "";
             roomCodeInput.ActivateInputField();
+            OnRoomCodeSelected(""); // 바로 입력 상태가 되므로 한글 입력도 바로 끈다
         }
     }
 
