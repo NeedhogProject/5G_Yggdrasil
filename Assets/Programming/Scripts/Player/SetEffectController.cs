@@ -41,6 +41,8 @@ public class SetEffectController : MonoBehaviour
     [SerializeField] private GameObject prefabTornadoVFX;
     [Tooltip("땅 3세트: 보호막 유지 중 플레이어에 붙는 이펙트")]
     [SerializeField] private GameObject prefabShieldVFX;
+    [Tooltip("땅 4세트: 기절한 적 머리 위(VFX_Head) 이펙트")]
+    [SerializeField] private GameObject prefabStunVFX;
 
     // ─────────────────────── 기획 수치 (Tables/SetEffect.xlsx, LoadTableValues 에서 채움) ───────────────────────
 
@@ -142,6 +144,12 @@ public class SetEffectController : MonoBehaviour
         _stats = GetComponent<PlayerStats>();
         _combat = GetComponent<PlayerCombat>();
         LoadTableValues();
+
+        // 상대 PC 가 건 기절 이펙트도 이 프리팹으로 표시 (파괴될 중복 Player 가 비우지 않게 null 은 무시)
+        if (prefabStunVFX != null)
+        {
+            EnemyStatusEffect.prefabStunVFX = prefabStunVFX;
+        }
     }
 
     // 엑셀의 % 값은 100 으로 나눠 비율로 쓴다

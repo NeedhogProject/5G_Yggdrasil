@@ -7,6 +7,7 @@ using System.Collections.Generic;
 /// - EnemyBase.OnDied 시 모든 렌더러 머티리얼을 디졸브 머티리얼 인스턴스로 교체
 /// - 원래 머티리얼의 텍스처(_BaseMap)와 색(_BaseColor)을 이어받음
 /// - Cutoff Height 를 렌더러 월드 높이의 위에서 아래로 내려 사라지게 함 (셰이더 Position 노드는 World 기준)
+/// - 사망 순간 애니메이션을 멈추고 콜라이더를 모두 끔 (디졸브 중 피격, 길막 방지)
 ///
 /// [설정]
 /// 1. 적 프리팹 루트(EnemyBase 와 같은 오브젝트)에 부착
@@ -64,6 +65,8 @@ public class EnemyDeathDissolve : MonoBehaviour
     // 사망 시 머티리얼 교체 후 디졸브 시작
     private void OnEnemyDied(EnemyBase _enemy)
     {
+        FreezeAndDisableColliders();
+
         if (dissolveMaterial == null)
         {
             return;
@@ -120,6 +123,22 @@ public class EnemyDeathDissolve : MonoBehaviour
         _bPlaying = true;
 
         SetCutoff(_fStartY);
+    }
+
+    // 사망 자세로 애니메이션 정지, 자식 포함 콜라이더 비활성
+    private void FreezeAndDisableColliders()
+    {
+        Animator[] animators = GetComponentsInChildren<Animator>();
+        for (int i = 0; i < animators.Length; i++)
+        {
+            animators[i].speed = 0f;
+        }
+
+        Collider[] colliders = GetComponentsInChildren<Collider>();
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            colliders[i].enabled = false;
+        }
     }
 
     // 원본 머티리얼의 텍스처와 색을 이어받은 디졸브 인스턴스 생성

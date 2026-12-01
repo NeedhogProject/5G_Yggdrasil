@@ -11,13 +11,16 @@ using System.Text;
 /// - 키가 빈 열은 무시 (A열을 비워 둬도 됨)
 /// - 키 열이 빈 행은 건너뜀
 /// - 오류가 하나라도 있으면 null 을 반환하고 오류는 _errors 에 쌓는다
+/// - enum, bool 열은 번호로 입력하고 Define 표(종류 이름, 번호, 값 이름)로 바꾼다. bool 의 종류 이름은 Bool
 /// </summary>
 public static class TableJsonBuilder
 {
     private const int KEY_ROW = 0;
     private const int DATA_START_ROW = 2;
+    public const string BOOL_DEFINE_TYPE = "Bool";
 
     public static string Build(string _tableName, List<List<string>> _rows, Type _rowType, string _keyField,
+                               Dictionary<string, Dictionary<int, string>> _defines,
                                List<string> _outKeys, List<string> _errors)
     {
         int nErrorCountBefore = _errors.Count;
@@ -104,7 +107,7 @@ public static class TableJsonBuilder
             bool bFirstField = true;
             foreach (KeyValuePair<int, FieldInfo> pair in columns)
             {
-                string literal = ToJsonLiteral(CellAt(row, pair.Key).Trim(), pair.Value.FieldType, where + " " + pair.Value.Name, _errors);
+                string literal = ToJsonLiteral(CellAt(row, pair.Key).Trim(), pair.Value.FieldType, _defines, where + " " + pair.Value.Name, _errors);
                 if (bFirstField == false)
                 {
                     json.Append(",");
@@ -124,7 +127,8 @@ public static class TableJsonBuilder
     }
 
     // 셀 문자열을 필드 타입에 맞는 JSON 값으로
-    private static string ToJsonLiteral(string _text, Type _type, string _where, List<string> _errors)
+    private static string ToJsonLiteral(string _text, Type _type, Dictionary<string, Dictionary<int, string>> _defines,
+                                        string _where, List<string> _errors)
     {
         if (_type == typeof(string))
         {
@@ -154,37 +158,52 @@ public static class TableJsonBuilder
             return ((float)dValue).ToString("R", CultureInfo.InvariantCulture);
         }
 
-        if (_type == typeof(bool))
+        if (_type == typeof(bool) || _type.IsEnum == true)
         {
-            string upper = _text.ToUpperInvariant();
-            if (upper == "TRUE" || upper == "1")
+            string defineType = _type == typeof(bool) ? BOOL_DEFINE_TYPE : _type.Name;
+            string valueName = DefineName(_text, defineType, _defines, _where, _errors);
+            if (valueName == null)
             {
-                return "true";
+                return _type == typeof(bool) ? "false" : "0";
             }
-            if (upper == "FALSE" || upper == "0")
+            if (_type == typeof(bool))
             {
-                return "false";
+                return valueName == "True" ? "true" : "false";
             }
-            _errors.Add(_where + ": TRUE 또는 FALSE 여야 합니다 ('" + _text + "')");
-            return "false";
-        }
-
-        if (_type.IsEnum == true)
-        {
-            // JsonUtility 는 enum 을 숫자로 읽는다
-            foreach (string enumName in Enum.GetNames(_type))
-            {
-                if (string.Equals(enumName, _text, StringComparison.OrdinalIgnoreCase) == true)
-                {
-                    return Convert.ToInt32(Enum.Parse(_type, enumName)).ToString(CultureInfo.InvariantCulture);
-                }
-            }
-            _errors.Add(_where + ": '" + _text + "' 는 허용 값이 아닙니다 (" + string.Join(", ", Enum.GetNames(_type)) + ")");
-            return "0";
+            // JsonUtility 는 enum 을 숫자로 읽는다 (Define 이름은 변환 전에 enum 과 대조함)
+            return Convert.ToInt32(Enum.Parse(_type, valueName)).ToString(CultureInfo.InvariantCulture);
         }
 
         _errors.Add(_where + ": 지원하지 않는 필드 타입 " + _type.Name);
         return "null";
+    }
+
+    // 엑셀 번호를 Define 값 이름으로 (없으면 오류 추가 후 null)
+    private static string DefineName(string _text, string _defineType, Dictionary<string, Dictionary<int, string>> _defines,
+                                     string _where, List<string> _errors)
+    {
+        Dictionary<int, string> values = null;
+        if (_defines.TryGetValue(_defineType, out values) == false)
+        {
+            _errors.Add(_where + ": Define 에 종류 '" + _defineType + "' 가 없습니다.");
+            return null;
+        }
+
+        double dValue = 0;
+        string valueName = null;
+        if (double.TryParse(_text, NumberStyles.Float, CultureInfo.InvariantCulture, out dValue) == false
+            || dValue != Math.Floor(dValue)
+            || values.TryGetValue((int)dValue, out valueName) == false)
+        {
+            List<string> allowed = new List<string>();
+            foreach (KeyValuePair<int, string> pair in values)
+            {
+                allowed.Add(pair.Key + "=" + pair.Value);
+            }
+            _errors.Add(_where + ": '" + _text + "' 는 Define " + _defineType + " 에 없는 번호입니다 (" + string.Join(", ", allowed) + ")");
+            return null;
+        }
+        return valueName;
     }
 
     private static string Quote(string _text)

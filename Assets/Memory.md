@@ -22,9 +22,11 @@
 - [낮음] 각인 결과 자동 저장 누락
   - SaveSystem 헤더에는 "강화/각인 결과" 라고 적혀 있지만, 각인 쪽(InscriptionMasterSystem, RuneInscriptionSystem)에서는 Save 를 호출하지 않는다.
   - InscriptionMasterSystem 은 김보민 파일이므로 전달이 필요하다.
-- [낮음] 열쇠 인벤토리 연동 미구현
-  - EnemyBase.DropKey 는 로그만 찍는다.
-  - StemManager.TryInsertKey 는 열쇠 확인 없이 성공한다.
+- [높음] GameCore 프리팹 ItemDataRegistry 의 Localization Table Json 칸에 Assets/Planning/Localization.json 연결 필요 (11.30). 비어 있으면 빌드에서 아이템 이름이 영문으로 나온다.
+- [중간] 11.30 작업 플레이 확인 필요: 땅 4세트 기절 이펙트(싱글, 2인), 몬스터 사망 시 정지와 콜라이더 해제, 열쇠 획득 문구와 줄기 열기(싱글, 2인), 던전 종료 후 이어하기 시 열쇠 유지, 툴팁 한글 이름
+- [중간] Player 프리팹 SetEffectController 의 Prefab Stun VFX 칸에 VFX_StunStars 연결 필요 (11.30)
+- [중간] BossTest 씬 보스 머리 3개의 animator, trMouth 칸이 비어 있다 (11.30 새 모델 연결 후). Attack, Die 트리거와 투사체 시작 위치가 동작하지 않는다.
+- [낮음] Enemy_Earth 프리팹에 VFX_Head 소켓이 없다 (기절 이펙트가 루트 위치에 붙음, VFX 담당 전달)
 - [정리] 불필요한 코드
   - InventorySystem.DropItem(ItemData) 는 호출하는 곳이 없다.
   - UseConsumableByType / GetConsumableCount 는 퀵슬롯 수정 후 쓰이지 않는다.
@@ -337,6 +339,36 @@
   - GameManager.LoadScene 에서 0.3초 덮은 뒤 DoLoadScene(상태 변경, 몬스터 정리, 로드), HandleSceneLoaded 에서 Hide (최소 1초 표시 후 0.4초 걷어냄).
   - 타이틀로 갈 때는 플레이어 정리 직후라 기다리지 않고 바로 덮고 로드한다.
 - Editor 도구: StemSetupTool (2층 줄기 다시 놓기), BossModelLinker (정건희 보스 푸시 전까지 실행 금지), DroppedItemModelFitter 등.
+### 2026-11-30 19:00 작업 (Programming/GamePlay, Planning 브랜치)
+- 브랜치: Planning 의 SetBonus.xlsx 에서 다시 들어온 fShield 열만 지우고 기획 수치(불, 물 조정)는 유지해 JSON 재생성, PR #92 로 main 병합 후 전 브랜치를 main 과 동기화. UI 브랜치는 김보민이 프리팹 충돌을 정리해 PR #91 로 병합(소모품 한 칸 하나씩, 저장 삭제 기능 수용).
+- 땅 4세트 기절 이펙트: EnemyStatusEffect 가 몬스터의 VFX_Head 자식(없으면 루트)에 이펙트를 붙이고 기절 시간이 끝나거나 사망하면 지운다. 기절은 호스트가 적용하고 NetworkEnemy.RPC_StunVFX 로 모든 PC 에 표시한다. 프리팹은 각 PC 의 SetEffectController(prefabStunVFX)가 정적 필드로 등록한다.
+- 일반 몬스터 사망: EnemyDeathDissolve 가 사망 순간 Animator 속도 0, 자식 포함 콜라이더 비활성 (보스 머리는 해당 컴포넌트가 없어 제외).
+- 데이터 테이블 피드백
+  - 아이템 테이블 8개에 nIndex 열 추가 (무기 1001~, 방어구 2001~, 소모품 3001~, 유물 4001~, 자원 5001~, 열쇠 6001~, 강화 재료 7001~, 판매 8001~). 변환기가 구간과 전체 중복을 검사한다.
+  - enum, bool 열은 번호로 입력한다. 뜻은 Tables/Define.xlsx(Type, nValue, Name, Description). 일반 값은 1부터, 원소(RuneElement)와 유물 옵션은 None=0, bool 은 0/1. 코드 enum 값은 그대로이고 변환기가 Define 으로 이름을 찾아 바꾼다. Define 이 코드 enum 과 빠짐없이 맞는지도 검사한다.
+  - 기본 테이블 Name, Description 은 영문(초안 번역), 한글은 Tables/Localization.xlsx(Id, Name, Description) 에서 Assets/Planning/Localization.json 으로 변환. ItemData 의 이름과 설명만 GameTables.GetLocalizedName/Description 을 거쳐 한글을 보여준다. 모든 아이템 ID 에 한글 행이 있는지 변환기가 검사한다.
+  - 검증: 새 JSON 과 기존 JSON 비교 시 이름, 설명, nIndex 외 값 동일. 한글 표는 기존 한글 문구와 동일. 잘못된 번호, 구간 밖 nIndex, 중복 nIndex 오류 검출 확인. Unity 컴파일, 에디터 툴팁 이름 한글 확인.
+- 열쇠 파티 공유 (11.27 확정 기획): PartyKeyRing 신규. 열쇠 몬스터 처치 시(호스트 판정) NetworkPlayerAvatar.RPC_KeyGained 로 모든 PC 목록에 추가, 바닥 드롭 없음. 줄기는 PartyKeyRing.Has 로 확인하고 소모하지 않는다. 마을 도착 시 비움, SaveData.floorKeys 로 저장. 획득과 부족 문구는 임시 OnGUI. 보유 열쇠 UI 용으로 OnChanged, GetCurrentFloorKeys 제공.
+  - 줄기 방향과 열쇠 방향을 일치시켰다 (이전에는 방향을 섞어 두 PC 의 요구 열쇠가 달라질 수 있었고 열쇠 설명과도 맞지 않았다). 어느 몬스터가 갖는지만 랜덤.
+- 보스 동기화 점검: 11.27 이후 보스 스크립트와 RPC 변경 없음. 새 모델 연결 후 BossTest 의 머리 animator, trMouth 가 비어 있다 (미해결 이슈).
+- 기획 FSM/BT 검토 결과를 기획자에게 전달 (흐름도와 전환 표 불일치, 몬스터 수치, 미인식 피격, 복귀 악용, 쿨타임 시작, 멀티 대상, 경직 피해 종류 등 14개 항목).
+- 예정: 보스 좌우 머리 처치 시 돌 머티리얼로 바뀐 뒤 디졸브 (머티리얼과 연출 방식 결정 대기).
+
+### 2026-11-30 오전 작업
+- 테스트용 각인 장비 지급 스크립트 DebugGiveSetArmor (F1~F5, 원소별 4부위)
+- GamePlay(보스 모델, Idle)와 Art/VFX(각인 이펙트, 몬스터 머리 VFX 소켓, 세트 효과 VFX) main 병합, BossTest/Town 씬 충돌 정리
+
+### 2026-11-27 테이블 2차, 타이틀 개편, 멀티 정리
+- 자원, 열쇠, 강화 재료, 판매 아이템 테이블 전환 (EnhanceMaterialData, SellableData 신규), GameCore 에 JSON 연결
+- 세트 효과 fShield 제거 (땅 보호막은 SetEffect 3세트만), PlayerStats 비전투 재충전 제거
+- 타이틀 개편: 싱글(Host 자동 방 코드), 멀티(방 코드 입력 Client), kr 고정, 실패 시 오프라인. 호스트가 마을에 없으면 참가 거절. 새 캐릭터 처음부터 자동 저장, 참가자는 집 안 시작
+- 인벤토리 회전 저장/복원과 회전 아이템 겹침 수정, AddItem 충돌 정리
+- 멀티 안정성: 분신 재부착 처리, 세션 종료를 NetworkLauncher.Leave 로
+
+### 2026-11-26 소모품, 유물 테이블 전환
+- Consumable.xlsx, Relic.xlsx 추가. 유물 달란 획득량 % 단위, 유물 효과 문구 자동 생성
+- 아이템 종류를 클래스에서 고정, 물약 우클릭 시 1개만 차감, 미감정/판매용 유물 장착 거부
+- 쓰지 않는 소모품, 유물 함수 정리
 
 ### 2026-11-25 기획 테이블 1차: 무기, 방어구, 강화 (Programming/GamePlay, Planning 브랜치)
 - 흐름: 레포 루트 Tables/*.xlsx(기획자 수정)를 Unity 메뉴 Tools > 테이블 변환으로 Assets/Planning/*.json 으로 바꾸고, GameTables 가 불러온다.

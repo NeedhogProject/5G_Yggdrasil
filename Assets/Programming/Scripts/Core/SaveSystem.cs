@@ -43,6 +43,7 @@ public static class SaveSystem
         public List<SavedItem> relics = new List<SavedItem>();
         public List<SavedItem> storage = new List<SavedItem>();
         public List<int> resources = new List<int>();   // RESOURCE_TYPES 순서
+        public List<string> floorKeys = new List<string>();   // 파티 줄기 열쇠 (마을 가기 전까지 유지)
         public bool hasPosition;       // 나가기/종료 저장이면 true (이어하기 때 이 위치에서 시작)
         public Vector3 position;
         public bool inHouse;           // 집 안(카메라 고정)에서 나갔는지
@@ -168,6 +169,8 @@ public static class SaveSystem
         {
             data.resources.Add(ResourceInventory.Instance != null ? ResourceInventory.Instance.GetResourceCount(type) : 0);
         }
+
+        data.floorKeys = PartyKeyRing.GetIdsForSave();
 
         // 위험: 강화/각인 처리 도중 호출되므로 저장 실패가 예외로 번지면 NPC 창이 멈춤
         try
@@ -313,6 +316,8 @@ public static class SaveSystem
                 ResourceInventory.Instance.AddResource(RESOURCE_TYPES[i], _data.resources[i]);
             }
         }
+
+        PartyKeyRing.LoadIds(_data.floorKeys);
 
         Debug.Log("[SaveSystem] 불러오기 완료");
     }

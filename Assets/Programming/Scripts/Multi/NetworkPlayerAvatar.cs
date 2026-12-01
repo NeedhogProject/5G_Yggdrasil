@@ -663,6 +663,30 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         return true;
     }
 
+    /// <summary>
+    /// 열쇠 획득을 모든 PC 의 파티 열쇠 목록에 추가 (PartyKeyRing.AddFromKill 에서 호출, 열쇠 판정은 호스트)
+    /// 세션 밖이면 false (호출 측에서 직접 추가)
+    /// </summary>
+    public static bool RouteKeyGained(string _sKeyId)
+    {
+        if (_local == null)
+        {
+            return false;
+        }
+
+        if (_local.Runner.IsServer == true)
+        {
+            _local.RPC_KeyGained(_sKeyId);
+        }
+        return true;
+    }
+
+    [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
+    public void RPC_KeyGained(string _sKeyId)
+    {
+        PartyKeyRing.Add(_sKeyId);
+    }
+
     [Rpc(RpcSources.StateAuthority, RpcTargets.All)]
     public void RPC_BossDeath(byte _nRole, PlayerRef _killer)
     {

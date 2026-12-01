@@ -341,6 +341,12 @@ public class GameManager : MonoBehaviour
         // EventSystem 이 없는 씬이면 생성 (없으면 UI 버튼 클릭 불가)
         EnsureEventSystem();
 
+        // 줄기 열쇠는 마을에 도착하면 비움 (저장 전에 처리)
+        if (CurrentState == GameState.Town)
+        {
+            PartyKeyRing.Clear();
+        }
+
         // 이어하기 복원 후 자동 저장 (마을 도착, 층 이동)
         if (CurrentState == GameState.Town || CurrentState == GameState.Dungeon)
         {
