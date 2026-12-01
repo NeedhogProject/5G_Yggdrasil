@@ -82,6 +82,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3523993642365406597, guid: d14914346e2eb374d80dba349d793387, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5662516336951557047}
+    - targetCorrespondingSourceObject: {fileID: 3523993642365406597, guid: d14914346e2eb374d80dba349d793387, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5325048547734187902}
   m_SourcePrefab: {fileID: 100100000, guid: d14914346e2eb374d80dba349d793387, type: 3}
 --- !u!1 &2569853501205468014 stripped
 GameObject:
@@ -172,6 +175,21 @@ MonoBehaviour:
   _Floor: 0
   _IsDead:
     RawValue: 0
+--- !u!114 &5325048547734187902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2569853501205468014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 235f28e1c6834a9481af144494951561, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWeaponAnimator
+  daggerOverride: {fileID: 22100000, guid: 702f8d6945893704bb7eaa0506840bd2, type: 2}
+  swordOverride: {fileID: 22100000, guid: ced49e1a10512274087aea65897e907b, type: 2}
+  spearOverride: {fileID: 22100000, guid: f33b82ae69990f443b0e3544355595bf, type: 2}
 --- !u!4 &4003967847119585368 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2656765494789381811, guid: d14914346e2eb374d80dba349d793387, type: 3}
