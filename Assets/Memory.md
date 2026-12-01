@@ -337,6 +337,7 @@
 - EnemyAI 충돌: 김보민 수정(배회 중심을 Start 에서 다시 기록, 네트워크 생성 몬스터가 원점에서 옮겨져 1층 포탈 주변에 몰리던 문제)을 새 EnemyAI 에 옮기고 Awake 의 중복 기록 제거
 - VFX(배정우 12.01): 석화 셰이더에 노멀/메탈릭, Cutoff 아래가 돌로 바뀌어 석화는 아래에서 위로 진행. 머리 부위별 석화 머티리얼(MT_Petrification _Sub, Main_Crown, Main_Tongue)과 돌 텍스처. BossHeadDeathEffect 에 원본 머티리얼별 석화 머티리얼(petrifyMaterialOverrides), 노멀/메탈릭 전달 추가
 - BossHeadDeathEffect: 배정우 동작은 유지하고 코드 규칙에 맞게 정리. 점검에서 실행되지 않는 부분(복제 머티리얼 이름 대조, 렌더러/인스턴스 null 검사) 제거
+- 삭제: Art/VFX/Petrification/PetrificationEffect.cs (석화 연출의 예전 시험용 스크립트, 씬/프리팹 어디에도 붙어 있지 않음, BossHeadDeathEffect 가 대신함)
 - 병합 후 집 PC 컴파일과 Floor_1 플레이 확인 (몬스터가 각자 자리에서 배회)
 
 ### 2026-12-01 (정건희) 미사용 코드와 에셋 삭제
