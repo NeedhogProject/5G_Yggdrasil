@@ -78,7 +78,7 @@
 - 김보민: UI/Canvas, 상점, 집/창고, 3스테이지 씬(임포트, 콜라이더), 퀵슬롯, 대장장이/강화 UI, 툴팁, 키 설정 UI
 - 김보민 파일 수정은 직접 고치지 않고 전달한다. 대상: BlacksmithSystem, EnhancementSystem, UIItemTooltip, KeySettingUI 씬 오브젝트
 - 사운드는 별도 팀원 담당
-- Memory.md 는 건희만 갱신한다.
+- Memory.md 는 건희와 김보민이 함께 갱신한다 (2026-12-01 결정). 작업 기록은 최신순으로 쓰고, 김보민 항목은 제목에 (김보민)을 붙인다.
 
 ---
 
