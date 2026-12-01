@@ -305,12 +305,6 @@ public class InventorySlot : MonoBehaviour,
             itemIcon.sprite = instance.Data.itemIcon;
         }
 
-        // 임시 디버그: 실제 스택 수량 확인 (문제 해결 후 제거)
-        if (instance.Data != null && instance.Data.IsStackable == true)
-        {
-            Debug.Log("[InventorySlot] 스택표시 확인: " + instance.Data.itemName + " StackCount=" + instance.StackCount + " 텍스트연결=" + (stackCountText != null));
-        }
-
         // 수량이 2개 이상이면 숫자 표시
         if (stackCountText != null)
         {
