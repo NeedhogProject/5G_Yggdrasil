@@ -344,7 +344,7 @@
 - 플레이어 스탯 테이블 (Tables/Player.xlsx 에서 Assets/Planning/Player.json 으로 변환)
   - 형식은 SetEffect 와 같은 Id, Description, fValue. 비율은 % 단위.
   - 항목: MaxHealth, MaxMental, MaxMentalCap, BaseDefense, 정신력 패널티 3종, DefenseReductionPerPoint, MaxDamageReduction, WalkSpeed, SprintSpeed, SprintMentalCostPerSec, StartGold, MaxGold.
-  - 값은 Player 프리팹 값 기준 (Town 씬 오버라이드였던 달리기 소모 5, 시작 달란 1000 은 쓰지 않음. 달리기 소모 2, 시작 달란 0).
+  - 값은 Player 프리팹 값 기준 (Town 씬 오버라이드였던 달리기 소모 5 는 쓰지 않음. 달리기 소모 2, 시작 달란은 프리팹 값 1000 으로 12.01 정정).
   - PlayerStats, PlayerController 의 해당 인스펙터 필드를 없애고 Awake 에서 GameTables.GetPlayerValue 로 읽는다. 체력, 정신력은 최대치로 시작.
   - PlayerDeath 다시하기 회복을 100 고정에서 MaxHealth, MaxMental 로 변경.
   - GameTables.LoadPlayer 는 다른 테이블과 따로 불러서 연결이 비어도 다른 테이블은 정상 동작. 에디터는 연결 없이도 파일에서 읽는다.

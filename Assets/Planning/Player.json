@@ -11,6 +11,6 @@
 {"Id":"WalkSpeed","Description":"걷기 속도","fValue":5},
 {"Id":"SprintSpeed","Description":"달리기 속도","fValue":9},
 {"Id":"SprintMentalCostPerSec","Description":"달리기 중 초당 정신력 소모 (0 이면 무제한)","fValue":2},
-{"Id":"StartGold","Description":"새 캐릭터 시작 달란","fValue":0},
+{"Id":"StartGold","Description":"새 캐릭터 시작 달란","fValue":1000},
 {"Id":"MaxGold","Description":"달란 최대 보유량 (초과분은 버림)","fValue":999999}
 ]}
