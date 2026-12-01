@@ -12667,7 +12667,7 @@ MonoBehaviour:
   keyFire: 31
   keyWater: 37
   keyWind: 19
-  keyEarth: 32
+  keyEarth: 3
   keyDarkness: 34
 --- !u!1 &395055834
 GameObject:
