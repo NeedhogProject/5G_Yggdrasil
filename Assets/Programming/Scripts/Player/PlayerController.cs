@@ -112,8 +112,6 @@ public class PlayerController : MonoBehaviour
     /// <summary>현재 달리는 중인지 (이동 중 + Shift 홀드)</summary>
     public bool IsSprinting => _isSprinting && _vMoveDirection.sqrMagnitude > 0.01f;
 
-    /// <summary>현재 이동 속도</summary>
-    public float CurrentSpeed => (IsSprinting ? sprintSpeed : walkSpeed) * (1f + _moveSpeedBonus) * MentalSpeedFactor * _fExternalMoveMultiplier;
 
     // 정신력 패널티 이동 배율 (stats 없으면 1)
     private float MentalSpeedFactor => _stats != null ? _stats.MentalMoveSpeedMultiplier : 1f;

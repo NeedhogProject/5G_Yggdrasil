@@ -101,8 +101,6 @@ public class PlayerStats : MonoBehaviour
 
     // ── 공개 프로퍼티 ─────────────────────────────
     public float Health => health;
-    public float BaseDefense => baseDefense;
-    public float EquipmentDefense => equipmentDefense;
     public float Defense => TotalDefense;
     public float Mental => mental;
 
@@ -183,19 +181,6 @@ public class PlayerStats : MonoBehaviour
         if (OnHealthChanged != null)
         {
             OnHealthChanged.Invoke(health);
-        }
-        if (OnStatsChanged != null)
-        {
-            OnStatsChanged.Invoke();
-        }
-    }
-
-    public void ModifyBaseDefense(float amount)
-    {
-        baseDefense = Mathf.Max(MIN_STAT, baseDefense + amount);
-        if (OnDefenseChanged != null)
-        {
-            OnDefenseChanged.Invoke(TotalDefense);
         }
         if (OnStatsChanged != null)
         {
@@ -346,19 +331,6 @@ public class PlayerStats : MonoBehaviour
         if (OnHealthChanged != null)
         {
             OnHealthChanged.Invoke(health);
-        }
-        if (OnStatsChanged != null)
-        {
-            OnStatsChanged.Invoke();
-        }
-    }
-
-    public void SetEquipmentDefense(float value)
-    {
-        equipmentDefense = Mathf.Max(0f, value);
-        if (OnDefenseChanged != null)
-        {
-            OnDefenseChanged.Invoke(TotalDefense);
         }
         if (OnStatsChanged != null)
         {

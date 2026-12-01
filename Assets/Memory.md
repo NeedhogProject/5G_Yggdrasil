@@ -38,8 +38,6 @@
   - UseConsumableByType / GetConsumableCount 는 퀵슬롯 수정 후 쓰이지 않는다.
   - DropHoveredItem 의 제거 분기는 `RemoveItemAtSlot(owner)` 한 줄로 충분하다.
   - UseItem 의 `playerEquipment?.` 는 가드 뒤라 `?.` 가 필요 없다.
-  - (12.01 점검) 호출하는 곳이 없는 멤버: PlayerStats 의 EquipmentDefense, BaseDefense, ModifyBaseDefense, SetEquipmentDefense / PlayerController 의 CurrentSpeed.
-  - (12.01 점검) 쓰이지 않는 에셋: Art/ModelingRigging/Models/Boss 폴더(Boss.controller, snake_rigging.fbx, boss_attack.fbx, 어디서도 참조 안 함)와 이 폴더용 BossModelLinker 도구 (보스는 BossTest 모델 유지로 결정). Assets/_Recovery/0.unity (Unity 복구 씬), 레포 루트 Claude outputs/Memory_추가분_2026-11-27.md.
   - PlayerStats 의 비전투 15초 후 보호막 재충전과 PlayerCombat 의 세트 흡혈은 새 세트 에셋에 해당 수치가 없어 동작하지 않는다 (11.16).
 
 ### 김보민 (2026-10-19 수정 요청 전달)
@@ -333,6 +331,10 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-01 (정건희) 미사용 코드와 에셋 삭제
+- 코드: PlayerStats 의 BaseDefense, EquipmentDefense, ModifyBaseDefense, SetEquipmentDefense / PlayerController 의 CurrentSpeed (호출하는 곳 없음)
+- 에셋: Art/ModelingRigging/Models/Boss 폴더 전체(Boss.controller, snake_rigging.fbx, boss_attack.fbx, 참조 없음)와 BossModelLinker 도구 (보스는 BossTest 모델 유지 결정), Assets/_Recovery/0.unity, 레포 루트 Claude outputs 폴더
 
 ### 2026-12-01 (정건희) 일반 몬스터 FSM 재작성 (Programming/GamePlay 브랜치, 보스는 추후)
 - 기준: 기획 몬스터 FSM/BT V1.0 + 12.01 결정 (복귀 중 공격당하면 바로 추적, 몬스터별 값이 있으면 공통 값 무시, 땅 속성 원형, 쿨타임은 실제 공격 시작부터, 기절 지속 갱신 불가)
