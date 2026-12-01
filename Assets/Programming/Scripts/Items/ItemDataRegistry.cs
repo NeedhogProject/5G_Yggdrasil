@@ -45,6 +45,7 @@ public class ItemDataRegistry : MonoBehaviour
                         resourceTableJson, floorKeyTableJson, enhanceMaterialTableJson, sellableTableJson);
         GameTables.LoadLocalization(localizationTableJson);
         GameTables.LoadPlayer(playerTableJson);
+        GameTables.LoadMonster(monsterTableJson);
         BuildDictionary();
     }
 
@@ -66,6 +67,8 @@ public class ItemDataRegistry : MonoBehaviour
     [SerializeField] private TextAsset localizationTableJson = null;
     [Tooltip("플레이어 기본 스탯 (Assets/Planning/Player.json)")]
     [SerializeField] private TextAsset playerTableJson = null;
+    [Tooltip("몬스터 행동 수치 (Assets/Planning/Monster.json)")]
+    [SerializeField] private TextAsset monsterTableJson = null;
 
     // ─────────────────────── 등록 목록 ───────────────────────
 

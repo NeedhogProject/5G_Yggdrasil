@@ -26,6 +26,9 @@
 - [중간] 11.30 작업 플레이 확인 필요: 땅 4세트 기절 이펙트(싱글, 2인), 몬스터 사망 시 정지와 콜라이더 해제, 열쇠 획득 문구와 줄기 열기(싱글, 2인), 던전 종료 후 이어하기 시 열쇠 유지, 툴팁 한글 이름
 - [중간] Player 프리팹 SetEffectController 의 Prefab Stun VFX 칸에 VFX_StunStars 연결 필요 (11.30)
 - [중간] BossTest 씬 보스 머리 3개의 animator, trMouth 칸이 비어 있다 (11.30 새 모델 연결 후). Attack, Die 트리거와 투사체 시작 위치가 동작하지 않는다.
+- [높음] GameCore 프리팹 ItemDataRegistry 의 Monster Table Json 칸에 Assets/Planning/Monster.json 연결 필요 (12.01). 비어 있으면 빌드에서 몬스터 AI 가 꺼진다.
+- [중간] 멀티 클라이언트 화면은 EnemyAI 가 꺼져 있어 CurrentState 가 바뀌지 않음. 상태를 읽는 공격/추적 애니메이션 컴포넌트가 클라이언트에서 동작하지 않는다 (기존부터, 상태 동기화 필요).
+- [낮음] EnemyFacePlayer 의 faceWhileAttacking 이 켜져 있으면 Attack 중 몸이 플레이어를 따라 돈다. 판정은 공격 준비 때 고정한 방향이라 끄는 것이 문서와 맞다 (김보민 확인).
 - [중간] 무기별 클립(Idle, Walk, Run, Attack)을 Unity 에 넣은 뒤 Player_Dagger, Player_Sword, Player_Spear 의 해당 칸에 지정 필요 (12.01).
 - [중간] 보스 가운데 머리 Die 상태에 클립이 없고 머리 animator 칸도 비어 있어 BossHeadDeathEffect Start Delay 는 0 (12.01). Die 클립이 들어오면 그 길이로 설정, endingDelay(5초)도 다시 확인.
 - [중간] MT_Petrification 의 Stone Texture 가 비어 있어 돌 부분이 흰색으로 보일 수 있다 (VFX 담당 전달, 12.01)
@@ -328,6 +331,22 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-01 (정건희) 미사용 코드와 에셋 삭제
+- 코드: PlayerStats 의 BaseDefense, EquipmentDefense, ModifyBaseDefense, SetEquipmentDefense / PlayerController 의 CurrentSpeed (호출하는 곳 없음)
+- 에셋: Art/ModelingRigging/Models/Boss 폴더 전체(Boss.controller, snake_rigging.fbx, boss_attack.fbx, 참조 없음)와 BossModelLinker 도구 (보스는 BossTest 모델 유지 결정), Assets/_Recovery/0.unity, 레포 루트 Claude outputs 폴더
+
+### 2026-12-01 (정건희) 일반 몬스터 FSM 재작성 (Programming/GamePlay 브랜치, 보스는 추후)
+- 기준: 기획 몬스터 FSM/BT V1.0 + 12.01 결정 (복귀 중 공격당하면 바로 추적, 몬스터별 값이 있으면 공통 값 무시, 땅 속성 원형, 쿨타임은 실제 공격 시작부터, 기절 지속 갱신 불가)
+- EnemyAI: Spawn, Idle, Patrol, Chase, AttackReady, Attack, Recovery, Hit, Stun, Return, Dead. 상태가 끝나면 우선순위(Return > AttackReady > Chase > Patrol > Idle)로 재판정.
+  - AIState 기존 값(Idle, Patrol, Chase, Attack, Dead)은 유지하고 새 상태는 뒤에 추가 (EnemyAttackAnimator, EnemyAttackModelSwap, EnemyFacePlayer 호환).
+  - 공격 준비 때 대상과 방향 고정, Attack 진입 시 판정 모양(부채꼴/원형/직선형) 안의 플레이어 전원에게 피해, 쿨타임 시작.
+  - 경직은 플레이어 직접 공격(EnemyBase.TakeDirectHit)만. 점화, 폭발, 회오리는 경직 없음. Attack 중 슈퍼아머, 경직/기절 시간 연장 없음, 경직·기절 면역 시간.
+  - 공통 값만 있는 항목은 코드 상수: 기절 종료 후 경직 면역 2초, 복귀 시작 후 인식 불가 2초.
+- Monster 테이블: Tables/Monster.xlsx 에서 Assets/Planning/Monster.json. Id 는 프리팹 이름(Enemy_Normal(1_1) 등), 3_1 거미 행은 미리 넣어 둠. Define 에 MonsterAttackShape(1 부채꼴, 2 원형, 3 직선형) 추가.
+  - 임시값: fAttackTime(공격 유지) 0.5초, fLineWidth(직선 판정 너비) 1칸. 문서에 없음, 기획 확인 필요.
+- NetworkEnemy: 클라이언트 피해 RPC 에 직접 공격 여부 전달. EnemyStatusEffect: 일반 몬스터 기절은 EnemyAI.TryStun 으로 (거절되면 이펙트도 안 뜸).
+- 확인: 집 PC 컴파일 에러 없음, 변환기 결과와 JSON 일치, Floor_1 플레이로 추적, 준비, 공격, 피해, 경직, 기절 갱신 불가, 면역 시간 확인.
 
 ### 2026-12-01 (정건희) 무기별 자세, 공격 모션 분기 (Programming/GamePlay 브랜치)
 - PlayerWeaponAnimator (새 파일, Scripts/Player): 장착 무기 종류(단검/장검/창)에 맞는 Animator Override Controller 로 교체한다.

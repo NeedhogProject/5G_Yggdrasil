@@ -2419,7 +2419,7 @@ MonoBehaviour:
   hpBarHideDelay: 3
   role: 0
   playerZone: {fileID: 1924711076}
-  trMouth: {fileID: 0}
+  trMouth: {fileID: 1553056464}
   animator: {fileID: 1845170678}
 --- !u!4 &530998908
 Transform:
@@ -2459,7 +2459,7 @@ CapsuleCollider:
   m_Radius: 0.93113065
   m_Height: 3.0300002
   m_Direction: 1
-  m_Center: {x: 1.01, y: -2.99, z: 1.21}
+  m_Center: {x: 1.01, y: -2.5, z: 1.21}
 --- !u!114 &530998910
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6139,6 +6139,42 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1526747287}
   m_CullTransparentMesh: 1
+--- !u!4 &1527354345 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4799878388075265275, guid: d4e0bd30277b9764397450ad313954d6, type: 3}
+  m_PrefabInstance: {fileID: 1845170677}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1553056463
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1553056464}
+  m_Layer: 0
+  m_Name: Mouth
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1553056464
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1553056463}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.0051, y: 0.05506, z: -0.4856}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1527354345}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1563419471
 GameObject:
   m_ObjectHideFlags: 0
@@ -7438,7 +7474,10 @@ PrefabInstance:
       objectReference: {fileID: 9100000, guid: e175308f225a2e544b8aded7fafc6153, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 4799878388075265275, guid: d4e0bd30277b9764397450ad313954d6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1553056464}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d4e0bd30277b9764397450ad313954d6, type: 3}
 --- !u!95 &1845170678 stripped
@@ -8487,7 +8526,7 @@ CapsuleCollider:
   m_Radius: 0.93113065
   m_Height: 3.0300002
   m_Direction: 1
-  m_Center: {x: -0.96161103, y: -2.99, z: 1.21}
+  m_Center: {x: -0.96161103, y: -2.5, z: 1.21}
 --- !u!114 &2096865661
 MonoBehaviour:
   m_ObjectHideFlags: 0
