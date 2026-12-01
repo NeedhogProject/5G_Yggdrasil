@@ -2,6 +2,7 @@
  * HUDManager.cs
  * 체력 / 방어력 / 정신력 바 실시간 갱신
  * 데미지 비네트 / 정신력 맥동 / 세트 효과 표시
+ * 어둠 세트 [영혼] 스택 표시 (체력 바 위, 0 이면 숨김, 실행 중 자동 생성)
  * 담당: 김보민
  */
 
@@ -84,6 +85,15 @@ public class HUDManager : MonoBehaviour
     [Header("세트 효과")]
     [SerializeField] private List<SetEffectSlotUI> setEffectSlots;
 
+    // ── [영혼] 스택 ───────────────────────────────
+    [Header("[영혼] 스택 (체력 바 위)")]
+    [SerializeField] private Vector2 soulOffset = new Vector2(0f, 6f);     // 체력 바 왼쪽 위에서 떨어진 거리
+    [SerializeField] private float soulFontSize = 22f;
+    [SerializeField] private Color soulColor = new Color(0.78f, 0.6f, 1f);
+
+    private TMP_Text _soulText;
+    private SetEffectController _boundSetEffect = null;
+
     // ── 내부 상태 ─────────────────────────────────
     private float hpRatio = 1f;
     private float defRatio = 1f;
@@ -117,6 +127,7 @@ public class HUDManager : MonoBehaviour
             _boundStats.OnDefenseChanged -= HandlePlayerDefenseChanged;
             _boundStats.OnMentalChanged -= HandlePlayerMentalChanged;
         }
+        UnbindSoul();
 
         if (Instance == this)
         {
@@ -153,6 +164,8 @@ public class HUDManager : MonoBehaviour
                 slot.SetInactive();
             }
         }
+
+        CreateSoulText();
 
         // PlayerStats 에 연결 (없으면 Update 에서 생길 때 자동 연결)
         BindToPlayerStats();
@@ -195,6 +208,7 @@ public class HUDManager : MonoBehaviour
         UpdateHP(_boundStats.Health, _boundStats.MaxHealth);
         UpdateDef(_boundStats.Defense, PlayerStats.MAX_STAT);
         UpdateSanity(_boundStats.Mental, _boundStats.MaxMental);
+        BindSoul();
 
         Debug.Log("[HUDManager] PlayerStats 연결 완료");
     }
@@ -216,6 +230,96 @@ public class HUDManager : MonoBehaviour
     {
         float maxMen = _boundStats != null ? _boundStats.MaxMental : PlayerStats.MAX_STAT;
         UpdateSanity(men, maxMen);
+    }
+
+    // ── [영혼] 스택 ───────────────────────────────
+
+    // 체력 바 바로 위에 스택 글자를 만든다
+    private void CreateSoulText()
+    {
+        if (_soulText != null || hpSlider == null)
+        {
+            return;
+        }
+
+        GameObject objSoul = new GameObject("SoulStackText");
+        objSoul.transform.SetParent(hpSlider.transform, false);
+        _soulText = objSoul.AddComponent<TextMeshProUGUI>();
+        if (hpText != null)
+        {
+            _soulText.font = hpText.font;
+        }
+        _soulText.fontSize = soulFontSize;
+        _soulText.fontStyle = FontStyles.Bold;
+        _soulText.color = soulColor;
+        _soulText.alignment = TextAlignmentOptions.BottomLeft;
+        _soulText.raycastTarget = false;
+
+        RectTransform trSoul = _soulText.rectTransform;
+        trSoul.anchorMin = new Vector2(0f, 1f);
+        trSoul.anchorMax = new Vector2(0f, 1f);
+        trSoul.pivot = new Vector2(0f, 0f);
+        trSoul.anchoredPosition = soulOffset;
+        trSoul.sizeDelta = new Vector2(240f, soulFontSize + 8f);
+
+        objSoul.SetActive(false);
+    }
+
+    // 플레이어의 SetEffectController 스택 변화 구독
+    private void BindSoul()
+    {
+        SetEffectController setEffect = null;
+        if (_boundStats != null)
+        {
+            setEffect = _boundStats.GetComponent<SetEffectController>();
+        }
+        if (setEffect == _boundSetEffect)
+        {
+            return;
+        }
+
+        UnbindSoul();
+        _boundSetEffect = setEffect;
+        if (_boundSetEffect == null)
+        {
+            UpdateSoul(0);
+            return;
+        }
+
+        _boundSetEffect.OnSoulStacksChanged += UpdateSoul;
+        UpdateSoul(_boundSetEffect.SoulStacks);
+    }
+
+    private void UnbindSoul()
+    {
+        if (_boundSetEffect != null)
+        {
+            _boundSetEffect.OnSoulStacksChanged -= UpdateSoul;
+        }
+        _boundSetEffect = null;
+    }
+
+    // 스택이 0 이면 숨기고, 있으면 "영혼 3 / 5"
+    private void UpdateSoul(int stacks)
+    {
+        if (_soulText == null)
+        {
+            return;
+        }
+
+        bool show = stacks > 0;
+        _soulText.gameObject.SetActive(show);
+        if (show == false)
+        {
+            return;
+        }
+
+        int maxStacks = 0;
+        if (_boundSetEffect != null)
+        {
+            maxStacks = _boundSetEffect.SoulMaxStacks;
+        }
+        _soulText.text = "영혼 " + stacks.ToString() + " / " + maxStacks.ToString();
     }
 
     private void Update()

@@ -17,7 +17,7 @@ MonoBehaviour:
     \uAE30\uC5B5\uB9C8\uC800 \uAC80\uAC8C \uBB3C\uB4E0 \uC870\uAC01"
   _itemType: 2
   _rarity: 1
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 08f9e57ec52870348a7b5aff1520a930, type: 3}
   _prefab3D: {fileID: 0}
   _inventoryWidth: 1
   _inventoryHeight: 1
@@ -25,6 +25,3 @@ MonoBehaviour:
   _isDroppable: 1
   _isStackable: 0
   _maxStack: 1
-  _relicEffect: "\uC815\uC2E0\uB825 \uC99D\uAC00 \uC720\uBB3C"
-  _optionType: 2
-  _optionValue: 26
