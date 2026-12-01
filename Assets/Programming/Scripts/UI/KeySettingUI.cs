@@ -1,6 +1,6 @@
 // KeySettingUI.cs
-// Ű ���� �˾� UI (New Input System �����ε� ���)
-// �� ������ ��ư�� ������ ���� �Է� Ű�� �ش� ���ε��� �缳���Ѵ�.
+// 키 설정 팝업 UI (New Input System 리바인딩 사용)
+// 각 줄의 변경 버튼을 누른 뒤 다음에 누르는 키로 해당 바인딩을 다시 설정한다.
 
 using TMPro;
 using UnityEngine;
@@ -9,14 +9,14 @@ using UnityEngine.UI;
 
 public class KeySettingUI : MonoBehaviour
 {
-    // �� ��(�׼� �ϳ�)�� �����ϴ� UI ����
+    // 한 줄(액션 하나)을 구성하는 UI 묶음
     [System.Serializable]
     public class KeySlot
     {
-        [Tooltip("InputActionAsset�� ��ϵ� �׼� �̸�")]
+        [Tooltip("InputActionAsset 에 등록된 액션 이름")]
         public string actionName;
 
-        [Tooltip("���ε� �ε���. ���� Ű�� 0, 2D Vector ������(Move)�� 1=Up, 2=Down, 3=Left, 4=Right")]
+        [Tooltip("바인딩 번호. 일반 키는 0, 2D Vector 조합(Move)은 1=Up, 2=Down, 3=Left, 4=Right")]
         public int bindingIndex;
 
         public TMP_Text keyText;
@@ -24,7 +24,7 @@ public class KeySettingUI : MonoBehaviour
     }
 
 
-    [Header("�� �б� (���� �ʱ�ȭ ��ư�� ��� ���� �ʱ�ȭ���� �Ǵ�)")]
+    [Header("탭 구분 (공용 초기화 버튼이 어느 탭을 초기화할지 판단)")]
     [SerializeField] private GameObject audioPanel;
     [SerializeField] private SettingUI audioSettingUI;
     [SerializeField] private GameObject keyPanel;
@@ -32,15 +32,15 @@ public class KeySettingUI : MonoBehaviour
     [SerializeField] private Button applyButton;
     [SerializeField] private Button resetButton;
     [SerializeField] private Button closeButton;
-    [SerializeField] private GameObject popupRoot;  // ����â ��ü, ���� �ڱ� �ڽ��� ����
+    [SerializeField] private GameObject popupRoot;  // 설정창 전체, 비면 자기 자신을 끈다
 
 
-    // ���� ���� �����ε� �۾�
+    // 진행 중인 리바인딩 작업
     private InputActionRebindingExtensions.RebindingOperation currentRebind;
 
-    // ���� �缳�� ���� ����
+    // 지금 다시 설정 중인 줄
     private KeySlot rebindingSlot;
-    // �̹� ���ǿ��� ���� ��ư�� ��������
+    // 이번에 열린 동안 적용 버튼을 눌렀는지
     private bool _changesApplied = false;
 
     private void Start()
@@ -74,7 +74,7 @@ public class KeySettingUI : MonoBehaviour
         RefreshUI();
     }
 
-    // ������ Ű �缳�� ����
+    // 선택한 줄의 키 다시 설정 시작
     private void StartRebind(KeySlot slot)
     {
         if (KeyBindingManager.Instance == null)
@@ -82,7 +82,7 @@ public class KeySettingUI : MonoBehaviour
             return;
         }
 
-        // �̹� �ٸ� �����ε��� ���� ���̸� ���
+        // 이미 다른 리바인딩이 진행 중이면 취소
         if (currentRebind != null)
         {
             currentRebind.Cancel();
@@ -103,7 +103,7 @@ public class KeySettingUI : MonoBehaviour
             onCancel: OnRebindFinished);
     }
 
-    // �����ε� ����(�Ϸ� �Ǵ� ���) ���� ó��
+    // 리바인딩 끝(완료 또는 취소) 후 처리
     private void OnRebindFinished()
     {
         currentRebind = null;
@@ -111,8 +111,7 @@ public class KeySettingUI : MonoBehaviour
         RefreshUI();
     }
 
-    // ������� ���� (���� ��ư)
-    // ������� ���� (���� ��ư)
+    // 변경 사항 저장 (적용 버튼)
     private void Apply()
     {
         if (KeyBindingManager.Instance != null)
@@ -120,7 +119,7 @@ public class KeySettingUI : MonoBehaviour
             KeyBindingManager.Instance.SaveBindings();
         }
 
-        // �� �� �κ� �߰� (������� ����)
+        // 소리 탭 값도 함께 저장
         if (audioSettingUI != null)
         {
             audioSettingUI.ApplyAudio();
@@ -129,8 +128,8 @@ public class KeySettingUI : MonoBehaviour
         _changesApplied = true;
     }
 
-    // �⺻������ ���� (���� �ʱ�ȭ ��ư)
-    public void ResetKeys()   // private �� public
+    // 키를 기본값으로 되돌림 (다른 스크립트에서도 호출)
+    public void ResetKeys()
     {
         if (KeyBindingManager.Instance != null)
         {
@@ -139,39 +138,30 @@ public class KeySettingUI : MonoBehaviour
         RefreshUI();
     }
 
-    // ���� Ȱ��ȭ�� �ǿ� ���� ����� �Ǵ� Ű�� �ʱ�ȭ
+    // 지금 열린 탭에 따라 소리 또는 키를 초기화 (공용 초기화 버튼)
     private void ResetCurrent()
     {
-        Debug.Log($"[Reset] audioPanel={audioPanel}, activeSelf={audioPanel?.activeSelf}, audioSettingUI={audioSettingUI}");
-        Debug.Log($"[Reset] keyPanel={keyPanel}, activeSelf={keyPanel?.activeSelf}");
-
         if (audioPanel != null && audioPanel.activeSelf == true)
         {
             if (audioSettingUI != null)
             {
-                Debug.Log("[Reset] ����� �ʱ�ȭ ����");
                 audioSettingUI.ResetAudio();
-            }
-            else
-            {
-                Debug.Log("[Reset] audioSettingUI�� null �̶� �ʱ�ȭ �� ��");
             }
             return;
         }
 
         if (keyPanel != null && keyPanel.activeSelf == true)
         {
-            Debug.Log("[Reset] Ű �ʱ�ȭ ����");
             ResetKeys();
         }
     }
 
-    // �˾� �ݱ� (������ ��ư)
-    // �˾� �ݱ� (������ ��ư)
+    // 팝업 닫기 (닫기 버튼)
     private void Close()
     {
         CancelPendingRebind();
 
+        // 적용 안 하고 닫으면 열 때 상태로 되돌림
         if (_changesApplied == false)
         {
             if (KeyBindingManager.Instance != null)
@@ -180,7 +170,6 @@ public class KeySettingUI : MonoBehaviour
                 RefreshUI();
             }
 
-            // �� �� �κ� �߰� (������� �ǵ�����)
             if (audioSettingUI != null)
             {
                 audioSettingUI.RestoreAudioSnapshot();
@@ -196,14 +185,14 @@ public class KeySettingUI : MonoBehaviour
             gameObject.SetActive(false);
         }
 
-        // ����â�� �Ͻ����� ���·� �����Ƿ� ���� �� ���� �簳 (ESC �� ���� ���� ����)
+        // 설정창은 일시정지 상태로 열리므로 닫을 때 게임 재개 (ESC 로 닫을 때와 동일)
         if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameManager.GameState.Paused)
         {
             GameManager.Instance.Resume();
         }
     }
 
-    // ���� ���� �����ε��� ������ ���
+    // 진행 중인 리바인딩이 있으면 취소
     private void CancelPendingRebind()
     {
         if (currentRebind == null)
@@ -216,7 +205,7 @@ public class KeySettingUI : MonoBehaviour
         rebindingSlot = null;
     }
 
-    // ��� ������ ǥ�� ���� ����
+    // 모든 줄의 키 표시 갱신
     private void RefreshUI()
     {
         if (keySlots == null)
@@ -247,7 +236,7 @@ public class KeySettingUI : MonoBehaviour
         }
     }
 
-    // ��Ȱ��ȭ �� �����ε� ���� ����
+    // 열릴 때 현재 값 기억 (적용 안 하고 닫으면 되돌리기용)
     private void OnEnable()
     {
         _changesApplied = false;
@@ -257,7 +246,6 @@ public class KeySettingUI : MonoBehaviour
             KeyBindingManager.Instance.TakeSnapshot();
         }
 
-        // �� �� �κ� �߰� (������� ���� ���)
         if (audioSettingUI != null)
         {
             audioSettingUI.TakeAudioSnapshot();
