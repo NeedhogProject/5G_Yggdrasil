@@ -393,11 +393,11 @@ public class GameManager : MonoBehaviour
             StartCoroutine(MoveCameraToHouseNextFrame());
         }
 
-        // 사망 부활은 집 위치로 옮기되, 카메라는 고정하지 않고 바로 플레이어를 따라가게 한다
+        // 사망 부활은 집 안에서 시작하므로 새 게임과 같은 집 고정 카메라 (문으로 나가면 추적 재개)
         if (_townEntry == TownEntry.Respawn)
         {
             MovePlayerToSpawn("Spawn_House");
-            StartCoroutine(EnableCameraFollowNextFrame());
+            StartCoroutine(MoveCameraToHouseNextFrame());
         }
 
         RestoreSavedPosition();

@@ -17,7 +17,7 @@ MonoBehaviour:
     \uB4EF \uB208\uBD80\uC2E0 \uAD11\uD0DD\uC744 \uAC04\uC9C1\uD55C \uAE08\uD654"
   _itemType: 2
   _rarity: 2
-  _icon: {fileID: 21300000, guid: 1248d92a558942046867c3c741c7b0c0, type: 3}
+  _icon: {fileID: 21300000, guid: 02b23efa8ee90f74e8bf3f6f621061fd, type: 3}
   _prefab3D: {fileID: 0}
   _inventoryWidth: 1
   _inventoryHeight: 1

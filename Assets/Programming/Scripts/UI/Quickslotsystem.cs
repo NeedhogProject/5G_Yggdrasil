@@ -1,6 +1,7 @@
 // QuickSlotSystem.cs
 // 체력바 옆 단축키 슬롯 (소모품 전용). 인벤토리에서 Ctrl+좌클릭으로 소모품을 등록한다.
-// 등록된 슬롯의 단축키(1, 2)를 누르면 그 소모품을 1개 사용하고, 슬롯에 보유 수량을 표시한다.
+// 등록된 슬롯의 단축키(1, 2)를 누르면 그 소모품을 1개 사용한다.
+// 슬롯 왼쪽 위에는 단축키, 오른쪽 아래에는 보유 수량을 표시한다 (단축키 글자는 실행 중 자동 생성)
 // 소모품 실제 사용/차감은 InventorySystem.UseConsumableByData 가 담당한다.
 // 담당: 김보민
 
@@ -30,6 +31,9 @@ public class QuickSlotSystem : MonoBehaviour
 
         // 등급 색 배경 (런타임 생성, 아이콘 뒤에 깔림)
         [System.NonSerialized] public Image rarityBg;
+
+        // 단축키 글자 (런타임 생성, 왼쪽 위)
+        [System.NonSerialized] public TMP_Text keyText;
     }
 
     [Header("단축키 슬롯 (보통 2개)")]
@@ -73,6 +77,7 @@ public class QuickSlotSystem : MonoBehaviour
                 slots[i].consumable = (i < _savedConsumables.Count) ? _savedConsumables[i] : null;
             }
             EnsureIconImage(slots[i]);
+            EnsureKeyLabel(slots[i]);
             SetupSlotIcon(slots[i]);
         }
 
@@ -115,6 +120,46 @@ public class QuickSlotSystem : MonoBehaviour
         image.enabled = false;
 
         slot.iconImage = image;
+    }
+
+    // 왼쪽 위에 단축키 글자를 만들고, 수량 글자는 오른쪽 아래로 옮긴다
+    private void EnsureKeyLabel(QuickSlot slot)
+    {
+        if (slot == null || slot.countText == null || slot.keyText != null)
+        {
+            return;
+        }
+
+        // 수량 글자를 복사해 같은 글꼴, 같은 자리(왼쪽 위)에 단축키 글자로 사용
+        GameObject keyObj = Instantiate(slot.countText.gameObject, slot.countText.transform.parent);
+        keyObj.name = "KeyText(자동생성)";
+        slot.keyText = keyObj.GetComponent<TMP_Text>();
+        slot.keyText.text = GetKeyLabel(slot.useKey);
+        slot.keyText.raycastTarget = false;
+        keyObj.transform.SetAsLastSibling();
+
+        // 수량 글자는 오른쪽 아래로
+        RectTransform countRect = slot.countText.rectTransform;
+        countRect.anchorMin = new Vector2(1f, 0f);
+        countRect.anchorMax = new Vector2(1f, 0f);
+        countRect.pivot = new Vector2(1f, 0f);
+        countRect.anchoredPosition = new Vector2(-3f, 2f);
+        slot.countText.alignment = TextAlignmentOptions.BottomRight;
+    }
+
+    // Digit1 은 "1" 처럼 보기 쉬운 글자로
+    private static string GetKeyLabel(Key key)
+    {
+        if (key >= Key.Digit1 && key <= Key.Digit9)
+        {
+            int number = (int)key - (int)Key.Digit1 + 1;
+            return number.ToString();
+        }
+        if (key == Key.Digit0)
+        {
+            return "0";
+        }
+        return key.ToString();
     }
 
     private void Update()

@@ -86,7 +86,6 @@ public class EnemyAI : MonoBehaviour
     {
         _agent          = GetComponent<NavMeshAgent>();
         _base           = GetComponent<EnemyBase>();
-        _vSpawnPosition = transform.position;
 
         // 물리 Rigidbody 와 NavMeshAgent 가 동시에 위치를 움직이면 서로 밀어내므로 Kinematic 으로 고정
         Rigidbody body = GetComponent<Rigidbody>();
@@ -101,6 +100,10 @@ public class EnemyAI : MonoBehaviour
 
     private void Start()
     {
+        // 배회 중심을 여기서 다시 기록 (김보민 12.01)
+        // 위험: 네트워크 생성은 원점에서 만들어진 뒤 자리로 옮겨져서 Awake 에서 잰 위치는 (0,0,0), 그대로 두면 모든 몬스터가 1층 포탈 주변에 몰림
+        _vSpawnPosition = transform.position;
+
         _row = GameTables.GetMonster(gameObject.name.Replace("(Clone)", "").Trim());
         if (_row == null)
         {

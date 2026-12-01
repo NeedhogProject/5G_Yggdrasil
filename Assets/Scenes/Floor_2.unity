@@ -51016,6 +51016,25 @@ MonoBehaviour:
   itemIconImage: {fileID: 0}
   rarityBorder: {fileID: 0}
   offset: {x: 15, y: -15}
+  cardWidth: 300
+  cardMinHeight: 400
+  cardPadding: 18
+  headerBandRatio: 0.0816
+  cardIconSize: 96
+  cardIconBorder: 4
+  statsGap: 14
+  sectionGap: 24
+  dividerColor: {r: 1, g: 1, b: 1, a: 0.35}
+  titleFontSize: 16
+  descFontSize: 15
+  descLineSpacing: 45.4
+  statsFontSize: 13
+  statsLineSpacing: 160.47
+  statsOffsetY: 4.6
+  backColor: {r: 1, g: 1, b: 1, a: 0.77}
+  cardOverlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  iconRarityAlpha: 0.3
+  cardRarityTint: 0.75
 --- !u!114 &914685730
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71410,7 +71429,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - 1\uCE35\uC73C\uB85C"
+  interactHintText: "E - \uB9C8\uC744\uB85C"
   highlightObjects:
   - {fileID: 1719789236}
   outlineMaterial: {fileID: 0}
@@ -88963,6 +88982,9 @@ MonoBehaviour:
   sanityScreenTintBlinkSpeed: 0.6
   sanityScreenTintSpeed: 2.5
   setEffectSlots: []
+  soulOffset: {x: 0, y: 6}
+  soulFontSize: 22
+  soulColor: {r: 0.78, g: 0.6, b: 1, a: 1}
 --- !u!1001 &1593979388
 PrefabInstance:
   m_ObjectHideFlags: 0
