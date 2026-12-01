@@ -151,16 +151,36 @@ public class EnemyAI : MonoBehaviour
 
         switch (CurrentState)
         {
-            case AIState.Spawn:       UpdateSpawn();       break;
-            case AIState.Idle:        UpdateIdle();        break;
-            case AIState.Patrol:      UpdatePatrol();      break;
-            case AIState.Chase:       UpdateChase();       break;
-            case AIState.AttackReady: UpdateAttackReady(); break;
-            case AIState.Attack:      UpdateAttack();      break;
-            case AIState.Recovery:    UpdateTimedEnd();    break;
-            case AIState.Hit:         UpdateHit();         break;
-            case AIState.Stun:        UpdateStun();        break;
-            case AIState.Return:      UpdateReturn();      break;
+            case AIState.Spawn:
+                UpdateSpawn();
+                break;
+            case AIState.Idle:
+                UpdateIdle();
+                break;
+            case AIState.Patrol:
+                UpdatePatrol();
+                break;
+            case AIState.Chase:
+                UpdateChase();
+                break;
+            case AIState.AttackReady:
+                UpdateAttackReady();
+                break;
+            case AIState.Attack:
+                UpdateAttack();
+                break;
+            case AIState.Recovery:
+                UpdateRecovery();
+                break;
+            case AIState.Hit:
+                UpdateHit();
+                break;
+            case AIState.Stun:
+                UpdateStun();
+                break;
+            case AIState.Return:
+                UpdateReturn();
+                break;
         }
     }
 
@@ -262,8 +282,8 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
-    // 시간이 끝나면 재판정 (후딜레이)
-    private void UpdateTimedEnd()
+    // 후딜레이가 끝나면 재판정
+    private void UpdateRecovery()
     {
         if (_fStateTimer <= 0f)
         {

@@ -5,7 +5,7 @@ using System;
 /// 적 베이스 클래스
 ///
 /// [기획 반영]
-/// - 체력/공격력/이동속도/공격범위 스탯
+/// - 체력/공격력/이동속도 스탯 (사거리 등 행동 수치는 Monster 테이블, EnemyAI)
 /// - 피격 시 HP바 표시
 /// - 사망 시 StemManager 에 열쇠 드롭 알림
 /// - 층이 깊어질수록 스탯 강화 (DungeonDifficultyScaler 연동)
@@ -19,7 +19,6 @@ public class EnemyBase : MonoBehaviour
     [SerializeField] protected float maxHealth    = 100f;
     [SerializeField] protected float attackPower  = 10f;
     [SerializeField] protected float moveSpeed    = 3f;
-    [SerializeField] protected float attackRange  = 1.5f;
 
     [Header("방어력")]
     [Tooltip("0~100. PlayerStats 의 방어력 공식과 동일하게 적용")]
@@ -90,7 +89,6 @@ public class EnemyBase : MonoBehaviour
     public float Health      => _currentHealth;
     public float AttackPower => attackPower;
     public float MoveSpeed   => moveSpeed;
-    public float AttackRange => attackRange;
 
     // ─────────────────────── 초기화 ───────────────────────
 
@@ -115,7 +113,10 @@ public class EnemyBase : MonoBehaviour
     public virtual void TakeDamage(float rawDamage)
     {
         if (_isDead) return;
-        if (_bSpawnInvincible == true) return;
+        if (_bSpawnInvincible == true)
+        {
+            return;
+        }
 
         // 멀티 세션에서 클라이언트가 때린 경우 호스트로 전달 (체력 계산은 호스트만)
         if (_netEnemy != null && _netEnemy.RouteDamage(rawDamage, _bDirectHitPending) == true)
@@ -328,14 +329,4 @@ public class EnemyBase : MonoBehaviour
         attackPower  *= attackMult;
         _currentHealth = maxHealth;
     }
-
-    // ─────────────────────── 에디터 기즈모 ───────────────────────
-#if UNITY_EDITOR
-    private void OnDrawGizmosSelected()
-    {
-        // 공격 범위 시각화
-        Gizmos.color = new Color(1f, 0f, 0f, 0.3f);
-        Gizmos.DrawWireSphere(transform.position, attackRange);
-    }
-#endif
 }

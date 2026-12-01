@@ -30,8 +30,6 @@ public class EnemyStatusEffect : MonoBehaviour
     private float _fSlowPercent = 0f;
 
     // 기절
-    private float _fStunTimer = 0f;
-    private bool _bAgentWasStopped = false;
     private Transform _trHead;               // 기절 이펙트 위치 (없으면 루트)
     private GameObject _objStunVFX;
     private float _fStunVFXTimer = 0f;
@@ -78,7 +76,6 @@ public class EnemyStatusEffect : MonoBehaviour
 
         UpdateIgnite();
         UpdateSlow();
-        UpdateStun();
         UpdateStunVFX();
     }
 
@@ -159,7 +156,7 @@ public class EnemyStatusEffect : MonoBehaviour
 
     // ─────────────────────── 기절 ───────────────────────
 
-    /// <summary>기절 적용 (AI 정지)</summary>
+    /// <summary>기절 적용 (EnemyAI 의 기절 상태, 보스는 호출 측에서 제외)</summary>
     public void ApplyStun(float _fDuration)
     {
         // 멀티 클라이언트는 호스트로 전달 (몬스터 AI 는 호스트가 처리)
@@ -169,34 +166,11 @@ public class EnemyStatusEffect : MonoBehaviour
             return;
         }
 
-        // 일반 몬스터는 AI 의 기절 상태로 처리 (기절 중 갱신 없음, 면역 시간이면 무시)
-        if (_ai != null)
+        // 기절 중 갱신 없음, 면역 시간이면 무시 (거절되면 이펙트도 표시 안 함)
+        if (_ai == null || _ai.TryStun(_fDuration) == false)
         {
-            if (_ai.TryStun(_fDuration) == false)
-            {
-                return;
-            }
-            if (_netEnemy == null || _netEnemy.RouteStunVFX(_fDuration) == false)
-            {
-                ShowStunVFX(_fDuration);
-            }
             return;
         }
-
-        if (_fStunTimer <= 0f)
-        {
-            if (_ai != null)
-            {
-                _ai.enabled = false;
-            }
-            if (_agent != null && _agent.enabled == true)
-            {
-                _bAgentWasStopped = _agent.isStopped;
-                _agent.isStopped = true;
-                _agent.velocity = Vector3.zero;
-            }
-        }
-        _fStunTimer = Mathf.Max(_fStunTimer, _fDuration);
 
         // 세션 몬스터면 모든 PC 에 이펙트 표시, 아니면 이 PC 에만
         if (_netEnemy == null || _netEnemy.RouteStunVFX(_fDuration) == false)
@@ -241,30 +215,6 @@ public class EnemyStatusEffect : MonoBehaviour
         {
             Destroy(_objStunVFX);
             _objStunVFX = null;
-        }
-    }
-
-    private void UpdateStun()
-    {
-        if (_fStunTimer <= 0f)
-        {
-            return;
-        }
-
-        _fStunTimer -= Time.deltaTime;
-        if (_fStunTimer > 0f)
-        {
-            return;
-        }
-
-        // 위험: 기절 중 사망하면 EnemyAI 가 스스로 꺼지므로 다시 켜지 않음 (상단 IsDead 가드)
-        if (_ai != null)
-        {
-            _ai.enabled = true;
-        }
-        if (_agent != null && _agent.enabled == true)
-        {
-            _agent.isStopped = _bAgentWasStopped;
         }
     }
 }

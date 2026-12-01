@@ -38,6 +38,8 @@
   - UseConsumableByType / GetConsumableCount 는 퀵슬롯 수정 후 쓰이지 않는다.
   - DropHoveredItem 의 제거 분기는 `RemoveItemAtSlot(owner)` 한 줄로 충분하다.
   - UseItem 의 `playerEquipment?.` 는 가드 뒤라 `?.` 가 필요 없다.
+  - (12.01 점검) 호출하는 곳이 없는 멤버: PlayerStats 의 EquipmentDefense, BaseDefense, ModifyBaseDefense, SetEquipmentDefense / PlayerController 의 CurrentSpeed.
+  - (12.01 점검) 쓰이지 않는 에셋: Art/ModelingRigging/Models/Boss 폴더(Boss.controller, snake_rigging.fbx, boss_attack.fbx, 어디서도 참조 안 함)와 이 폴더용 BossModelLinker 도구 (보스는 BossTest 모델 유지로 결정). Assets/_Recovery/0.unity (Unity 복구 씬), 레포 루트 Claude outputs/Memory_추가분_2026-11-27.md.
   - PlayerStats 의 비전투 15초 후 보호막 재충전과 PlayerCombat 의 세트 흡혈은 새 세트 에셋에 해당 수치가 없어 동작하지 않는다 (11.16).
 
 ### 김보민 (2026-10-19 수정 요청 전달)
