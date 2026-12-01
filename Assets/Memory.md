@@ -26,6 +26,8 @@
 - [중간] 11.30 작업 플레이 확인 필요: 땅 4세트 기절 이펙트(싱글, 2인), 몬스터 사망 시 정지와 콜라이더 해제, 열쇠 획득 문구와 줄기 열기(싱글, 2인), 던전 종료 후 이어하기 시 열쇠 유지, 툴팁 한글 이름
 - [중간] Player 프리팹 SetEffectController 의 Prefab Stun VFX 칸에 VFX_StunStars 연결 필요 (11.30)
 - [중간] BossTest 씬 보스 머리 3개의 animator, trMouth 칸이 비어 있다 (11.30 새 모델 연결 후). Attack, Die 트리거와 투사체 시작 위치가 동작하지 않는다.
+- [중간] 보스 가운데 머리 Die 상태에 클립이 없고 머리 animator 칸도 비어 있어 BossHeadDeathEffect Start Delay 는 0 (12.01). Die 클립이 들어오면 그 길이로 설정, endingDelay(5초)도 다시 확인.
+- [중간] MT_Petrification 의 Stone Texture 가 비어 있어 돌 부분이 흰색으로 보일 수 있다 (VFX 담당 전달, 12.01)
 - [낮음] Enemy_Earth 프리팹에 VFX_Head 소켓이 없다 (기절 이펙트가 루트 위치에 붙음, VFX 담당 전달)
 - [정리] 불필요한 코드
   - InventorySystem.DropItem(ItemData) 는 호출하는 곳이 없다.
@@ -325,6 +327,22 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-01 (정건희) 브랜치 동기화, 플레이어 스탯 테이블, 보스 머리 석화 연출 (Programming/GamePlay 브랜치, 밖에서 작업 후 집 PC pull)
+- 브랜치: main 을 5개 파트 브랜치(Art/Modeling, Art/VFX, Planning, Programming/GamePlay, Programming/UI)에 병합해 모두 main 과 같게 맞춤.
+- 플레이어 스탯 테이블 (Tables/Player.xlsx 에서 Assets/Planning/Player.json 으로 변환)
+  - 형식은 SetEffect 와 같은 Id, Description, fValue. 비율은 % 단위.
+  - 항목: MaxHealth, MaxMental, MaxMentalCap, BaseDefense, 정신력 패널티 3종, DefenseReductionPerPoint, MaxDamageReduction, WalkSpeed, SprintSpeed, SprintMentalCostPerSec, StartGold, MaxGold.
+  - 값은 Player 프리팹 값 기준 (Town 씬 오버라이드였던 달리기 소모 5, 시작 달란 1000 은 쓰지 않음. 달리기 소모 2, 시작 달란 0).
+  - PlayerStats, PlayerController 의 해당 인스펙터 필드를 없애고 Awake 에서 GameTables.GetPlayerValue 로 읽는다. 체력, 정신력은 최대치로 시작.
+  - PlayerDeath 다시하기 회복을 100 고정에서 MaxHealth, MaxMental 로 변경.
+  - GameTables.LoadPlayer 는 다른 테이블과 따로 불러서 연결이 비어도 다른 테이블은 정상 동작. 에디터는 연결 없이도 파일에서 읽는다.
+  - PlayerStats.MAX_STAT(100) 은 HUD 막대 기준값으로만 남김 (HUDManager 참조).
+- 에디터 작업: GameCore 에 Player.json 연결, BossTest 보스 머리 3개에 BossHeadDeathEffect 부착과 머티리얼 연결, endingDelay 5초. 테이블 변환기로 Player.xlsx 변환 결과가 커밋한 JSON 과 같은지 확인, 컴파일 에러 없음.
+- 보스 머리 사망 연출 (BossHeadDeathEffect, 새 파일, Scripts/Boss)
+  - 세 머리 모두 MT_Petrification 으로 위에서 아래로 돌이 된 뒤, 디졸브 머티리얼(돌 텍스처)로 위에서 아래로 사라진다. 돌이 되는 순간 애니메이션 정지.
+  - Update 로 진행해 BossHead.StopAll 의 StopAllCoroutines 에 끊기지 않는다. 멀티는 ProcessDeath 가 모든 PC 에서 호출되므로 각 PC 에서 재생.
+  - BossHead 의 회색 처리(deadTintRenderers, deadColor, ApplyDeadTint)는 제거.
 
 ### 2026-12-01 (김보민) 줄기 도착 위치, 줄기 선택창, 로딩 화면 (Programming/UI 브랜치, 집 PC)
 - 줄기 도착 위치 (GameManager)

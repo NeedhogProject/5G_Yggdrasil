@@ -1,0 +1,16 @@
+{"rows":[
+{"Id":"MaxHealth","Description":"기본 최대 체력 (장비, 세트 보너스 적용 전)","fValue":100},
+{"Id":"MaxMental","Description":"기본 최대 정신력 (정신력 패널티 기준)","fValue":100},
+{"Id":"MaxMentalCap","Description":"최대 정신력 상한 (세트, 유물 보너스 포함)","fValue":150},
+{"Id":"BaseDefense","Description":"기본 방어력","fValue":100},
+{"Id":"MentalAttackPenalty","Description":"정신력 0 일 때 공격력 감소율 (%)","fValue":50},
+{"Id":"MentalDefensePenalty","Description":"정신력 0 일 때 방어력 감소율 (%)","fValue":50},
+{"Id":"MentalMoveSpeedPenalty","Description":"정신력 0 일 때 이동속도 감소율 (%)","fValue":30},
+{"Id":"DefenseReductionPerPoint","Description":"방어력 1당 받는 피해 감소율 (%)","fValue":0.05},
+{"Id":"MaxDamageReduction","Description":"방어력 피해 감소 상한 (%)","fValue":95},
+{"Id":"WalkSpeed","Description":"걷기 속도","fValue":5},
+{"Id":"SprintSpeed","Description":"달리기 속도","fValue":9},
+{"Id":"SprintMentalCostPerSec","Description":"달리기 중 초당 정신력 소모 (0 이면 무제한)","fValue":2},
+{"Id":"StartGold","Description":"새 캐릭터 시작 달란","fValue":0},
+{"Id":"MaxGold","Description":"달란 최대 보유량 (초과분은 버림)","fValue":999999}
+]}
