@@ -15,6 +15,7 @@ using UnityEngine.UI;
 public class LoadingScreen : MonoBehaviour
 {
     private const string IMAGE_PATH = "UI/LoadingImage";
+    private const string FONT_NAME = "Eulyoo1945-Regular SDF";   // Loading 글자 글꼴
     private const float FADE_IN_TIME = 0.15f;     // 덮는 시간
     private const float FADE_OUT_TIME = 0.2f;    // 걷어내는 시간
     private const float MIN_SHOW_TIME = 1.4f;    // 최소 표시 시간 (너무 빨리 사라져 깜빡이는 것 방지)
@@ -31,6 +32,7 @@ public class LoadingScreen : MonoBehaviour
     public static void ShowThen(System.Action onCovered)
     {
         LoadingScreen screen = GetOrCreate();
+        screen.TryApplyFont();
         screen.StartShow(onCovered);
     }
 
@@ -38,6 +40,7 @@ public class LoadingScreen : MonoBehaviour
     public static void ShowInstant()
     {
         LoadingScreen screen = GetOrCreate();
+        screen.TryApplyFont();
         screen.StopRoutine();
         screen.SetCovered();
     }
@@ -151,6 +154,30 @@ public class LoadingScreen : MonoBehaviour
         trText.pivot = new Vector2(1f, 0f);
         trText.sizeDelta = new Vector2(260f, 60f);
         trText.anchoredPosition = new Vector2(-40f, 30f);
+    }
+
+    // 을유1945 글꼴 적용. Resources 밖에 있는 글꼴이라 이미 불러와진 글꼴 중에서 이름으로 찾는다
+    // (다른 UI 가 쓰고 있어 보통 찾아짐, 못 찾으면 다음 로딩 때 다시 시도)
+    private void TryApplyFont()
+    {
+        if (_loadingText == null)
+        {
+            return;
+        }
+        if (_loadingText.font != null && _loadingText.font.name == FONT_NAME)
+        {
+            return;
+        }
+
+        TMP_FontAsset[] fonts = Resources.FindObjectsOfTypeAll<TMP_FontAsset>();
+        for (int i = 0; i < fonts.Length; i++)
+        {
+            if (fonts[i] != null && fonts[i].name == FONT_NAME)
+            {
+                _loadingText.font = fonts[i];
+                return;
+            }
+        }
     }
 
     private void StretchFull(RectTransform rt)

@@ -709,7 +709,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 8290782892783832528, guid: a73772605fb34f94e95612e27bb00660, type: 3}
+  - {fileID: 2100000, guid: 0cb659fc8c1cc8342bcbbb26239c32fe, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1740,7 +1740,7 @@ PrefabInstance:
     - target: {fileID: 7738591013652303464, guid: 1c5ae99a5e606d747998a80899c6fe95, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 8290782892783832528, guid: a73772605fb34f94e95612e27bb00660, type: 3}
+      objectReference: {fileID: 2100000, guid: 0cb659fc8c1cc8342bcbbb26239c32fe, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

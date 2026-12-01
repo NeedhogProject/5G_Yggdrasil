@@ -290,7 +290,16 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
         if (UIItemTooltip.Instance != null)
         {
-            UIItemTooltip.Instance.ShowTooltip(currentEquipment, transform.position);
+            // 강화 단계, 각인 같은 실제 값을 보여주려고 장착 중인 인스턴스를 우선 사용
+            ItemInstance equippedInstance = FindEquippedInstance();
+            if (equippedInstance != null)
+            {
+                UIItemTooltip.Instance.ShowTooltip(equippedInstance, transform.position);
+            }
+            else
+            {
+                UIItemTooltip.Instance.ShowTooltip(currentEquipment, transform.position);
+            }
         }
     }
 
@@ -424,5 +433,35 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
             return new Color(0.4f, 0.2f, 0.6f);
         }
         return Color.white;
+    }
+    // 이 칸에 표시 중인 장비의 실제 인스턴스 (PlayerEquipment 에서 찾음, 없으면 null)
+    private ItemInstance FindEquippedInstance()
+    {
+        if (playerEquipment == null)
+        {
+            return null;
+        }
+
+        WeaponData weaponData = currentEquipment as WeaponData;
+        if (weaponData != null)
+        {
+            WeaponInstance weapon = playerEquipment.EquippedWeapon;
+            if (weapon != null && weapon.Data == currentEquipment)
+            {
+                return weapon;
+            }
+            return null;
+        }
+
+        ArmorData armorData = currentEquipment as ArmorData;
+        if (armorData != null)
+        {
+            ArmorInstance armor = playerEquipment.GetArmor(armorData.ArmorSlot);
+            if (armor != null && armor.Data == currentEquipment)
+            {
+                return armor;
+            }
+        }
+        return null;
     }
 }
