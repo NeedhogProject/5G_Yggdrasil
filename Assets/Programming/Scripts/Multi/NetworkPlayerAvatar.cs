@@ -258,6 +258,14 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         }
 
         WeaponData weaponData = ItemDataRegistry.Instance.FindById(sWeaponId) as WeaponData;
+
+        // 무기 종류별 자세, 공격 모션 (PlayerWeaponAnimator)
+        PlayerWeaponAnimator weaponAnimator = GetComponent<PlayerWeaponAnimator>();
+        if (weaponData != null && weaponAnimator != null)
+        {
+            weaponAnimator.Apply(weaponData.WeaponType);
+        }
+
         if (weaponData == null || weaponData.WeaponModelPrefab == null)
         {
             return;
