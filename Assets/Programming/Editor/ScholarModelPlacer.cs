@@ -4,8 +4,8 @@
 // 하는 일: Scholar.fbx 를 NPC/Scholar 아래에 넣고, 대장장이 모델과 키가 비슷하도록 크기를 맞추고,
 //          발이 학자 위치의 바닥에 닿게 내린 뒤, 학자 오브젝트에 있던 임시 모양(캡슐 등)은 숨긴다.
 // 이미 넣었으면(ScholarModel 이 있으면) 다시 넣지 않는다. 실행 후 Ctrl+Z 로 되돌릴 수 있고, 씬 저장은 직접 한다.
-// 받은 모델에 텍스처가 없어서, 임시 재질(Scholar.mat, 단색)을 만들어 입힌다. 텍스처를 받으면 이 재질의 Base Map 에 넣으면 된다.
-// 메뉴: Yggdrasil > 학자 임시 재질 입히기 (이미 넣은 모델에 재질만 다시 입힐 때)
+// 재질(Scholar.mat)을 만들어 입힌다. 텍스처(Scholar_Texture.png)가 있으면 Base Map 에 넣고 색은 흰색, 없으면 남색 단색.
+// 메뉴: Yggdrasil > 학자 재질 입히기 (이미 넣은 모델에 재질만 다시 입힐 때, 텍스처를 받은 뒤 한 번 누르면 됨)
 // 담당: 김보민
 
 using UnityEditor;
@@ -19,7 +19,8 @@ public static class ScholarModelPlacer
     private const string MODEL_NAME = "ScholarModel";
     private const float DEFAULT_HEIGHT = 2f;
     private const string MATERIAL_PATH = "Assets/Art/ModelingRigging/Models/NPC/Scholar/Scholar.mat";
-    private const string MATERIAL_MENU = "Yggdrasil/학자 임시 재질 입히기";
+    private const string MATERIAL_MENU = "Yggdrasil/학자 재질 입히기";
+    private const string TEXTURE_PATH = "Assets/Art/ModelingRigging/Models/NPC/Scholar/Scholar_Texture.png";
 
     // 임시 재질 색 (짙은 남색 로브)
     private static readonly Color ROBE_COLOR = new Color(0.22f, 0.27f, 0.42f, 1f);
@@ -118,7 +119,7 @@ public static class ScholarModelPlacer
 
         ApplyMaterial(model.gameObject);
         EditorSceneManager.MarkSceneDirty(scholar.scene);
-        EditorUtility.DisplayDialog("학자 임시 재질", "임시 재질을 입혔어요. 색은 Scholar.mat 에서 바꿀 수 있어요.\n씬을 저장(Ctrl+S)해 주세요.", "확인");
+        EditorUtility.DisplayDialog("학자 재질", "학자 재질을 입혔어요. (텍스처가 있으면 텍스처, 없으면 남색 단색)\n씬을 저장(Ctrl+S)해 주세요.", "확인");
     }
 
     // 임시 재질을 만들거나 불러와서 모델의 모든 재질 칸에 넣는다
@@ -147,6 +148,30 @@ public static class ScholarModelPlacer
                 material.SetFloat("_Smoothness", 0.2f);
             }
             AssetDatabase.CreateAsset(material, MATERIAL_PATH);
+            AssetDatabase.SaveAssets();
+        }
+
+        // 받은 텍스처가 있으면 Base Map 에 넣고 색은 흰색 (단색이 텍스처를 덮지 않게)
+        Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(TEXTURE_PATH);
+        if (texture != null)
+        {
+            if (material.HasProperty("_BaseMap") == true)
+            {
+                material.SetTexture("_BaseMap", texture);
+            }
+            if (material.HasProperty("_MainTex") == true)
+            {
+                material.SetTexture("_MainTex", texture);
+            }
+            if (material.HasProperty("_BaseColor") == true)
+            {
+                material.SetColor("_BaseColor", Color.white);
+            }
+            if (material.HasProperty("_Color") == true)
+            {
+                material.SetColor("_Color", Color.white);
+            }
+            EditorUtility.SetDirty(material);
             AssetDatabase.SaveAssets();
         }
 

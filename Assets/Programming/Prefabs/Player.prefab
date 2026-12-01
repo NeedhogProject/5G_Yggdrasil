@@ -51,6 +51,7 @@ GameObject:
   - component: {fileID: 2333802226974840277}
   - component: {fileID: 1803725478684613465}
   - component: {fileID: 8208367483789042878}
+  - component: {fileID: -6918653265172976839}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -87,9 +88,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf85af6ce0b2a0a438b67a14c5584903, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
-  health: 100
-  baseDefense: 100
-  mental: 100
   equipmentDefense: 0
   equipmentMaxHealth: 0
   setMaxHealthPercent: 0
@@ -99,10 +97,6 @@ MonoBehaviour:
   relicMentalBonus: 0
   relicGoldBonus: 0
   relicAttackBonus: 0
-  mentalAttackPenalty: 0.5
-  mentalDefensePenalty: 0.5
-  mentalMoveSpeedPenalty: 0.3
-  _gold: 1000
 --- !u!54 &1362522765917066004
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -165,9 +159,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b2ed923f757725408a81eb3530bc524, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  walkSpeed: 5
-  sprintSpeed: 9
-  sprintMentalCostPerSec: 2
   rotationSpeed: 20
   minAimDistance: 0.5
   groundCheckDistance: 0.15
@@ -304,6 +295,21 @@ MonoBehaviour:
   attackStateName: Attack
   minHitDamage: 1
   hitCooldown: 0.4
+--- !u!114 &-6918653265172976839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3523993642365406597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 235f28e1c6834a9481af144494951561, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWeaponAnimator
+  daggerOverride: {fileID: 22100000, guid: 702f8d6945893704bb7eaa0506840bd2, type: 2}
+  swordOverride: {fileID: 22100000, guid: ced49e1a10512274087aea65897e907b, type: 2}
+  spearOverride: {fileID: 22100000, guid: f33b82ae69990f443b0e3544355595bf, type: 2}
 --- !u!1 &4525919307855606178
 GameObject:
   m_ObjectHideFlags: 0

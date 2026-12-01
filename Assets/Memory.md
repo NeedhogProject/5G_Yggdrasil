@@ -26,6 +26,7 @@
 - [중간] 11.30 작업 플레이 확인 필요: 땅 4세트 기절 이펙트(싱글, 2인), 몬스터 사망 시 정지와 콜라이더 해제, 열쇠 획득 문구와 줄기 열기(싱글, 2인), 던전 종료 후 이어하기 시 열쇠 유지, 툴팁 한글 이름
 - [중간] Player 프리팹 SetEffectController 의 Prefab Stun VFX 칸에 VFX_StunStars 연결 필요 (11.30)
 - [중간] BossTest 씬 보스 머리 3개의 animator, trMouth 칸이 비어 있다 (11.30 새 모델 연결 후). Attack, Die 트리거와 투사체 시작 위치가 동작하지 않는다.
+- [중간] 무기별 클립(Idle, Walk, Run, Attack)을 Unity 에 넣은 뒤 Player_Dagger, Player_Sword, Player_Spear 의 해당 칸에 지정 필요 (12.01).
 - [중간] 보스 가운데 머리 Die 상태에 클립이 없고 머리 animator 칸도 비어 있어 BossHeadDeathEffect Start Delay 는 0 (12.01). Die 클립이 들어오면 그 길이로 설정, endingDelay(5초)도 다시 확인.
 - [중간] MT_Petrification 의 Stone Texture 가 비어 있어 돌 부분이 흰색으로 보일 수 있다 (VFX 담당 전달, 12.01)
 - [낮음] Enemy_Earth 프리팹에 VFX_Head 소켓이 없다 (기절 이펙트가 루트 위치에 붙음, VFX 담당 전달)
@@ -328,12 +329,53 @@
 
 ## 작업 기록 (최신순)
 
+### 2026-12-01 (정건희) 무기별 자세, 공격 모션 분기 (Programming/GamePlay 브랜치)
+- PlayerWeaponAnimator (새 파일, Scripts/Player): 장착 무기 종류(단검/장검/창)에 맞는 Animator Override Controller 로 교체한다.
+  - 무기별로 바뀌는 것은 Idle, Walk, Run, Attack. 피격(Attacked), 사망(Death)은 공통.
+  - 상태 이름이 그대로라 PlayerCombat, PlayerHitDeathAnimator 의 Attack 상태 판정은 그대로 동작.
+  - 플레이어는 PlayerEquipment.OnEquipmentChanged, 분신은 NetworkPlayerAvatar.RefreshWeaponModel(WeaponId)에서 교체.
+  - 같은 컨트롤러면 교체하지 않고(방어구 교체 시 상태 초기화 방지), 무기를 벗은 순간(사망으로 아이템 잃음)도 교체하지 않음(사망 모션 유지).
+- Override 에셋: Art/ModelingRigging/Animation/Player 의 Player_Dagger, Player_Sword, Player_Spear. 클립이 아직 없어 기존 클립 그대로(덮어쓰기 없음).
+- 공격 속도에 맞춘 공격 모션 재생 속도 조절은 다음 주 진행 예정.
+
+### 2026-12-01 (김보민) 정건희 요청 정리, 툴팁 개편, X 버튼, NPC 창 달란, 상점 쉼표 (Programming/UI 브랜치, 학교 PC)
+- 정건희 요청 정리
+  - InventorySlot: "스택표시 확인" 임시 로그 삭제
+  - HouseSystem: 회복 비용 코드(sleepCost, restCost, GetRecoveryCost) 삭제. 회복은 무료
+  - RuneInscriptionSystem: 각인 변경 후 세트 갱신을 해제/재장착 대신 ArmorSetManager.RefreshSetEffects() 로
+  - KeySettingUI: 깨진 주석 재작성, $"" 와 ?. 디버그 로그 삭제. Title 씬 keySlots 의 Move 슬롯 제거는 씬 작업으로 남음
+  - GameOverPanel: Title 의 PersistentCanvas 안에 있어 정상 흐름에서는 문제없음. 층 씬을 바로 열면 못 찾는 경고(테스트 전용)
+  - 몬스터 시체 길막: 정건희 EnemyDeathDissolve 가 사망 시 콜라이더를 끔 (해결됨)
+- UIItemTooltip (세로 카드)
+  - 위에서부터 이름(윗띠 가운데, 굵게) / 구분선 / 왼쪽 아이콘 칸 + 오른쪽 수치 / 설명(왼쪽 위 정렬)
+  - 씬에 없는 아이콘 칸(IconFrame, IconRarityBg, Icon), 구분선, 수치 글자(StatsText)는 실행 중 생성. 생성물은 글자와 같은 Canvas 정렬(111)을 써야 테두리에 안 가려짐
+  - 바탕: RarityBorderBack 에 InventoryPanel 그림(등급 색 섞음), RarityBorder 는 그림 없이 검정 반투명 덮개(cardOverlayColor). 구분선은 배경 윗띠 비율(headerBandRatio 0.0816) 위치
+  - 등급 색: 아이콘 칸 테두리, 칸 안쪽 바탕(iconRarityAlpha), 이름 글자, 카드 바탕(cardRarityTint)
+  - 무기 수치: 강화 N강 / 기본 공격력 / 추가 공격력 (다음 강화 성공률 표시는 뺌)
+  - 아이콘 칸 그림은 Resources/UI/TooltipIconFrame.png (InventorySlot 복사본)
+  - EquipmentSlotUI: 툴팁에 장착 중인 인스턴스(WeaponInstance, ArmorInstance)를 넘김
+- 창 X 버튼: CloseXButton(원래 closeButton 을 대신 누름) + 메뉴 Yggdrasil/창마다 X 버튼 넣기 (상점, 대장장이, 학자, 각인술사, 설정). 인벤토리와 창고는 원래 X 있음
+- NPC 창 보유 달란: GoldDisplayUI + 메뉴 Yggdrasil/NPC 창에 보유 달란 넣기 (학자, 각인술사, 대장장이 창 왼쪽 위)
+- 상점: 보유 골드, 총 가격, 거래 후 잔액 숫자에 세 자리 쉼표 (N0)
+- LoadingScreen: 글자 글꼴을 Eulyoo1945-Regular SDF 로 (불러온 글꼴 중 이름으로 찾음), 덮기 0.15초 / 최소 1.4초 / 걷기 0.2초
+- 불 자원 몬스터: FireCat.mat 텍스처를 prj_cat_UVmap.png 로, Enemy_Fire 모델 두 곳에 FireCat.mat 연결 (아트 파일, 전달 필요)
+- 키 설정: 메뉴 Yggdrasil/키 설정 이동키 칸 지우기 (Title 씬 keySlots 의 Move 4줄과 Row_Move 오브젝트 삭제)
+- 방 코드 입력창(TitleSceneUI, 정건희 파일): 영문과 숫자만, 입력 중 한글 입력(IME) 끔. 한글 조합 중 지우면 TMP_InputField 버그로 오류 나던 문제
+- HUDManager: 어둠 세트 [영혼] 스택을 체력 바 위에 "영혼 N / 최대" 로 표시, 0 이면 숨김 (SetEffectController.OnSoulStacksChanged)
+- 보스 애니메이션: 메뉴 Yggdrasil/보스 애니메이터 준비 (Boss, LeftHead, RightHead 컨트롤러에 Attack, Die 트리거와 상태, BossTest 머리 animator 칸 연결). 공격, 사망 클립은 아직 없어 Motion 칸 비움. 받은 BOSS.fbx, SUB_BOSS.fbx 는 기존과 동일 파일(대기 동작뿐)
+  - 보스 가운데 머리 모델 연결(BossModelLinker) 메뉴는 정건희 새 모델을 덮어쓰므로 사용 금지
+  - 보스 석화 그림(boss_stone, SubBoss_stone) 은 사용 방식 미정으로 보류
+- 창 모델: Weapon/Spear 에 Spear.fbx, 재질 3개, Spear.prefab 추가. 메뉴 Yggdrasil/창 모델 연결 (WeaponSpear.prefab 을 만들어 Weapons/Spear 데이터의 손, 드롭 모델에 연결. 장검 기준 길이 1.6배, 굵은 쪽이 칼끝 방향)
+- 학자: Scholar_Texture.png 추가, 메뉴 이름을 Yggdrasil/학자 재질 입히기 로 바꾸고 텍스처를 Base Map 에 넣음. 받은 학자_옷.fbx 는 기존 Scholar.fbx 와 동일
+- 장검(longsword) 은 .blend 만 받아 FBX 내보내기 필요 (아트 전달)
+- 주의: 커밋 전에 Pull 하면 작업이 Stashed Changes 로 빠진다. GitHub Desktop 에서 Restore 로 복구됨. Pull 전에 먼저 커밋
+
 ### 2026-12-01 (정건희) 브랜치 동기화, 플레이어 스탯 테이블, 보스 머리 석화 연출 (Programming/GamePlay 브랜치, 밖에서 작업 후 집 PC pull)
 - 브랜치: main 을 5개 파트 브랜치(Art/Modeling, Art/VFX, Planning, Programming/GamePlay, Programming/UI)에 병합해 모두 main 과 같게 맞춤.
 - 플레이어 스탯 테이블 (Tables/Player.xlsx 에서 Assets/Planning/Player.json 으로 변환)
   - 형식은 SetEffect 와 같은 Id, Description, fValue. 비율은 % 단위.
   - 항목: MaxHealth, MaxMental, MaxMentalCap, BaseDefense, 정신력 패널티 3종, DefenseReductionPerPoint, MaxDamageReduction, WalkSpeed, SprintSpeed, SprintMentalCostPerSec, StartGold, MaxGold.
-  - 값은 Player 프리팹 값 기준 (Town 씬 오버라이드였던 달리기 소모 5, 시작 달란 1000 은 쓰지 않음. 달리기 소모 2, 시작 달란 0).
+  - 값은 Player 프리팹 값 기준 (Town 씬 오버라이드였던 달리기 소모 5 는 쓰지 않음. 달리기 소모 2, 시작 달란은 프리팹 값 1000 으로 12.01 정정).
   - PlayerStats, PlayerController 의 해당 인스펙터 필드를 없애고 Awake 에서 GameTables.GetPlayerValue 로 읽는다. 체력, 정신력은 최대치로 시작.
   - PlayerDeath 다시하기 회복을 100 고정에서 MaxHealth, MaxMental 로 변경.
   - GameTables.LoadPlayer 는 다른 테이블과 따로 불러서 연결이 비어도 다른 테이블은 정상 동작. 에디터는 연결 없이도 파일에서 읽는다.

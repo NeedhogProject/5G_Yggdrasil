@@ -706,7 +706,7 @@ public class ShopSystem : MonoBehaviour
         {
             return;
         }
-        goldText.text = PlayerStats.Instance.gold.ToString();
+        goldText.text = PlayerStats.Instance.gold.ToString("N0"); // 세 자리마다 쉼표
     }
 
     private void ClearList()
@@ -841,11 +841,11 @@ public class ShopSystem : MonoBehaviour
         }
         if (totalPriceText != null)
         {
-            totalPriceText.text = total.ToString();
+            totalPriceText.text = total.ToString("N0");
         }
         if (balanceAfterText != null)
         {
-            balanceAfterText.text = balanceAfter.ToString();
+            balanceAfterText.text = balanceAfter.ToString("N0");
         }
     }
 
@@ -1334,11 +1334,11 @@ public class ShopSystem : MonoBehaviour
         }
         if (sellConfirmPriceText != null)
         {
-            sellConfirmPriceText.text = total.ToString();
+            sellConfirmPriceText.text = total.ToString("N0");
         }
         if (sellConfirmBalanceText != null)
         {
-            sellConfirmBalanceText.text = balanceAfter.ToString();
+            sellConfirmBalanceText.text = balanceAfter.ToString("N0");
         }
     }
 
@@ -1511,11 +1511,11 @@ public class ShopSystem : MonoBehaviour
 
         if (sellTotalText != null)
         {
-            sellTotalText.text = total.ToString();
+            sellTotalText.text = total.ToString("N0");
         }
         if (sellBalanceText != null)
         {
-            sellBalanceText.text = balanceAfter.ToString();
+            sellBalanceText.text = balanceAfter.ToString("N0");
         }
     }
 

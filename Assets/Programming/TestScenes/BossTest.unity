@@ -2420,7 +2420,7 @@ MonoBehaviour:
   role: 0
   playerZone: {fileID: 1924711076}
   trMouth: {fileID: 0}
-  animator: {fileID: 0}
+  animator: {fileID: 1845170678}
 --- !u!4 &530998908
 Transform:
   m_ObjectHideFlags: 0
@@ -5346,6 +5346,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d4e0bd30277b9764397450ad313954d6, type: 3}
+--- !u!95 &1330371284 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: d4e0bd30277b9764397450ad313954d6, type: 3}
+  m_PrefabInstance: {fileID: 1330371283}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1362210634
 GameObject:
   m_ObjectHideFlags: 0
@@ -6613,6 +6618,25 @@ MonoBehaviour:
   itemIconImage: {fileID: 0}
   rarityBorder: {fileID: 0}
   offset: {x: 15, y: -15}
+  cardWidth: 300
+  cardMinHeight: 400
+  cardPadding: 18
+  headerBandRatio: 0.0816
+  cardIconSize: 96
+  cardIconBorder: 4
+  statsGap: 14
+  sectionGap: 24
+  dividerColor: {r: 1, g: 1, b: 1, a: 0.35}
+  titleFontSize: 16
+  descFontSize: 15
+  descLineSpacing: 45.4
+  statsFontSize: 13
+  statsLineSpacing: 160.47
+  statsOffsetY: 4.6
+  backColor: {r: 1, g: 1, b: 1, a: 0.77}
+  cardOverlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  iconRarityAlpha: 0.3
+  cardRarityTint: 0.75
 --- !u!114 &1694009869
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6736,6 +6760,9 @@ MonoBehaviour:
   sanityScreenTintBlinkSpeed: 0.6
   sanityScreenTintSpeed: 2.5
   setEffectSlots: []
+  soulOffset: {x: 0, y: 6}
+  soulFontSize: 22
+  soulColor: {r: 0.78, g: 0.6, b: 1, a: 1}
 --- !u!1 &1775214703
 GameObject:
   m_ObjectHideFlags: 0
@@ -7414,6 +7441,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d4e0bd30277b9764397450ad313954d6, type: 3}
+--- !u!95 &1845170678 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: d4e0bd30277b9764397450ad313954d6, type: 3}
+  m_PrefabInstance: {fileID: 1845170677}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1884203551
 GameObject:
   m_ObjectHideFlags: 0
@@ -8310,7 +8342,7 @@ MonoBehaviour:
   role: 2
   playerZone: {fileID: 570056431}
   trMouth: {fileID: 0}
-  animator: {fileID: 0}
+  animator: {fileID: 2048936812}
 --- !u!4 &2069466378
 Transform:
   m_ObjectHideFlags: 0
@@ -8416,7 +8448,7 @@ MonoBehaviour:
   role: 1
   playerZone: {fileID: 219535013}
   trMouth: {fileID: 0}
-  animator: {fileID: 0}
+  animator: {fileID: 1330371284}
 --- !u!4 &2096865659
 Transform:
   m_ObjectHideFlags: 0
