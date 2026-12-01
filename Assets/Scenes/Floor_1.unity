@@ -1498,6 +1498,7 @@ MonoBehaviour:
   showPrompt: 1
   promptHeightOffset: 2
   interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1 &127824729
 GameObject:
@@ -10691,6 +10692,7 @@ GameObject:
   - component: {fileID: 854114347}
   - component: {fileID: 854114346}
   - component: {fileID: 854114345}
+  - component: {fileID: 854114348}
   m_Layer: 0
   m_Name: YggdrasilPortal
   m_TagString: Untagged
@@ -10750,6 +10752,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &854114348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 854114344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45c08cb9391a5d64898df934b080969f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
+  showPrompt: 1
+  promptHeightOffset: 2
+  interactHintText: "E - \uB9C8\uC744\uB85C \uB3CC\uC544\uAC00\uAE30"
+  highlightObjects:
+  - {fileID: 2079371952}
+  outlineMaterial: {fileID: 0}
 --- !u!1 &855971348
 GameObject:
   m_ObjectHideFlags: 0
@@ -12222,6 +12242,7 @@ MonoBehaviour:
   showPrompt: 1
   promptHeightOffset: 2
   interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1 &1070620959
 GameObject:
@@ -12645,6 +12666,7 @@ MonoBehaviour:
   showPrompt: 1
   promptHeightOffset: 2
   interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1 &1248222175
 GameObject:
@@ -13643,6 +13665,7 @@ MonoBehaviour:
   showPrompt: 1
   promptHeightOffset: 2
   interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1001 &1339588976
 PrefabInstance:
@@ -19341,6 +19364,7 @@ MonoBehaviour:
   showPrompt: 1
   promptHeightOffset: 2
   interactHintText: "E - \uC0C1\uD638\uC791\uC6A9"
+  highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!114 &2025845026
 MonoBehaviour:
@@ -19633,10 +19657,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c7ef5bfc7b2ec8c468e5340290f44801, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2079371953}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c7ef5bfc7b2ec8c468e5340290f44801, type: 3}
 --- !u!4 &2079371951 stripped
 Transform:
@@ -19648,22 +19669,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c7ef5bfc7b2ec8c468e5340290f44801, type: 3}
   m_PrefabInstance: {fileID: 2079371950}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2079371953
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2079371952}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 45c08cb9391a5d64898df934b080969f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
-  showPrompt: 1
-  promptHeightOffset: 2
-  interactHintText: "E - \uB9C8\uC744\uB85C \uB3CC\uC544\uAC00\uAE30"
-  outlineMaterial: {fileID: 0}
 --- !u!1 &2084632515 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -466329591000292508, guid: e69288704008d2144abfd701234ba3ee, type: 3}

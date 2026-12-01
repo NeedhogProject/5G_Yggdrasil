@@ -326,6 +326,19 @@
 
 ## 작업 기록 (최신순)
 
+### 2026-12-01 (김보민) 줄기 도착 위치, 줄기 선택창, 로딩 화면 (Programming/UI 브랜치, 집 PC)
+- 줄기 도착 위치 (GameManager)
+  - 위층으로 올라갈 때만 올라간 줄기와 같은 방향의 위층 줄기 앞에 도착한다. 내려갈 때는 기존 Spawn_DungeonStart (포탈 자리) 도착.
+  - RememberUsedStem 이 열린 줄기(IsUnlocked)의 방향을 기억하고, MovePlayerToArrivalStem 이 줄기 트리거 바깥 + 1.5 지점을 NavMesh 로 찾아 옮긴다.
+  - 시작 지점을 거쳐 옮기면 포탈 트리거 힌트가 남아서, 줄기 도착이 성공하면 시작 지점 이동을 건너뛴다.
+- StemChoicePanelUI (줄기 위/아래 선택창)
+  - 버튼 대상 줄기를 StemConnector 의 _playerInRange (리플렉션으로 읽기만) 기준으로 고른다. 없으면 트리거 모양 기준 가장 가까운 줄기.
+  - 범위 안 줄기가 없으면 창을 닫는다. 씬에 켜진 채 저장돼 층 도착 직후 뜨던 문제 방지.
+- LoadingScreen (새 파일, Scripts/Core)
+  - 스스로 생성되는 DontDestroyOnLoad 캔버스(정렬 1000). 그림은 Resources/UI/LoadingImage.png, 글자 Loading 점 애니메이션.
+  - GameManager.LoadScene 에서 0.3초 덮은 뒤 DoLoadScene(상태 변경, 몬스터 정리, 로드), HandleSceneLoaded 에서 Hide (최소 1초 표시 후 0.4초 걷어냄).
+  - 타이틀로 갈 때는 플레이어 정리 직후라 기다리지 않고 바로 덮고 로드한다.
+- Editor 도구: StemSetupTool (2층 줄기 다시 놓기), BossModelLinker (정건희 보스 푸시 전까지 실행 금지), DroppedItemModelFitter 등.
 ### 2026-11-30 19:00 작업 (Programming/GamePlay, Planning 브랜치)
 - 브랜치: Planning 의 SetBonus.xlsx 에서 다시 들어온 fShield 열만 지우고 기획 수치(불, 물 조정)는 유지해 JSON 재생성, PR #92 로 main 병합 후 전 브랜치를 main 과 동기화. UI 브랜치는 김보민이 프리팹 충돌을 정리해 PR #91 로 병합(소모품 한 칸 하나씩, 저장 삭제 기능 수용).
 - 땅 4세트 기절 이펙트: EnemyStatusEffect 가 몬스터의 VFX_Head 자식(없으면 루트)에 이펙트를 붙이고 기절 시간이 끝나거나 사망하면 지운다. 기절은 호스트가 적용하고 NetworkEnemy.RPC_StunVFX 로 모든 PC 에 표시한다. 프리팹은 각 PC 의 SetEffectController(prefabStunVFX)가 정적 필드로 등록한다.
