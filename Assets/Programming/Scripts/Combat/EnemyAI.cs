@@ -96,6 +96,11 @@ public class EnemyAI : MonoBehaviour
 
     private void Start()
     {
+        // 순찰 중심을 여기서 다시 기록 (김보민 12.01)
+        // 위험: 네트워크 생성은 원점에서 만들어진 뒤 자리로 옮겨져서, Awake 에서 잰 위치는 (0,0,0) 이다.
+        //       그대로 두면 모든 몬스터가 원점(1층 포탈) 주변을 순찰하며 한곳에 몰린다
+        _spawnPosition = transform.position;
+
         // 플레이어 자동 탐색
         GameObject playerObj = GameObject.FindWithTag("Player");
         if (playerObj != null) _player = playerObj.transform;

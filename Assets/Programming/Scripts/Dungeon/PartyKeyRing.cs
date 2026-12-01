@@ -19,6 +19,9 @@ public class PartyKeyRing : MonoBehaviour
     /// <summary>목록이 바뀔 때 (보유 열쇠 UI 갱신용)</summary>
     public static event System.Action OnChanged;
 
+    /// <summary>안내 문구 (KeyNoticeUI 가 받아서 표시, 받는 곳이 있으면 임시 OnGUI 는 쓰지 않음)</summary>
+    public static event System.Action<string> OnNotice;
+
     private string sNotice = "";
     private float fNoticeUntil = 0f;
 
@@ -112,6 +115,13 @@ public class PartyKeyRing : MonoBehaviour
     /// <summary>임시 안내 문구 (열쇠 부족 안내에도 사용)</summary>
     public static void ShowNotice(string _sText)
     {
+        // 정식 UI(KeyNoticeUI) 가 있으면 그쪽으로 넘김 (김보민 12.01)
+        if (OnNotice != null)
+        {
+            OnNotice.Invoke(_sText);
+            return;
+        }
+
         Instance.sNotice = _sText;
         Instance.fNoticeUntil = Time.time + NOTICE_DURATION;
     }
