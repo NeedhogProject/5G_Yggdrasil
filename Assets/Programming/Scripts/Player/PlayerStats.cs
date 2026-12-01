@@ -9,10 +9,16 @@ public class PlayerStats : MonoBehaviour
     public static PlayerStats Instance { get; private set; }
 
     // ── Inspector 필드 ────────────────────────────
-    [Header("기본 스탯")]
-    [SerializeField][Range(0, 100)] private float health = 100f;
-    [SerializeField] private float baseDefense = 100f;
-    [SerializeField][Range(0, 100)] private float mental = 100f;
+    // 기본 스탯 (Awake 에서 Player 테이블로 채움)
+    private float health = 0f;
+    private float baseDefense = 0f;
+    private float mental = 0f;
+    private float baseMaxHealth = 0f;          // 기본 최대 체력
+    private float baseMaxMental = 0f;          // 기본 최대 정신력 (패널티 기준)
+    private float maxMentalCap = 0f;           // 최대 정신력 상한
+    private float defenseReductionPerPoint = 0f;   // 방어력 1당 피해 감소 %
+    private float maxDamageReduction = 0f;     // 피해 감소 상한 %
+    private int maxGold = 0;                   // 달란 최대 보유량
 
     [Header("장비 방어력 (착용 시 추가)")]
     [SerializeField] private float equipmentDefense = 0f;
@@ -31,32 +37,26 @@ public class PlayerStats : MonoBehaviour
     [SerializeField] private float relicGoldBonus = 0f;       // 달란 획득 비율 (0.05 = 5%)
     [SerializeField] private float relicAttackBonus = 0f;     // 공격력 고정값 가산
 
-    [Header("정신력 패널티 (정신력 낮을수록 능력치 감소)")]
-    // 정신력 0 일 때 공격력 감소율. 0.5 = 최대 50% 감소
-    [SerializeField] [Range(0f, 1f)] private float mentalAttackPenalty = 0.5f;
-    // 정신력 0 일 때 방어력 감소율
-    [SerializeField] [Range(0f, 1f)] private float mentalDefensePenalty = 0.5f;
-    // 정신력 0 일 때 이동속도 감소율
-    [SerializeField] [Range(0f, 1f)] private float mentalMoveSpeedPenalty = 0.3f;
+    // 정신력 0 일 때 감소율 (0.5 = 최대 50% 감소, 테이블은 % 단위)
+    private float mentalAttackPenalty = 0f;
+    private float mentalDefensePenalty = 0f;
+    private float mentalMoveSpeedPenalty = 0f;
 
     // 보호막 런타임 상태 (땅 3세트 보호막, SetEffectController 가 설정)
     private float _shield = 0f;
     private float _lastCombatTime = -999f;
 
-    [Header("골드")]
-    [SerializeField] private int _gold = 0;
-    // 달란 최대 보유량 (기획: 초과분은 버림)
-    public const int MAX_GOLD = 999999;
+    // 달란 (시작 값은 Player 테이블)
+    private int _gold = 0;
 
     // ── 상수 ──────────────────────────────────────
     private const float MIN_STAT = 0f;
+    // HUD 막대 기준값 (스탯 수치는 Player 테이블)
     public const float MAX_STAT = 100f;
-    // 밸런싱 여지를 위한 정신력 최대 상한
-    public const float MAX_MENTAL_CAP = 150f;
 
     // ── 계산 프로퍼티 ─────────────────────────────
-    /// <summary>최대 정신력 = 기본 100 + 세트 보너스 (상한 150)</summary>
-    public float MaxMental => Mathf.Min(MAX_STAT + setMentalBonus + relicMentalBonus, MAX_MENTAL_CAP);
+    /// <summary>최대 정신력 = 기본 + 세트, 유물 보너스 (테이블 상한)</summary>
+    public float MaxMental => Mathf.Min(baseMaxMental + setMentalBonus + relicMentalBonus, maxMentalCap);
 
     /// <summary>유물 달란 획득 비율 — EnemyBase 참조</summary>
     public float RelicGoldBonus => relicGoldBonus;
@@ -64,8 +64,8 @@ public class PlayerStats : MonoBehaviour
     /// <summary>유물 공격력 고정값 — PlayerCombat 참조</summary>
     public float RelicAttackBonus => relicAttackBonus;
 
-    // 정신력 100 초과분은 버퍼(소모 여유분) — 배율은 1.0 상한 고정
-    public float MentalMultiplier => Mathf.Clamp01(mental / MAX_STAT);
+    // 기본 최대 정신력 초과분은 버퍼(소모 여유분) — 배율은 1.0 상한 고정
+    public float MentalMultiplier => Mathf.Clamp01(mental / baseMaxMental);
 
     // 정신력 부족분 (0 = 만피, 1 = 정신력 0)
     private float MentalDeficit => 1f - MentalMultiplier;
@@ -81,8 +81,8 @@ public class PlayerStats : MonoBehaviour
     // 정신력 패널티는 방어력 감소 계수로 적용 (강도는 mentalDefensePenalty)
     public float EffectiveDefense => TotalDefense * (1f - MentalDeficit * mentalDefensePenalty);
 
-    /// <summary>최대 체력 = (기본 100 + 장비 보너스) x 세트 체력 % 배율</summary>
-    public float MaxHealth => (MAX_STAT + equipmentMaxHealth) * (1f + setMaxHealthPercent / 100f);
+    /// <summary>최대 체력 = (기본 + 장비 보너스) x 세트 체력 % 배율</summary>
+    public float MaxHealth => (baseMaxHealth + equipmentMaxHealth) * (1f + setMaxHealthPercent / 100f);
 
     /// <summary>보호막 최대치 = 최대 체력 x 세트 보호막 %</summary>
 
@@ -112,7 +112,7 @@ public class PlayerStats : MonoBehaviour
         set
         {
             // 0 ~ 최대 보유량으로 제한 (초과분 버림)
-            _gold = Mathf.Clamp(value, 0, MAX_GOLD);
+            _gold = Mathf.Clamp(value, 0, maxGold);
             if (OnGoldChanged != null)
             {
                 OnGoldChanged.Invoke(_gold);
@@ -137,7 +137,26 @@ public class PlayerStats : MonoBehaviour
             return;
         }
         Instance = this;
+        LoadTableValues();
         ClampAllStats();
+    }
+
+    // Player 테이블 수치 적용 (체력, 정신력은 최대치로 시작)
+    private void LoadTableValues()
+    {
+        baseMaxHealth = GameTables.GetPlayerValue("MaxHealth");
+        baseMaxMental = GameTables.GetPlayerValue("MaxMental");
+        maxMentalCap = GameTables.GetPlayerValue("MaxMentalCap");
+        baseDefense = GameTables.GetPlayerValue("BaseDefense");
+        mentalAttackPenalty = GameTables.GetPlayerValue("MentalAttackPenalty") / 100f;
+        mentalDefensePenalty = GameTables.GetPlayerValue("MentalDefensePenalty") / 100f;
+        mentalMoveSpeedPenalty = GameTables.GetPlayerValue("MentalMoveSpeedPenalty") / 100f;
+        defenseReductionPerPoint = GameTables.GetPlayerValue("DefenseReductionPerPoint");
+        maxDamageReduction = GameTables.GetPlayerValue("MaxDamageReduction");
+        maxGold = Mathf.RoundToInt(GameTables.GetPlayerValue("MaxGold"));
+        _gold = Mathf.Clamp(Mathf.RoundToInt(GameTables.GetPlayerValue("StartGold")), 0, maxGold);
+        health = baseMaxHealth;
+        mental = baseMaxMental;
     }
 
     private void OnDestroy()
@@ -401,13 +420,13 @@ public class PlayerStats : MonoBehaviour
     {
         float def = EffectiveDefense;
 
-        // 방어력 1당 데미지 0.05% 감소 (방어력 100 = 5% 감소)
-        float dd = def * 0.05f;
+        // 방어력 1당 데미지 감소 % (테이블)
+        float dd = def * defenseReductionPerPoint;
 
-        // 감소율 상한 95% (최소 5% 는 항상 피해)
-        dd = Mathf.Clamp(dd, 0f, 95f);
+        // 감소율 상한 (테이블)
+        dd = Mathf.Clamp(dd, 0f, maxDamageReduction);
         float damageRatio = 1f - (dd / 100f);
-        float actualDamage = rawDamage * Mathf.Max(damageRatio, 0.05f);
+        float actualDamage = rawDamage * damageRatio;
 
         // 세트 받는 피해 감소 (땅 2세트)
         actualDamage *= Mathf.Max(0f, 1f - setDamageReductionPercent / 100f);

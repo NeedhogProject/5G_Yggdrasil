@@ -325,8 +325,8 @@ public class PlayerDeath : MonoBehaviour
         // 체력/정신력 완전 회복
         if (playerStats != null)
         {
-            playerStats.ModifyHealth(100f);
-            playerStats.ModifyMental(100f);
+            playerStats.ModifyHealth(playerStats.MaxHealth);
+            playerStats.ModifyMental(playerStats.MaxMental);
         }
 
         IsDead = false;
