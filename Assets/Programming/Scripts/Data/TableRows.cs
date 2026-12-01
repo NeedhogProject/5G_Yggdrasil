@@ -92,6 +92,40 @@ public class PlayerRow
     public float  fValue = 0f;
 }
 
+// 몬스터 공격 판정 모양 (Define MonsterAttackShape)
+public enum MonsterAttackShape
+{
+    Fan,      // 부채꼴: 판정 반경 + 공격 각도
+    Circle,   // 원형: 판정 반경 360도
+    Line      // 직선형: 앞으로 판정 반경 길이, 직선 판정 너비
+}
+
+// Monster.xlsx (몬스터 종류별 1행, Id 는 프리팹 이름, 거리 단위는 칸 = Unity 1)
+[System.Serializable]
+public class MonsterRow
+{
+    public string Id = "";
+    public string Name = "";
+    public float  fDetectRange = 0f;        // 인식 범위 (현재 위치 기준)
+    public float  fLoseRange = 0f;          // 인식 상실 거리 (현재 위치 기준)
+    public float  fMaxChaseDistance = 0f;   // 최대 추적 거리 (스폰 위치 기준)
+    public float  fPatrolRadius = 0f;       // 배회 반경 (스폰 위치 기준)
+    public float  fPatrolWait = 0f;         // 배회 후 대기 (초)
+    public float  fSpawnInvincible = 0f;    // 생성 무적 (초)
+    public float  fHitTime = 0f;            // 피격 경직 (초)
+    public float  fHitImmune = 0f;          // 경직 종료 후 경직 면역 (초)
+    public float  fStunImmune = 0f;         // 기절 종료 후 기절 면역 (초)
+    public float  fAttackRange = 0f;        // 공격 시작 거리
+    public float  fAttackCooldown = 0f;     // 공격 쿨타임 (초, 실제 공격 시작부터)
+    public float  fAttackReady = 0f;        // 공격 준비 (초)
+    public float  fAttackTime = 0f;         // 공격 상태 유지 (초)
+    public float  fRecovery = 0f;           // 후딜레이 (초)
+    public MonsterAttackShape AttackShape = MonsterAttackShape.Fan;
+    public float  fHitRadius = 0f;          // 판정 반경 (직선형은 길이)
+    public float  fAttackAngle = 0f;        // 공격 각도 (부채꼴만 사용)
+    public float  fLineWidth = 0f;          // 직선 판정 너비 (직선형만 사용)
+}
+
 // Consumable.xlsx
 [System.Serializable]
 public class ConsumableRow : ItemRow
@@ -175,6 +209,12 @@ public class SetEffectTable
 public class PlayerTable
 {
     public PlayerRow[] rows = new PlayerRow[0];
+}
+
+[System.Serializable]
+public class MonsterTable
+{
+    public MonsterRow[] rows = new MonsterRow[0];
 }
 
 [System.Serializable]

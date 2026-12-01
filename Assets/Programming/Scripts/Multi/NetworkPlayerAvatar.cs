@@ -767,6 +767,26 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         return trNearest;
     }
 
+    /// <summary>살아 있는 플레이어 전체 (내 캐릭터와 같은 층 상대 분신, EnemyAI 범위 공격용)</summary>
+    public static void GetAlivePlayers(List<Transform> _list)
+    {
+        _list.Clear();
+
+        bool bLocalDead = _playerDeath != null && _playerDeath.IsDead == true;
+        if (PlayerController.Instance != null && bLocalDead == false)
+        {
+            _list.Add(PlayerController.Instance.transform);
+        }
+
+        for (int i = 0; i < _remotes.Count; i++)
+        {
+            if (_remotes[i].IsDead == false && IsOnMyFloor(_remotes[i]) == true)
+            {
+                _list.Add(_remotes[i].transform);
+            }
+        }
+    }
+
     /// <summary>모든 상대 플레이어가 나와 같은 층에 있는지 (호스트의 몬스터 생성 시작 조건)</summary>
     public static bool AreAllPlayersOnMyFloor()
     {
