@@ -217,7 +217,7 @@ public class PlayerCombat : MonoBehaviour
 
         _attackCooldownTimer = AttackInterval;
 
-        // 공격 애니메이션 트리거 (이번 학기 공통 모션, 다음 학기 무기별 분기 예정)
+        // 공격 애니메이션 트리거 (무기별 모션은 PlayerWeaponAnimator 가 컨트롤러를 교체해 적용)
         if (_animator != null)
         {
             _animator.SetTrigger("Attack");
