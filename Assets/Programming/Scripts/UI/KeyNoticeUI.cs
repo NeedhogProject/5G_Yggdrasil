@@ -1,6 +1,8 @@
 /*
  * KeyNoticeUI.cs
  * 열쇠 획득, 열쇠 부족 같은 안내를 화면 위쪽 가운데에 카드로 띄운다 (PartyKeyRing 임시 OnGUI 대체)
+ * 멀티 안내(층 이동, 관전, 전원 사망)도 같은 카드로 띄운다 (NetworkPlayerAvatar 임시 OnGUI 대체)
+ * 같은 문구가 계속 들어오면(관전 중처럼 매 프레임) 다시 나타나지 않고 표시 시간만 늘린다
  * 어두운 바탕 + 금색 테두리, 왼쪽 열쇠 아이콘, 위 작은 제목, 아래 큰 글자. 내려오며 나타났다가 서서히 사라짐
  * 게임 시작 때 스스로 만들어지고 씬이 바뀌어도 유지된다 (씬에 배치할 필요 없음)
  * 담당: 김보민
@@ -35,6 +37,8 @@ public class KeyNoticeUI : MonoBehaviour
     private TextMeshProUGUI _title;
     private TextMeshProUGUI _message;
     private Coroutine _routine;
+    private string _sShowing = "";        // 지금 떠 있는 원래 문구
+    private float _fHoldUntil = 0f;       // 이 시각까지 유지 (실제 시간)
 
     // 게임 시작 때 한 번 생성
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -53,20 +57,42 @@ public class KeyNoticeUI : MonoBehaviour
     {
         BuildUI();
         PartyKeyRing.OnNotice += Show;
+        NetworkPlayerAvatar.OnNotice += ShowTimed;
     }
 
     private void OnDestroy()
     {
         PartyKeyRing.OnNotice -= Show;
+        NetworkPlayerAvatar.OnNotice -= ShowTimed;
         if (s_instance == this)
         {
             s_instance = null;
         }
     }
 
-    // 안내 문구 받기
+    // 열쇠 안내 (기본 유지 시간)
     private void Show(string text)
     {
+        ShowTimed(text, HOLD);
+    }
+
+    // 안내 문구 받기 (duration 초 동안 유지)
+    private void ShowTimed(string text, float duration)
+    {
+        float holdUntil = Time.unscaledTime + Mathf.Max(duration, 0.1f);
+
+        // 같은 문구가 이미 떠 있으면 다시 나타나지 않고 유지 시간만 늘림
+        if (_routine != null && text == _sShowing)
+        {
+            if (holdUntil > _fHoldUntil)
+            {
+                _fHoldUntil = holdUntil;
+            }
+            return;
+        }
+        _sShowing = text;
+        _fHoldUntil = holdUntil;
+
         ApplyFont();
 
         string title = "알림";
@@ -83,6 +109,17 @@ public class KeyNoticeUI : MonoBehaviour
         else if (text.Contains("필요") == true)
         {
             title = "열쇠가 필요해요";
+        }
+        else if (text.Contains(" - ") == true)
+        {
+            // 멀티 안내: "관전 중 - 파티가 마을로 ..." 를 제목과 본문으로 나눔
+            int split = text.IndexOf(" - ");
+            title = text.Substring(0, split);
+            message = text.Substring(split + 3);
+        }
+        else if (text.Contains("이동합니다") == true)
+        {
+            title = "파티 이동";
         }
 
         _title.text = title;
@@ -174,7 +211,11 @@ public class KeyNoticeUI : MonoBehaviour
         _group.alpha = 1f;
         _card.anchoredPosition = new Vector2(0f, -CARD_TOP);
 
-        yield return new WaitForSecondsRealtime(HOLD);
+        // 유지 시간은 같은 문구가 다시 오면 늘어날 수 있어 매 프레임 확인
+        while (Time.unscaledTime < _fHoldUntil)
+        {
+            yield return null;
+        }
 
         elapsed = 0f;
         while (elapsed < FADE_OUT)
@@ -185,6 +226,7 @@ public class KeyNoticeUI : MonoBehaviour
         }
         _group.alpha = 0f;
         _routine = null;
+        _sShowing = "";
     }
 
     // 캔버스, 카드, 아이콘, 글자 생성
