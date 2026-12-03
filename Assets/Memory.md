@@ -40,19 +40,14 @@
   - UseItem 의 `playerEquipment?.` 는 가드 뒤라 `?.` 가 필요 없다.
   - PlayerStats 의 비전투 15초 후 보호막 재충전과 PlayerCombat 의 세트 흡혈은 새 세트 에셋에 해당 수치가 없어 동작하지 않는다 (11.16).
 
-### 김보민 (2026-10-19 수정 요청 전달)
-- 모든 씬 InventorySystem 의 `droppedItemPrefab` 미연결 (DroppedItem.prefab 연결 필요)
-- 상점/학자/창고와 같이 열린 상태에서 G 드롭 차단, 창고 G키와의 충돌
-- 퀵슬롯
-  - 초기화 주문서 등록 차단
-  - 등급별 물약 구분 (사용과 수량을 ConsumableData 기준으로)
-  - 씬 이동 시 등록 유지
-  - Floor_3 에 퀵슬롯 없음
-- Title 씬 KeySettingUI keySlots 에 삭제된 `Move` 액션 슬롯 4개 잔존
-- [영혼] 스택 UI: SetEffectController 의 SoulStacks, SoulMaxStacks, OnSoulStacksChanged 를 쓴다 (11.15 전달 대상).
-- BlacksmithSystem 미리보기에 강화 배율 배열(AttackMultipliers, SpeedMultipliers)이 따로 복사돼 있다. Enhance 테이블을 바꿔도 미리보기는 그대로이므로 GameTables.AttackMultipliers, SpeedMultipliers 를 쓰도록 전달 필요 (11.25).
-- 멀티 안내(관전, 층 이동, 전원 사망)의 정식 UI. 지금은 임시 OnGUI 표시다.
-- 11.16 에 main 을 병합해 다른 창과 같이 열렸을 때 G 드롭 차단, 등급별 퀵슬롯 사용(UseConsumableByData)이 들어왔다. 위 항목 중 해결된 것은 김보민 확인 후 지운다.
+### 김보민 (2026-10-19 수정 요청 전달, 12.03 확인 결과 전부 해결)
+- (해결) 모든 씬 InventorySystem 의 `droppedItemPrefab`: Town, Floor_1~3 모두 DroppedItem.prefab 연결됨
+- (해결) 상점/학자/창고와 같이 열린 상태에서 G 드롭 차단 (11.16 main 병합분)
+- (해결) 퀵슬롯: 초기화 주문서 등록 차단, 등급별 물약 구분(UseConsumableByData), 씬 이동 시 등록 유지, Floor_3 퀵슬롯 있음
+- (해결) Title 씬 KeySettingUI 의 `Move` 슬롯: 메뉴 Yggdrasil/키 설정 이동키 칸 지우기 (12.01, 씬 저장 필요)
+- (해결) [영혼] 스택 UI: HUDManager 체력 바 위 표시 (12.01)
+- (해결) BlacksmithSystem 미리보기 배율: GameTables.AttackMultipliers, SpeedMultipliers 사용
+- (해결) 멀티 안내(관전, 층 이동, 전원 사망) 정식 UI: KeyNoticeUI 카드로 표시 (12.03, NetworkPlayerAvatar.OnNotice)
 
 ### 씬 공통
 - Floor_3 NavMesh: 11.04 에 재베이크했다(NavMesh 에셋 있음). 3층 맵 작업이 끝나면 다시 베이크한다.
@@ -331,6 +326,29 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-03 (김보민) 마을 배경 교체 준비 (village_background 패키지, 집 PC)
+- 패키지는 Unity 로 직접 Import 하지 않음: village_background.unity 의 GUID 가 Programming/TestScenes/SampleScene.unity 와 같아서 덮어쓰게 됨
+- 이미 프로젝트에 있는 에셋(84개)은 GUID 가 같아 그대로 사용, 새 에셋 38개만 추가
+  - 새 집 모델/머티리얼/텍스처: Art/ModelingRigging/Environment/Village/ (House, Materials, Textures)
+  - NewLayer 18.terrainlayer: Environment/Terrain/
+  - village_background.unity(새 GUID), Global Volume Profile_V: Environment/SceneData/village_background/
+  - 새 지형: Environment/Village/Village Terrain.asset (새 GUID, 예전 Scenes/Town/Town/New Terrain.asset 은 그대로 둠)
+- 패키지 쪽 rock6_s3.mat, DefaultMaterial_Base_color.mat, NewLayer 16 은 프로젝트 것과 달랐지만 덮어쓰지 않음 (차이: 머티리얼 Variant 부모, 지형 레이어 색)
+- 에디터 도구 VillageMapReplacer (메뉴 Yggdrasil/마을 맵 교체 (village_background))
+  - Town 씬 Map 아래 배경을 새 마을 것으로 교체, 집 문/창고가 달린 HOUSE_player, house-p (1) 은 남김
+  - 같은 모델이면 예전 콜라이더, NavMeshModifier, Ground 레이어를 복사. 새 집(HOUSE_*_q, village_*, P_HOUSE*)은 박스 콜라이더 + 걷기 금지 + Ground
+  - 지형 데이터 교체 후 NPC, Spawn_TownCenter, YggdrasilPortal, 남긴 집 높이를 새 지형에 맞춤
+  - 방향광 설정과 Global Volume 프로필을 새 마을 것으로, 점/스팟 조명은 Map/VillageLights 로. 예전 방향광 아래 스팟 조명은 끔
+  - 상인 모델(상인.fbx)은 NPC_Merchant 와 겹쳐 넣지 않음
+  - 실행 후 Terrain (1) NavMeshSurface Bake, Ctrl+S 필요 (아직 실행 전)
+
+### 2026-12-03 (김보민) 멀티 안내 정식 UI, Memory 미해결 목록 정리 (Programming/UI 브랜치, 집 PC)
+- 멀티 안내(층 이동, 관전 중, 전원 사망)를 열쇠 알림과 같은 카드(KeyNoticeUI)로 표시
+  - NetworkPlayerAvatar(정건희 파일)에 OnNotice(문구, 시간) 이벤트 추가, 받는 곳이 있으면 임시 OnGUI 대신 넘김
+  - "관전 중 - ..." 처럼 " - " 가 있으면 앞은 제목, 뒤는 본문
+  - 같은 문구가 매 프레임 들어오면(관전 중) 다시 나타나지 않고 유지 시간만 늘림
+- 미해결 이슈의 김보민 목록: 실제 씬과 코드를 확인해 전부 해결 표시
 
 ### 2026-12-01 (정건희) UI, VFX 브랜치 병합 정리와 점검 (PR #112, #113)
 - UI(김보민 12.01 오후): 열쇠 알림 카드 KeyNoticeUI(PartyKeyRing.OnNotice 로 받음, 없으면 기존 임시 OnGUI), 퀵슬롯 단축키 표시, 부활 시 집 고정 카메라, 마을 모델 폴더를 Scenes/Town 으로 이동, 테스트 도구 DebugGiveSpear, DebugKeyNotice, StemRangeWidener

@@ -65,6 +65,9 @@ public class NetworkPlayerAvatar : NetworkBehaviour
     // 층 이동 안내 문구와 표시 종료 시각
     private static string _sNotice = "";
     private static float _fNoticeUntil = 0f;
+
+    /// <summary>안내 문구와 표시 시간 (KeyNoticeUI 가 받아서 표시, 받는 곳이 있으면 임시 OnGUI 는 쓰지 않음)</summary>
+    public static event System.Action<string, float> OnNotice;
     // 공유 드롭: 내 PC 에 생성된 바닥 아이템(번호로 찾음), 내가 버린 횟수, 호스트 전용 이미 주운 번호
     private static readonly Dictionary<int, DroppedItem> _sharedDrops = new Dictionary<int, DroppedItem>();
     private static readonly HashSet<int> _pickedDropIds = new HashSet<int>();
@@ -348,6 +351,13 @@ public class NetworkPlayerAvatar : NetworkBehaviour
 
     private static void ShowNotice(string _sText, float _fDuration)
     {
+        // 정식 UI(KeyNoticeUI) 가 있으면 그쪽으로 넘김 (김보민 12.03)
+        if (OnNotice != null)
+        {
+            OnNotice.Invoke(_sText, _fDuration);
+            return;
+        }
+
         _sNotice = _sText;
         _fNoticeUntil = Time.time + _fDuration;
     }
