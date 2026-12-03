@@ -23,6 +23,7 @@ public class YggdrasilPortal : MonoBehaviour
     [SerializeField] private float interactRange = 2.5f;
 
     [Header("연출")]
+    [Tooltip("씬에 배치한 PF_StageAltar의 VFX_Origin/Altar_Activation 자식")]
     [SerializeField] private GameObject enterVFX;
     [SerializeField] private float transitionDelay = 0.5f;
 
@@ -72,8 +73,8 @@ public class YggdrasilPortal : MonoBehaviour
     // 확인창에서 "예" 선택 시 실제 입장 처리
     private void OnConfirmEnter()
     {
-        if (enterVFX != null)
-            Instantiate(enterVFX, transform.position, Quaternion.identity);
+        if (enterVFX != null && enterVFX.scene.IsValid() && enterVFX.scene.isLoaded)
+            enterVFX.SetActive(true);
 
         Invoke(nameof(DoTransition), transitionDelay);
     }

@@ -2407,7 +2407,6 @@ MonoBehaviour:
   maxHealth: 100
   attackPower: 10
   moveSpeed: 3
-  attackRange: 1.5
   defense: 0
   goldDropChance: 1
   goldMin: 0
@@ -8368,7 +8367,6 @@ MonoBehaviour:
   maxHealth: 100
   attackPower: 10
   moveSpeed: 3
-  attackRange: 1.5
   defense: 0
   goldDropChance: 1
   goldMin: 0
@@ -8433,11 +8431,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93a5d1ce152c4c2bbe2f2c81fc3da347, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHeadDeathEffect
-  petrifyMaterial: {fileID: 2100000, guid: f7e7f8cbfef80c44990672184d48fa9b, type: 2}
+  petrifyMaterial: {fileID: 2100000, guid: 953cab1fb639fbb42aed4ddc3ff7ff13, type: 2}
   petrifyMaterialOverrides: []
   dissolveMaterial: {fileID: 2100000, guid: ea429010c02632c4e9669cbf01671e46, type: 2}
   startDelay: 0
-  petrifyDuration: 1.5
+  petrifyDuration: 3
   holdDuration: 0.5
   dissolveDuration: 1.5
 --- !u!1 &2096865654
@@ -8474,7 +8472,6 @@ MonoBehaviour:
   maxHealth: 100
   attackPower: 10
   moveSpeed: 3
-  attackRange: 1.5
   defense: 0
   goldDropChance: 1
   goldMin: 0
@@ -8674,7 +8671,7 @@ MonoBehaviour:
   bossHpBarObject: {fileID: 0}
   leftHeadHealth: 1
   rightHeadHealth: 1
-  centerHeadHealth: 300
+  centerHeadHealth: 1
   headDamageBonus: 0.25
   useStaggerOnHeadDeath: 1
   staggerTime: 2
