@@ -27,6 +27,8 @@
 - [중간] Player 프리팹 SetEffectController 의 Prefab Stun VFX 칸에 VFX_StunStars 연결 필요 (11.30)
 - [중간] BossTest 씬 보스 머리 3개의 animator, trMouth 칸이 비어 있다 (11.30 새 모델 연결 후). Attack, Die 트리거와 투사체 시작 위치가 동작하지 않는다.
 - [높음] GameCore 프리팹 ItemDataRegistry 의 Monster Table Json 칸에 Assets/Planning/Monster.json 연결 필요 (12.01). 비어 있으면 빌드에서 몬스터 AI 가 꺼진다.
+- [높음] GameCore 프리팹 ItemDataRegistry 의 Drop Table Json 칸에 Assets/Planning/Drop.json 연결 필요 (12.03). 비어 있으면 빌드에서 몬스터가 아이템과 자원을 떨어뜨리지 않는다 (에디터는 파일에서 직접 읽음).
+- [중간] 12.03 드롭 테이블 전환 확인 필요: 컴파일, Tools/테이블 변환 실행 시 오류 없음, 1_1 처치 시 아이템과 달란, 자원 몬스터 처치 시 자원 1~2개, 보스 머리 처치 시 오류 로그 없음
 - [중간] 멀티 클라이언트 화면은 EnemyAI 가 꺼져 있어 CurrentState 가 바뀌지 않음. 상태를 읽는 공격/추적 애니메이션 컴포넌트가 클라이언트에서 동작하지 않는다 (기존부터, 상태 동기화 필요).
 - [낮음] EnemyFacePlayer 의 faceWhileAttacking 이 켜져 있으면 Attack 중 몸이 플레이어를 따라 돈다. 판정은 공격 준비 때 고정한 방향이라 끄는 것이 문서와 맞다 (김보민 확인).
 - [중간] 무기별 클립(Idle, Walk, Run, Attack)을 Unity 에 넣은 뒤 Player_Dagger, Player_Sword, Player_Spear 의 해당 칸에 지정 필요 (12.01).
@@ -326,6 +328,22 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-03 (정건희) 몬스터 드롭 테이블 전환 (Programming/GamePlay 브랜치, Claude 작업)
+- 아이템 드롭(LootTable), 자원 드롭(ResourceDropEnemy), 달란(EnemyBase) 값을 프리팹에서 테이블로 옮김
+  - Monster.xlsx 에 DropGroup, nMinDrop, nMaxDrop, nGoldMin, nGoldMax, fGoldChance(%) 열 추가
+  - Drop.xlsx 새로 추가: 1행 1항목 (Id, DropGroup, ItemId, nWeight, nMinCount, nMaxCount). 같은 DropGroup 끼리 한 목록이고 여러 몬스터가 같은 그룹을 쓸 수 있음
+  - 처음 값은 기존 프리팹 값 그대로 (그룹 Drop_1_1, Drop_1_2, Drop_2_1, Drop_2_2, Drop_Fire, Drop_Water, Drop_Wind, Drop_Earth, Drop_Darkness). 3_1 거미는 프리팹이 없어 비워 둠
+  - 기존 프리팹의 수량 0~0 은 실제 동작대로 1~1 로 옮김
+  - 프리팹이 가리키던 없는 에셋 8종(11.12 기획 커밋에서 삭제된 장검 W-002-1-3, 1-4, 2-3, 2-4, 3-3, 3-4, 4-3, 4-4)은 제외
+- 테이블 변환기: Drop 등록, Drop 의 ItemId 와 Monster 의 DropGroup 이 실제로 있는지, 최소값이 최대값보다 크지 않은지 검사
+- GameTables.LoadDrop, GetDropGroup 추가. ItemDataRegistry 에 Drop Table Json 칸과 FindByName(테이블 Id 로 조회) 추가
+- LootTable.RollFromTable 로 뽑기를 한 곳에 모으고 ResourceDropEnemy 도 같은 함수 사용 (자원은 기존처럼 1개씩 바닥에 생성)
+- 드롭 희귀도 보너스(RarityBonus) 제거: 층별 차이는 Drop 그룹으로 조정 (기존에는 Start 시점에 있던 LootTable 에만 들어가 스폰 몬스터에는 거의 적용되지 않았음)
+- BossHead 는 GrantGold 를 비워 Monster 테이블 조회를 하지 않음 (보스 달란 없음, 기존과 같음)
+- 프리팹 수정 불필요: LootTable, ResourceDropEnemy, EnemyBase 의 예전 값은 프리팹 저장 시 자동으로 빠짐
+- 확인: 컴파일 에러 0, 변환기 결과가 커밋한 JSON 과 같음(참조 검사 오류 0), 에디터에서 RollFromTable 3000회 뽑기로 드롭 횟수와 비율이 테이블과 맞음
+- 미확인: 실제 플레이에서 처치 시 바닥 드롭, 달란 지급, 보스 머리 처치
 
 ### 2026-12-03 (김보민) 마을 배경 교체 준비 (village_background 패키지, 집 PC)
 - 패키지는 Unity 로 직접 Import 하지 않음: village_background.unity 의 GUID 가 Programming/TestScenes/SampleScene.unity 와 같아서 덮어쓰게 됨

@@ -124,6 +124,24 @@ public class MonsterRow
     public float  fHitRadius = 0f;          // 판정 반경 (직선형은 길이)
     public float  fAttackAngle = 0f;        // 공격 각도 (부채꼴만 사용)
     public float  fLineWidth = 0f;          // 직선 판정 너비 (직선형만 사용)
+    public string DropGroup = "";           // Drop.xlsx 그룹 (비우면 아이템 드롭 없음)
+    public int    nMinDrop = 0;             // 드롭 횟수 최소
+    public int    nMaxDrop = 0;             // 드롭 횟수 최대
+    public int    nGoldMin = 0;             // 달란 최소 (포함)
+    public int    nGoldMax = 0;             // 달란 최대 (포함, 0 이면 없음)
+    public float  fGoldChance = 0f;         // 달란 지급 확률 %
+}
+
+// Drop.xlsx (드롭 항목 1개당 1행, 같은 DropGroup 끼리 한 목록)
+[System.Serializable]
+public class DropRow
+{
+    public string Id = "";
+    public string DropGroup = "";
+    public string ItemId = "";      // 아이템 테이블 Id (에셋 이름)
+    public int    nWeight = 0;      // 그룹 안 가중치
+    public int    nMinCount = 1;    // 수량 최소 (겹치기 가능 아이템만)
+    public int    nMaxCount = 1;    // 수량 최대
 }
 
 // Consumable.xlsx
@@ -215,6 +233,12 @@ public class PlayerTable
 public class MonsterTable
 {
     public MonsterRow[] rows = new MonsterRow[0];
+}
+
+[System.Serializable]
+public class DropTable
+{
+    public DropRow[] rows = new DropRow[0];
 }
 
 [System.Serializable]

@@ -24,6 +24,7 @@ public static class GameTables
     public const string LOCALIZATION_JSON_PATH = "Assets/Planning/Localization.json";
     public const string PLAYER_JSON_PATH = "Assets/Planning/Player.json";
     public const string MONSTER_JSON_PATH = "Assets/Planning/Monster.json";
+    public const string DROP_JSON_PATH = "Assets/Planning/Drop.json";
 
     private static Dictionary<string, WeaponRow> weaponRows = null;
     private static Dictionary<string, ArmorRow> armorRows = null;
@@ -41,6 +42,7 @@ public static class GameTables
     private static Dictionary<string, LocalizationRow> localizationRows = null;   // 한글 이름과 설명
     private static Dictionary<string, float> playerValues = null;   // 플레이어 기본 스탯
     private static Dictionary<string, MonsterRow> monsterRows = null;   // 몬스터 행동 수치
+    private static Dictionary<string, List<DropRow>> dropGroups = null;   // 드롭 그룹별 항목
     private static bool bLoadAttempted = false;   // 실패 시 매 조회마다 재시도 방지
 
     // 없는 ID 경고는 ID 마다 1번만
@@ -158,6 +160,7 @@ public static class GameTables
         localizationRows = null;
         playerValues = null;
         monsterRows = null;
+        dropGroups = null;
         bLoadAttempted = false;
     }
 
@@ -340,6 +343,45 @@ public static class GameTables
             return row;
         }
         ReportMissing("Monster", _id);
+        return null;
+    }
+
+    // 드롭 테이블 (ItemDataRegistry.Awake 에서 LoadMonster 다음에 호출)
+    public static void LoadDrop(TextAsset _dropJson)
+    {
+        if (_dropJson == null)
+        {
+            Debug.LogError("[GameTables] Drop JSON 이 연결되지 않아 몬스터가 아이템을 떨어뜨리지 않습니다. GameCore 의 ItemDataRegistry 를 확인하세요.");
+            return;
+        }
+
+        dropGroups = new Dictionary<string, List<DropRow>>();
+        foreach (DropRow row in JsonUtility.FromJson<DropTable>(_dropJson.text).rows)
+        {
+            if (dropGroups.ContainsKey(row.DropGroup) == false)
+            {
+                dropGroups[row.DropGroup] = new List<DropRow>();
+            }
+            dropGroups[row.DropGroup].Add(row);
+        }
+    }
+
+    // 드롭 그룹 항목 목록 (없으면 null)
+    public static List<DropRow> GetDropGroup(string _group)
+    {
+#if UNITY_EDITOR
+        // 에디터는 GameCore 에 연결 안 됐어도 파일에서 직접 읽음 (테스트 씬)
+        if (dropGroups == null)
+        {
+            LoadDrop(UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(DROP_JSON_PATH));
+        }
+#endif
+        List<DropRow> rows = null;
+        if (dropGroups != null && dropGroups.TryGetValue(_group, out rows) == true)
+        {
+            return rows;
+        }
+        ReportMissing("Drop", _group);
         return null;
     }
 
