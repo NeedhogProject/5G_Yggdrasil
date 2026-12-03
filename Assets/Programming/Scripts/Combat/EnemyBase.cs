@@ -24,14 +24,6 @@ public class EnemyBase : MonoBehaviour
     [Tooltip("0~100. PlayerStats 의 방어력 공식과 동일하게 적용")]
     [SerializeField] protected float defense = 0f;
 
-    [Header("달란 드롭 (이번 학기: 즉시 지급)")]
-    [Tooltip("처치 시 달란을 지급할 확률 0~1. 층/종류별 차등은 프리팹마다 값을 다르게 설정")]
-    [SerializeField] [Range(0f, 1f)] protected float goldDropChance = 1f;
-    [Tooltip("지급 달란 최소값 (포함)")]
-    [SerializeField] protected int goldMin = 0;
-    [Tooltip("지급 달란 최대값 (포함)")]
-    [SerializeField] protected int goldMax = 0;
-
     [Header("처치 이펙트")]
     [Tooltip("사망 시 생성할 이펙트 프리팹. 비워두면 생성하지 않음")]
     [SerializeField] private GameObject deathVFX;
@@ -238,27 +230,27 @@ public class EnemyBase : MonoBehaviour
         PartyKeyRing.AddFromKill(key);
     }
 
-    // 달란 지급 — 이번 학기는 즉시 지급(인스펙터 확률/범위 기반)
-    // 다음 학기 데이터 테이블 기반(층/종류별)으로 전환 시 이 메서드 내부만 교체
+    // 달란 지급, Monster.xlsx 의 확률(%)과 최소~최대 범위로 즉시 지급
     protected virtual void GrantGold()
     {
         if (PlayerStats.Instance == null)
         {
             return;
         }
-        if (goldMax <= 0)
+        MonsterRow row = GameTables.GetMonster(gameObject.name.Replace("(Clone)", "").Trim());
+        if (row == null || row.nGoldMax <= 0)
         {
             return;
         }
         // 확률 판정
-        if (UnityEngine.Random.value > goldDropChance)
+        if (UnityEngine.Random.value * 100f > row.fGoldChance)
         {
             return;
         }
 
         // 최소~최대 범위 랜덤 (Range 의 max 는 배타적이라 +1)
-        int nLow = Mathf.Min(goldMin, goldMax);
-        int nHigh = Mathf.Max(goldMin, goldMax);
+        int nLow = Mathf.Min(row.nGoldMin, row.nGoldMax);
+        int nHigh = Mathf.Max(row.nGoldMin, row.nGoldMax);
         int nAmount = UnityEngine.Random.Range(nLow, nHigh + 1);
         if (nAmount <= 0)
         {

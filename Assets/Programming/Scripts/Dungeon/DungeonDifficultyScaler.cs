@@ -18,9 +18,6 @@ public class FloorDifficultyData
 
     [Tooltip("적 공격력 배율")]
     [Range(0.5f, 10f)] public float enemyAttackMult  = 1f;
-
-    [Tooltip("드롭 희귀도 보너스 (LootTable.RarityBonus 에 적용)")]
-    [Range(0f, 10f)]   public float rarityBonus       = 0f;
 }
 
 /// <summary>
@@ -29,8 +26,8 @@ public class FloorDifficultyData
 /// [기획 반영]
 /// - 난이도 기준: 층 번호 (1, 2, 3층)
 /// - 3층은 일반 몬스터(층 표)와 보스(보스 배율)를 따로 조정
-/// - 층 깊어질수록: 적 체력↑ / 적 공격력↑ / 드롭 희귀도↑ / 적 수↑
-/// - EnemySpawner, LootTable 에 배율 자동 적용
+/// - 층이 깊어질수록 적 체력, 적 공격력, 적 수 증가 (드롭 차이는 Drop.xlsx 그룹으로 조정)
+/// - EnemySpawner 에 배율 자동 적용
 /// - 층 입장 시 FloorManager/GameManager 에서 ApplyFloorDifficulty() 호출
 ///
 /// [씬 설정]
@@ -53,9 +50,9 @@ public class DungeonDifficultyScaler : MonoBehaviour
     [Header("층별 난이도 설정 (1~3층, 일반 몬스터)")]
     [SerializeField] private List<FloorDifficultyData> floorDifficulties = new List<FloorDifficultyData>
     {
-        new FloorDifficultyData { floor=1, totalSpawnCount=50,  enemyHealthMult=1.0f, enemyAttackMult=1.0f, rarityBonus=0f   },
-        new FloorDifficultyData { floor=2, totalSpawnCount=125, enemyHealthMult=1.5f, enemyAttackMult=1.3f, rarityBonus=1f   },
-        new FloorDifficultyData { floor=3, totalSpawnCount=125, enemyHealthMult=2.2f, enemyAttackMult=1.7f, rarityBonus=2.5f },
+        new FloorDifficultyData { floor=1, totalSpawnCount=50,  enemyHealthMult=1.0f, enemyAttackMult=1.0f },
+        new FloorDifficultyData { floor=2, totalSpawnCount=125, enemyHealthMult=1.5f, enemyAttackMult=1.3f },
+        new FloorDifficultyData { floor=3, totalSpawnCount=125, enemyHealthMult=2.2f, enemyAttackMult=1.7f },
     };
 
     // ─────────────────────── 3층 보스 난이도 ───────────────────────
@@ -86,7 +83,7 @@ public class DungeonDifficultyScaler : MonoBehaviour
     }
 
     /// <summary>
-    /// 층 입장 시 호출 — 해당 층 난이도를 EnemySpawner / LootTable 에 적용
+    /// 층 입장 시 호출, 해당 층 난이도를 EnemySpawner 에 적용
     /// </summary>
     public void ApplyFloorDifficulty(int floor)
     {
@@ -116,13 +113,8 @@ public class DungeonDifficultyScaler : MonoBehaviour
             }
         }
 
-        // LootTable 전체에 희귀도 보너스 적용
-        foreach (LootTable loot in FindObjectsByType<LootTable>(FindObjectsSortMode.None))
-            loot.RarityBonus = data.rarityBonus;
-
         Debug.Log($"[DifficultyScaler] {floor}층 난이도 적용 — " +
-                  $"체력x{data.enemyHealthMult} / 공격x{data.enemyAttackMult} / " +
-                  $"희귀도+{data.rarityBonus}");
+                  $"체력x{data.enemyHealthMult} / 공격x{data.enemyAttackMult}");
     }
 
     /// <summary>보스 배율 적용 (보스를 나중에 생성하면 생성 직후 호출)</summary>
@@ -152,9 +144,6 @@ public class DungeonDifficultyScaler : MonoBehaviour
 
     /// <summary>현재 층 적 공격력 배율</summary>
     public float EnemyAttackMult  => CurrentDifficulty?.enemyAttackMult  ?? 1f;
-
-    /// <summary>현재 층 드롭 희귀도 보너스</summary>
-    public float RarityBonus      => CurrentDifficulty?.rarityBonus      ?? 0f;
 
     /// <summary>현재 층 총 스폰 수</summary>
     public int TotalSpawnCount    => CurrentDifficulty?.totalSpawnCount   ?? 50;

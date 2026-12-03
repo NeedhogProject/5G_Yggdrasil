@@ -14,6 +14,7 @@ using UnityEngine;
 /// - enum, bool 번호는 Define.xlsx 로 바꾸고, Define 이 코드 enum 과 맞는지 먼저 대조한다
 /// - 아이템 nIndex 는 분류별 구간 안에 있고 전체 테이블에서 겹치지 않아야 한다
 /// - 모든 아이템 ID 는 Localization.xlsx(한글)에 행이 있어야 한다
+/// - Drop 의 ItemId 와 Monster 의 DropGroup 이 실제로 있는지 대조한다
 /// - 변환 후 엑셀과 JSON 을 같이 커밋해야 한다
 /// </summary>
 public static class TableConverterMenu
@@ -32,6 +33,8 @@ public static class TableConverterMenu
 
     private const string DEFINE_FILE = "Define";
     private const string LOCALIZATION_TABLE = "Localization";
+    private const string MONSTER_TABLE = "Monster";
+    private const string DROP_TABLE = "Drop";
 
     private static readonly TableDef[] TABLES =
     {
@@ -47,7 +50,8 @@ public static class TableConverterMenu
         new TableDef { Name = "EnhanceMaterial", RowType = typeof(EnhanceMaterialRow), KeyField = "Id", JsonPath = GameTables.ENHANCE_MATERIAL_JSON_PATH, AssetType = typeof(EnhanceMaterialData), IndexBase = 7000 },
         new TableDef { Name = "Sellable", RowType = typeof(SellableRow), KeyField = "Id", JsonPath = GameTables.SELLABLE_JSON_PATH, AssetType = typeof(SellableData), IndexBase = 8000 },
         new TableDef { Name = "Player", RowType = typeof(PlayerRow), KeyField = "Id", JsonPath = GameTables.PLAYER_JSON_PATH, AssetType = null },
-        new TableDef { Name = "Monster", RowType = typeof(MonsterRow), KeyField = "Id", JsonPath = GameTables.MONSTER_JSON_PATH, AssetType = null },
+        new TableDef { Name = MONSTER_TABLE, RowType = typeof(MonsterRow), KeyField = "Id", JsonPath = GameTables.MONSTER_JSON_PATH, AssetType = null },
+        new TableDef { Name = DROP_TABLE, RowType = typeof(DropRow), KeyField = "Id", JsonPath = GameTables.DROP_JSON_PATH, AssetType = null },
         new TableDef { Name = LOCALIZATION_TABLE, RowType = typeof(LocalizationRow), KeyField = "Id", JsonPath = GameTables.LOCALIZATION_JSON_PATH, AssetType = null },
     };
 
@@ -122,6 +126,7 @@ public static class TableConverterMenu
         if (errors.Count == 0)
         {
             CheckLocalization(itemIds, localizationIds, errors);
+            CheckDropRefs(FindResult(results, DROP_TABLE), FindResult(results, MONSTER_TABLE), itemIds, errors);
         }
 
         if (errors.Count > 0)
@@ -306,6 +311,48 @@ public static class TableConverterMenu
             if (_itemIds.Contains(id) == false)
             {
                 _errors.Add(LOCALIZATION_TABLE + ": '" + id + "' 는 아이템 테이블에 없는 ID 입니다.");
+            }
+        }
+    }
+
+    // 변환 결과에서 이름으로 JSON 찾기
+    private static string FindResult(Dictionary<TableDef, string> _results, string _name)
+    {
+        foreach (KeyValuePair<TableDef, string> pair in _results)
+        {
+            if (pair.Key.Name == _name)
+            {
+                return pair.Value;
+            }
+        }
+        return null;
+    }
+
+    // 드롭 항목의 아이템과 몬스터의 드롭 그룹이 실제로 있는지
+    private static void CheckDropRefs(string _dropJson, string _monsterJson, HashSet<string> _itemIds, List<string> _errors)
+    {
+        HashSet<string> groups = new HashSet<string>();
+        foreach (DropRow row in JsonUtility.FromJson<DropTable>(_dropJson).rows)
+        {
+            groups.Add(row.DropGroup);
+            if (_itemIds.Contains(row.ItemId) == false)
+            {
+                _errors.Add(DROP_TABLE + ": " + row.Id + " 의 아이템 '" + row.ItemId + "' 가 아이템 테이블에 없습니다.");
+            }
+            if (row.nMinCount > row.nMaxCount)
+            {
+                _errors.Add(DROP_TABLE + ": " + row.Id + " 의 nMinCount 가 nMaxCount 보다 큽니다.");
+            }
+        }
+        foreach (MonsterRow row in JsonUtility.FromJson<MonsterTable>(_monsterJson).rows)
+        {
+            if (row.DropGroup != "" && groups.Contains(row.DropGroup) == false)
+            {
+                _errors.Add(MONSTER_TABLE + ": " + row.Id + " 의 DropGroup '" + row.DropGroup + "' 가 Drop 테이블에 없습니다.");
+            }
+            if (row.nMinDrop > row.nMaxDrop || row.nGoldMin > row.nGoldMax)
+            {
+                _errors.Add(MONSTER_TABLE + ": " + row.Id + " 의 최소값이 최대값보다 큽니다 (드롭 횟수 또는 달란).");
             }
         }
     }

@@ -15,21 +15,13 @@ using System.Collections.Generic;
 ///
 /// [사용법]
 /// 1. 자원 드랍 몬스터 프리팹에 EnemyBase + ResourceDropEnemy 부착
-/// 2. dropResourceData 에 드랍할 자원 ScriptableObject 연결
+/// 2. 드랍 자원과 수량은 Tables/Monster.xlsx(드롭 그룹, 횟수)와 Tables/Drop.xlsx(자원 항목)에서 설정
 /// 3. EnemyBase.OnDied 이벤트에 자동 연동
 /// </summary>
 [RequireComponent(typeof(EnemyBase))]
 public class ResourceDropEnemy : MonoBehaviour
 {
     // ─────────────────────── 설정 ───────────────────────
-
-    [Header("드랍 자원")]
-    [Tooltip("이 몬스터가 드랍할 자원 종류")]
-    [SerializeField] private ResourceData dropResourceData;
-
-    [Header("드랍 수량")]
-    [SerializeField] [Range(1, 5)] private int minDrop = 1;
-    [SerializeField] [Range(1, 5)] private int maxDrop = 2;
 
     [Header("드랍 아이템 프리팹")]
     [Tooltip("바닥에 스폰할 DroppedItem 프리팹")]
@@ -75,7 +67,7 @@ public class ResourceDropEnemy : MonoBehaviour
             // 층 필터는 SpawnPoint.SelectRandomPrefab 이 담당 — 여기 도달하면 설정 오류이므로 경고만
             // (비활성화하면 EnemySpawner 잔여 카운트가 영구 인플레이션되고 열쇠 적이면 열쇠 증발)
             Debug.LogWarning($"[ResourceDropEnemy] {gameObject.name} — " +
-                             $"{currentFloor}층 등장 불가 설정인데 스폰됨 ({dropResourceData?.ResourceType}). 프리팹/스폰 포인트 설정 확인 필요.");
+                             $"{currentFloor}층 등장 불가 설정인데 스폰됨. 프리팹/스폰 포인트 설정 확인 필요.");
         }
     }
 
@@ -89,20 +81,25 @@ public class ResourceDropEnemy : MonoBehaviour
             return;
         }
 
-        if (dropResourceData == null)
+        // 테이블 드롭 그룹에서 뽑은 자원을 1개씩 바닥에 생성
+        List<(ItemData item, int count)> listResult = LootTable.RollFromTable(gameObject.name);
+        foreach ((ItemData item, int count) drop in listResult)
         {
-            Debug.LogWarning($"[ResourceDropEnemy] {gameObject.name} — dropResourceData 미설정");
-            return;
+            ResourceData resourceData = drop.item as ResourceData;
+            if (resourceData == null)
+            {
+                Debug.LogWarning($"[ResourceDropEnemy] {gameObject.name}, 드롭 그룹에 자원이 아닌 항목 {drop.item.name} 이 있어 건너뜀");
+                continue;
+            }
+            for (int i = 0; i < drop.count; i++)
+            {
+                SpawnDroppedResource(resourceData);
+            }
+            Debug.Log($"[ResourceDropEnemy] {resourceData.ResourceType} 원소 x{drop.count} 드랍");
         }
-
-        int dropCount = Random.Range(minDrop, maxDrop + 1);
-        for (int i = 0; i < dropCount; i++)
-            SpawnDroppedResource();
-
-        Debug.Log($"[ResourceDropEnemy] {dropResourceData.ResourceType} 원소 x{dropCount} 드랍");
     }
 
-    private void SpawnDroppedResource()
+    private void SpawnDroppedResource(ResourceData _resourceData)
     {
         if (droppedItemPrefab == null)
         {
@@ -118,33 +115,10 @@ public class ResourceDropEnemy : MonoBehaviour
 
         DroppedItem droppedItem = dropped.GetComponent<DroppedItem>();
         if (droppedItem != null)
-            droppedItem.Initialize(new ResourceInstance(dropResourceData, 1));
+            droppedItem.Initialize(new ResourceInstance(_resourceData, 1));
     }
 
     // ─────────────────────── 프로퍼티 ───────────────────────
 
-    public ResourceType ResourceType    => dropResourceData?.ResourceType ?? ResourceType.Fire;
     public List<int>    AvailableFloors => availableFloors;
-
-    // ─────────────────────── 에디터 유효성 검사 ───────────────────────
-#if UNITY_EDITOR
-    private void OnValidate()
-    {
-        if (dropResourceData == null) return;
-
-        // 층별 등장 규칙 자동 설정 힌트
-        ResourceType type = dropResourceData.ResourceType;
-        string hint = type switch
-        {
-            ResourceType.Fire     => "권장 등장 층: 1, 3",
-            ResourceType.Water    => "권장 등장 층: 1, 3",
-            ResourceType.Wind     => "권장 등장 층: 2, 3",
-            ResourceType.Earth    => "권장 등장 층: 2, 3",
-            ResourceType.Darkness => "권장 등장 층: 1, 2, 3",
-            _                     => ""
-        };
-        if (string.IsNullOrEmpty(hint) == false)
-            Debug.Log($"[ResourceDropEnemy: {name}] {hint}");
-    }
-#endif
 }

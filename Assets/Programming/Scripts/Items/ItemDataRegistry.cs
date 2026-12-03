@@ -46,6 +46,7 @@ public class ItemDataRegistry : MonoBehaviour
         GameTables.LoadLocalization(localizationTableJson);
         GameTables.LoadPlayer(playerTableJson);
         GameTables.LoadMonster(monsterTableJson);
+        GameTables.LoadDrop(dropTableJson);
         BuildDictionary();
     }
 
@@ -69,6 +70,8 @@ public class ItemDataRegistry : MonoBehaviour
     [SerializeField] private TextAsset playerTableJson = null;
     [Tooltip("몬스터 행동 수치 (Assets/Planning/Monster.json)")]
     [SerializeField] private TextAsset monsterTableJson = null;
+    [Tooltip("몬스터 드롭 그룹 (Assets/Planning/Drop.json)")]
+    [SerializeField] private TextAsset dropTableJson = null;
 
     // ─────────────────────── 등록 목록 ───────────────────────
 
@@ -79,12 +82,14 @@ public class ItemDataRegistry : MonoBehaviour
 
     private Dictionary<string, ItemData> _byId = new Dictionary<string, ItemData>();
     private Dictionary<ItemData, string> _idOf = new Dictionary<ItemData, string>();
+    private Dictionary<string, ItemData> _byName = new Dictionary<string, ItemData>();   // 테이블 Id(에셋 이름) 조회용
 
     /// <summary>목록을 딕셔너리로 변환 (Awake 시 1회 실행)</summary>
     private void BuildDictionary()
     {
         _byId.Clear();
         _idOf.Clear();
+        _byName.Clear();
 
         for (int i = 0; i < items.Count; i++)
         {
@@ -99,6 +104,7 @@ public class ItemDataRegistry : MonoBehaviour
             }
             _byId.Add(entry.id, entry.data);
             _idOf[entry.data] = entry.id;
+            _byName[entry.data.name] = entry.data;
         }
 
         Debug.Log("[ItemDataRegistry] 등록 완료: " + _byId.Count + "개");
@@ -118,6 +124,17 @@ public class ItemDataRegistry : MonoBehaviour
             return data;
         }
         Debug.LogWarning("[ItemDataRegistry] 등록되지 않은 아이템 ID: " + _id);
+        return null;
+    }
+
+    /// <summary>테이블 Id(에셋 이름)로 ItemData 반환 (없으면 null + 경고) - 드롭 테이블용</summary>
+    public ItemData FindByName(string _name)
+    {
+        if (_byName.TryGetValue(_name, out ItemData data) == true)
+        {
+            return data;
+        }
+        Debug.LogWarning("[ItemDataRegistry] 등록되지 않은 아이템 이름: " + _name);
         return null;
     }
 

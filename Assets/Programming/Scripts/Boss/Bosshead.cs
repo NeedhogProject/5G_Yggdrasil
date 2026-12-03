@@ -134,6 +134,11 @@ public class BossHead : EnemyBase
         NetworkPlayerAvatar.SendBossHealth(role, _currentHealth);
     }
 
+    // 보스 머리는 달란 없음 (Monster 테이블 대상 아님)
+    protected override void GrantGold()
+    {
+    }
+
     // 사망 — 오브젝트를 없애지 않고 석화 후 디졸브 연출 (BossHeadDeathEffect)
     protected override void Die()
     {
