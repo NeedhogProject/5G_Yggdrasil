@@ -353,6 +353,7 @@ MonoBehaviour:
   sellableTableJson: {fileID: 4900000, guid: a499abec028cc6f489d5c05fe1db916c, type: 3}
   localizationTableJson: {fileID: 4900000, guid: 5e5643d505568914aa89b435dcfdbe6f, type: 3}
   playerTableJson: {fileID: 4900000, guid: b3154d584a78493ab97f53c4d413e11c, type: 3}
+  monsterTableJson: {fileID: 4900000, guid: d56fe9dfbf9e45cf88660e24d0bb2c57, type: 3}
   items:
   - id: 00b57ccc80c09d042b3cf287bf15a1b4
     data: {fileID: 11400000, guid: 00b57ccc80c09d042b3cf287bf15a1b4, type: 2}

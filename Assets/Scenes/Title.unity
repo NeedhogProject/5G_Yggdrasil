@@ -9131,6 +9131,10 @@ PrefabInstance:
       propertyPath: sfxEntries.Array.size
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1110488984535103676, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: monsterTableJson
+      value: 
+      objectReference: {fileID: 4900000, guid: d56fe9dfbf9e45cf88660e24d0bb2c57, type: 3}
     - target: {fileID: 2863292657278193009, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
       propertyPath: itemDatabase.Array.size
       value: 35
