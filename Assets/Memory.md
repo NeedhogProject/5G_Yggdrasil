@@ -341,7 +341,18 @@
   - 지형 데이터 교체 후 NPC, Spawn_TownCenter, YggdrasilPortal, 남긴 집 높이를 새 지형에 맞춤
   - 방향광 설정과 Global Volume 프로필을 새 마을 것으로, 점/스팟 조명은 Map/VillageLights 로. 예전 방향광 아래 스팟 조명은 끔
   - 상인 모델(상인.fbx)은 NPC_Merchant 와 겹쳐 넣지 않음
-  - 실행 후 Terrain (1) NavMeshSurface Bake, Ctrl+S 필요 (아직 실행 전)
+  - 실행 완료. 지형 콜라이더가 예전 데이터로 남는 문제가 있어 Scenes/Town/Town/New Terrain.asset 내용을 패키지 새 지형으로 덮어씀 (GUID 유지, Village Terrain.asset 은 이제 불필요)
+- 에디터 도구 PlayerHouseSwapper (메뉴 Yggdrasil/새 집 안 모델 예전 자리에 놓기)
+  - 새 집 안 모델 P_HOUSE_q 를 예전 house-p (1) 자리(위치/회전/크기)에 놓음. Spawn_House, HouseCameraPoint 그대로 사용
+  - 마을 교체 때 붙은 통째 박스 콜라이더와 NavMeshModifier 를 뗌
+  - 예전 부품마다 같은 자리 새 부품을 찾아(거리+크기) 어긋난 만큼 따라 옮김. 메쉬 콜라이더는 새 부품에 새 메쉬로, 문/창고/트리거/NavMeshSurface 는 P_HOUSE_q/예전집_상호작용 아래 빈 오브젝트로
+  - 씬 전체 참조 교체 후 예전 집은 끔. 상호작용 최종 조정은 김보민이 직접 수정
+- 에디터 도구 VillageHouseColliderFixer (메뉴 Yggdrasil/새 집 콜라이더 모양대로 바꾸기)
+  - 새 집의 통째 박스 콜라이더가 집보다 커서 길을 막아, 메쉬 자식마다 메쉬 콜라이더로 교체. village_* 는 걷기 금지도 뗌
+- 에디터 도구 BrokenMeshNavExcluder (메뉴 Yggdrasil/깨진 메쉬 길찾기에서 빼기)
+  - HOUSE_2_q, HOUSE_3_q 의 Cube.033 은 점 데이터가 깨져 NavMesh 굽기 때마다 경고. NavMeshModifier Ignore From Build 로 제외
+- 점검용 메뉴: Yggdrasil/상호작용 점검, 플레이어 발밑 확인, 플레이어 주변 막힘 확인 (씬 변경 없음)
+- 이동은 NavMesh 기반이라 지형/집 바꾸면 Terrain (1) NavMeshSurface 다시 Bake 필요
 
 ### 2026-12-03 (김보민) 멀티 안내 정식 UI, Memory 미해결 목록 정리 (Programming/UI 브랜치, 집 PC)
 - 멀티 안내(층 이동, 관전 중, 전원 사망)를 열쇠 알림과 같은 카드(KeyNoticeUI)로 표시
