@@ -19,7 +19,7 @@
 - [낮음] G 드롭 제외 대상
   - Prefab3D 가 없는 아이템이 13종 있다: 열쇠 8종, 초기화 주문서, 기본 단검 W-001-1, 기본 창 W-003-1 등.
   - 이 아이템들과 퀘스트 아이템(열쇠)을 G 드롭에서 어떻게 처리할지 정한다.
-- [낮음] 각인 결과 자동 저장 누락
+- [낮음] 각인 결과 자동 저장 누락 (해결, 12.03 확인: InscriptionMasterSystem 각인/초기화 성공 시, BlacksmithSystem 강화 결과 후 SaveSystem.Save 호출)
   - SaveSystem 헤더에는 "강화/각인 결과" 라고 적혀 있지만, 각인 쪽(InscriptionMasterSystem, RuneInscriptionSystem)에서는 Save 를 호출하지 않는다.
   - InscriptionMasterSystem 은 김보민 파일이므로 전달이 필요하다.
 - [높음] GameCore 프리팹 ItemDataRegistry 의 Localization Table Json 칸에 Assets/Planning/Localization.json 연결 필요 (11.30). 비어 있으면 빌드에서 아이템 이름이 영문으로 나온다.
@@ -278,7 +278,7 @@
   - 구현 현황 (2026-11-16)
     - 완료: 플레이어 분신 동기화, 파티 층 이동, 몬스터 동기화(피격, 사망, 막타 보상), 일시정지 대응, 사망/관전/부활, 플레이어 겹침 방지, 아이템 줍기 우선, 세트 둔화/기절 호스트 전달, G키 드롭 공유(테스트 전), 나가기/종료 저장과 호스트 종료 시 참가자 저장 후 타이틀 복귀(테스트 전), 보스 동기화(테스트 전)
     - 미구현: 빌드용 접속 화면(지금은 에디터 전용 테스트 런처), 참가 조건(호스트가 마을일 때만)과 거절 안내, 참가자 집 안 시작, 열쇠 파티 공유, 달란 주머니(후순위), 인원별 몬스터 보정
-    - 대기: 갑옷 색 구분(모델 머티리얼 분리 필요), 안내 문구 정식 UI(김보민)
+    - 대기: 갑옷 색 구분(모델 머티리얼 분리 필요), 안내 문구 정식 UI(김보민, 12.03 완료: KeyNoticeUI 카드)
     - 구현하지 않음: 자원 노드 동기화. 각 PC 에서 따로 동작하는 그대로 둔다 (2026-11-16 결정).
   - 기술
     - 분신 방식이다(2026-11-11 결정). 실제 캐릭터는 각자 PC 의 씬 Player 를 그대로 쓰고, 상대 화면용 분신(NetworkPlayerAvatar)만 네트워크로 생성한다. NetworkCharacterController 는 쓰지 않는다.
@@ -353,6 +353,7 @@
   - HOUSE_2_q, HOUSE_3_q 의 Cube.033 은 점 데이터가 깨져 NavMesh 굽기 때마다 경고. NavMeshModifier Ignore From Build 로 제외
 - 점검용 메뉴: Yggdrasil/상호작용 점검, 플레이어 발밑 확인, 플레이어 주변 막힘 확인 (씬 변경 없음)
 - 이동은 NavMesh 기반이라 지형/집 바꾸면 Terrain (1) NavMeshSurface 다시 Bake 필요
+- 참고: MinimapUI, TownMapUI 는 코드만 있고 실제 씬(Town, Floor)에는 붙어 있지 않음 (TestScenes/SampleScene 에만 있음)
 
 ### 2026-12-03 (김보민) 멀티 안내 정식 UI, Memory 미해결 목록 정리 (Programming/UI 브랜치, 집 PC)
 - 멀티 안내(층 이동, 관전 중, 전원 사망)를 열쇠 알림과 같은 카드(KeyNoticeUI)로 표시

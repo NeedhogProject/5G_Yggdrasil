@@ -858,7 +858,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a14716dec7887a84e84874f80da7ff54, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseDoorInteractable
-  targetPoint: {fileID: 0}
+  targetPoint: {fileID: 269986417}
   bEntersHouse: 1
   hintObject: {fileID: 0}
   highlightObjects: []
