@@ -104,7 +104,7 @@ public class EnemyAI : MonoBehaviour
         // 위험: 네트워크 생성은 원점에서 만들어진 뒤 자리로 옮겨져서 Awake 에서 잰 위치는 (0,0,0), 그대로 두면 모든 몬스터가 1층 포탈 주변에 몰림
         _vSpawnPosition = transform.position;
 
-        _row = GameTables.GetMonster(gameObject.name.Replace("(Clone)", "").Trim());
+        _row = GameTables.GetMonster(GameTables.ToMonsterId(gameObject.name));
         if (_row == null)
         {
             Debug.LogError("[EnemyAI] " + gameObject.name + " 의 Monster 테이블 행이 없어 AI 를 끕니다. Tables/Monster.xlsx 의 Id 를 프리팹 이름과 맞추세요.");

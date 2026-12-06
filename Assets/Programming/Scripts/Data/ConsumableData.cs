@@ -25,11 +25,27 @@ public enum ConsumableType
 [CreateAssetMenu(fileName = "NewConsumable", menuName = "Yggdrasil/Items/ConsumableData")]
 public class ConsumableData : ItemData
 {
-    private ConsumableRow Row => GameTables.GetConsumable(name);
+    [System.NonSerialized] private ConsumableRow cachedRow = null;
+    [System.NonSerialized] private int nCachedVersion = -1;   // 테이블 버전이 바뀌면 다시 찾음
+    private static readonly ConsumableRow EMPTY_ROW = new ConsumableRow();   // 행이 없을 때 기본값
 
+    // 테이블 행 (없으면 null)
+    private ConsumableRow FindRow()
+    {
+        if (nCachedVersion != GameTables.TableVersion)
+        {
+            cachedRow = GameTables.GetConsumable(name);
+            nCachedVersion = GameTables.TableVersion;
+        }
+        return cachedRow;
+    }
+
+    private ConsumableRow Row => FindRow() ?? EMPTY_ROW;
+
+    // 행이 없으면 null 을 넘겨 ItemData 가 인스펙터 값을 쓰게 한다
     protected override ItemRow GetTableRow()
     {
-        return Row;
+        return FindRow();
     }
 
     protected override ItemType GetFixedItemType()
