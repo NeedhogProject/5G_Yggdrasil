@@ -48,6 +48,15 @@ public class ResourceRowUI : MonoBehaviour, IPointerClickHandler
         SetSelected(false);
     }
 
+    // 화면에 나타날 때마다 실제 보유 수량으로 다시 채움 (씬에 적힌 예시 숫자가 보이지 않게)
+    private void OnEnable()
+    {
+        if (InscriptionMasterSystem.Instance != null)
+        {
+            InscriptionMasterSystem.Instance.RefreshResourceCounts();
+        }
+    }
+
     // 보유 수량 표시
     public void SetCount(int owned)
     {

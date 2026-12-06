@@ -29,11 +29,27 @@ public class ArmorData : ItemData
     // ─────────────────────── 방어구 기본 스펙 ───────────────────────
     // 부위, 방어력, 최대 체력, 기본 각인은 Tables/Armor.xlsx 에서 관리 (ID 는 에셋 이름)
 
-    private ArmorRow Row => GameTables.GetArmor(name);
+    [System.NonSerialized] private ArmorRow cachedRow = null;
+    [System.NonSerialized] private int nCachedVersion = -1;   // 테이블 버전이 바뀌면 다시 찾음
+    private static readonly ArmorRow EMPTY_ROW = new ArmorRow();   // 행이 없을 때 기본값
 
+    // 테이블 행 (없으면 null)
+    private ArmorRow FindRow()
+    {
+        if (nCachedVersion != GameTables.TableVersion)
+        {
+            cachedRow = GameTables.GetArmor(name);
+            nCachedVersion = GameTables.TableVersion;
+        }
+        return cachedRow;
+    }
+
+    private ArmorRow Row => FindRow() ?? EMPTY_ROW;
+
+    // 행이 없으면 null 을 넘겨 ItemData 가 인스펙터 값을 쓰게 한다
     protected override ItemRow GetTableRow()
     {
-        return Row;
+        return FindRow();
     }
 
     protected override ItemType GetFixedItemType()

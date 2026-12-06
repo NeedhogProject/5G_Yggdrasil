@@ -329,6 +329,18 @@
 
 ## 작업 기록 (최신순)
 
+### 2026-12-06 (정건희) 테이블 조회 정리 (Programming/GamePlay 브랜치, Claude 작업)
+- 아이템 데이터 8종(WeaponData, ArmorData, ConsumableData, RelicData, ResourceData, FloorKeyData, EnhanceMaterialData, SellableData)이 테이블 행을 에셋마다 1번만 찾아 저장
+  - 기존에는 프로퍼티를 읽을 때마다 name 문자열 생성과 딕셔너리 조회가 반복됨
+  - GameTables.TableVersion 추가: Load, Unload 때 증가하고 값이 바뀌면 저장한 행을 다시 찾음 (엑셀 재변환 후에도 반영)
+- GetWeapon 등 8개 조회 함수가 행이 없을 때 빈 행 대신 null 반환 (에러 로그는 기존처럼 ID 마다 1번)
+  - 행이 없으면 ItemData 공통 값(이름, 설명, 등급, 크기, 가격, 스택)은 인스펙터 값 사용. 기존에는 빈 행이 반환돼 이름이 빈 칸, 가격과 크기가 0 이었음
+  - 분류별 수치(공격력, 방어력 등)는 SO 에 필드가 없어 행이 없으면 기본값 (기존과 같음)
+- GameTables.ToMonsterId 추가: 오브젝트 이름에서 (Clone) 과 씬 복제 번호 " (3)" 을 지워 Monster 행 조회 (EnemyBase.GrantGold, EnemyAI.Start)
+  - 씬에서 Ctrl+D 로 복제한 몬스터가 행을 못 찾아 AI 가 꺼지던 문제 방지, 프리팹 수정 불필요
+- 확인: 컴파일 에러 0, 이름 6종 Id 추출과 행 조회 정상, 무기 W-001-1-1 값과 캐시 재사용, Unload 후 재조회, 행 없는 임시 무기/방어구 에셋의 인스펙터 이름과 가격 사용, Title 씬 플레이 시 에러 0
+- 미확인: 던전 씬 몬스터 스폰과 멀티 상황 플레이
+
 ### 2026-12-03 (정건희) 몬스터 드롭 테이블 전환 (Programming/GamePlay 브랜치, Claude 작업)
 - 아이템 드롭(LootTable), 자원 드롭(ResourceDropEnemy), 달란(EnemyBase) 값을 프리팹에서 테이블로 옮김
   - Monster.xlsx 에 DropGroup, nMinDrop, nMaxDrop, nGoldMin, nGoldMax, fGoldChance(%) 열 추가

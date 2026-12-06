@@ -24,11 +24,27 @@ public enum KeyDirection
 [CreateAssetMenu(fileName = "NewFloorKey", menuName = "Yggdrasil/Items/FloorKeyData")]
 public class FloorKeyData : ItemData
 {
-    private FloorKeyRow Row => GameTables.GetFloorKey(name);
+    [System.NonSerialized] private FloorKeyRow cachedRow = null;
+    [System.NonSerialized] private int nCachedVersion = -1;   // 테이블 버전이 바뀌면 다시 찾음
+    private static readonly FloorKeyRow EMPTY_ROW = new FloorKeyRow();   // 행이 없을 때 기본값
 
+    // 테이블 행 (없으면 null)
+    private FloorKeyRow FindRow()
+    {
+        if (nCachedVersion != GameTables.TableVersion)
+        {
+            cachedRow = GameTables.GetFloorKey(name);
+            nCachedVersion = GameTables.TableVersion;
+        }
+        return cachedRow;
+    }
+
+    private FloorKeyRow Row => FindRow() ?? EMPTY_ROW;
+
+    // 행이 없으면 null 을 넘겨 ItemData 가 인스펙터 값을 쓰게 한다
     protected override ItemRow GetTableRow()
     {
-        return Row;
+        return FindRow();
     }
 
     protected override ItemType GetFixedItemType()

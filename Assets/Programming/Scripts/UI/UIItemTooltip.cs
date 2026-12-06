@@ -76,6 +76,9 @@ public class UIItemTooltip : MonoBehaviour
     private RectTransform _tooltipRect;
     private ItemData _currentItem;
 
+    // 툴팁 바탕 정렬 순서 (NPC 창 버튼 50 보다 위)
+    private const int TOOLTIP_BACK_ORDER = 80;
+
     // 미감정 유물 효과 대신 표시할 문구
     private const string UNIDENTIFIED_TEXT = "미확인 유물\n감정이 필요합니다.";
 
@@ -105,6 +108,15 @@ public class UIItemTooltip : MonoBehaviour
         }
         raycastBlocker.blocksRaycasts = false;
         raycastBlocker.interactable = false;
+
+        // 툴팁 바탕이 NPC 창 버튼(나가기 등)보다 위에 그려지게 정렬 순서를 올림 (테두리 90, 글자 111 보다는 아래)
+        Canvas panelCanvas = tooltipPanel.GetComponent<Canvas>();
+        if (panelCanvas == null)
+        {
+            panelCanvas = tooltipPanel.AddComponent<Canvas>();
+        }
+        panelCanvas.overrideSorting = true;
+        panelCanvas.sortingOrder = TOOLTIP_BACK_ORDER;
 
         EnsureLayoutParts();
 

@@ -237,7 +237,7 @@ public class EnemyBase : MonoBehaviour
         {
             return;
         }
-        MonsterRow row = GameTables.GetMonster(gameObject.name.Replace("(Clone)", "").Trim());
+        MonsterRow row = GameTables.GetMonster(GameTables.ToMonsterId(gameObject.name));
         if (row == null || row.nGoldMax <= 0)
         {
             return;

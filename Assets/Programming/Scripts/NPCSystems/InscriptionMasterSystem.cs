@@ -179,6 +179,10 @@ public class InscriptionMasterSystem : MonoBehaviour
             resetView.SetActive(false);
         }
 
+        // 보유 수량을 가장 먼저 채움 (뒤 단계에서 문제가 생겨도 예전 값이 남지 않게)
+        _selectedElement = RuneElement.Fire;
+        UpdateResourceRows();
+
         RefreshArmorList();
 
         _selectedArmor = null;
@@ -214,6 +218,8 @@ public class InscriptionMasterSystem : MonoBehaviour
         {
             resetView.SetActive(true);
         }
+
+        UpdateResourceRows();
 
         RefreshArmorList();
 
@@ -440,6 +446,12 @@ public class InscriptionMasterSystem : MonoBehaviour
         _selectedElement = element;
         UpdateResourceRows();
         UpdateInscribePreview();
+    }
+
+    // 자원 목록 줄이 화면에 나타날 때 ResourceRowUI 가 호출 (보유 수량 다시 채움)
+    public void RefreshResourceCounts()
+    {
+        UpdateResourceRows();
     }
 
     // 자원 목록 줄들의 보유 수량 + 선택 강조 갱신
