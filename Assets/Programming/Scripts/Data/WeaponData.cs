@@ -32,11 +32,27 @@ public class WeaponData : ItemData
     // ─────────────────────── 무기 기본 스펙 ───────────────────────
     // 무기 종류, 등급, 전투 수치는 Tables/Weapon.xlsx 에서 관리 (ID 는 에셋 이름)
 
-    private WeaponRow Row => GameTables.GetWeapon(name);
+    [System.NonSerialized] private WeaponRow cachedRow = null;
+    [System.NonSerialized] private int nCachedVersion = -1;   // 테이블 버전이 바뀌면 다시 찾음
+    private static readonly WeaponRow EMPTY_ROW = new WeaponRow();   // 행이 없을 때 기본값
 
+    // 테이블 행 (없으면 null)
+    private WeaponRow FindRow()
+    {
+        if (nCachedVersion != GameTables.TableVersion)
+        {
+            cachedRow = GameTables.GetWeapon(name);
+            nCachedVersion = GameTables.TableVersion;
+        }
+        return cachedRow;
+    }
+
+    private WeaponRow Row => FindRow() ?? EMPTY_ROW;
+
+    // 행이 없으면 null 을 넘겨 ItemData 가 인스펙터 값을 쓰게 한다
     protected override ItemRow GetTableRow()
     {
-        return Row;
+        return FindRow();
     }
 
     protected override ItemType GetFixedItemType()

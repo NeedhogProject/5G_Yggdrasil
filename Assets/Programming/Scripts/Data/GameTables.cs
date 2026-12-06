@@ -45,6 +45,9 @@ public static class GameTables
     private static Dictionary<string, List<DropRow>> dropGroups = null;   // 드롭 그룹별 항목
     private static bool bLoadAttempted = false;   // 실패 시 매 조회마다 재시도 방지
 
+    // 테이블을 다시 읽을 때마다 증가 (아이템 에셋의 행 캐시 갱신용)
+    public static int TableVersion { get; private set; } = 0;
+
     // 없는 ID 경고는 ID 마다 1번만
     private static readonly HashSet<string> reportedMissing = new HashSet<string>();
 
@@ -139,6 +142,7 @@ public static class GameTables
         }
 
         reportedMissing.Clear();
+        TableVersion++;
     }
 
     // 에디터에서 변환 직후 다시 읽게 한다
@@ -162,6 +166,7 @@ public static class GameTables
         monsterRows = null;
         dropGroups = null;
         bLoadAttempted = false;
+        TableVersion++;
     }
 
     public static WeaponRow GetWeapon(string _id)
@@ -173,7 +178,7 @@ public static class GameTables
             return row;
         }
         ReportMissing("Weapon", _id);
-        return new WeaponRow();
+        return null;
     }
 
     public static ArmorRow GetArmor(string _id)
@@ -185,7 +190,7 @@ public static class GameTables
             return row;
         }
         ReportMissing("Armor", _id);
-        return new ArmorRow();
+        return null;
     }
 
     public static ConsumableRow GetConsumable(string _id)
@@ -197,7 +202,7 @@ public static class GameTables
             return row;
         }
         ReportMissing("Consumable", _id);
-        return new ConsumableRow();
+        return null;
     }
 
     public static RelicRow GetRelic(string _id)
@@ -209,7 +214,7 @@ public static class GameTables
             return row;
         }
         ReportMissing("Relic", _id);
-        return new RelicRow();
+        return null;
     }
 
     public static ResourceRow GetResource(string _id)
@@ -221,7 +226,7 @@ public static class GameTables
             return row;
         }
         ReportMissing("Resource", _id);
-        return new ResourceRow();
+        return null;
     }
 
     public static FloorKeyRow GetFloorKey(string _id)
@@ -233,7 +238,7 @@ public static class GameTables
             return row;
         }
         ReportMissing("FloorKey", _id);
-        return new FloorKeyRow();
+        return null;
     }
 
     public static EnhanceMaterialRow GetEnhanceMaterial(string _id)
@@ -245,7 +250,7 @@ public static class GameTables
             return row;
         }
         ReportMissing("EnhanceMaterial", _id);
-        return new EnhanceMaterialRow();
+        return null;
     }
 
     public static SellableRow GetSellable(string _id)
@@ -257,7 +262,7 @@ public static class GameTables
             return row;
         }
         ReportMissing("Sellable", _id);
-        return new SellableRow();
+        return null;
     }
 
     // 아이템 한글 테이블 (ItemDataRegistry.Awake 에서 Load 다음에 호출)
@@ -344,6 +349,22 @@ public static class GameTables
         }
         ReportMissing("Monster", _id);
         return null;
+    }
+
+    // 오브젝트 이름에서 몬스터 Id 추출 ("(Clone)" 과 씬 복제 번호 " (1)" 제거)
+    public static string ToMonsterId(string _strObjectName)
+    {
+        string strId = _strObjectName.Replace("(Clone)", "").Trim();
+        int nOpen = strId.LastIndexOf(" (");
+        if (nOpen > 0 && strId.EndsWith(")") == true)
+        {
+            int nNumber = 0;
+            if (int.TryParse(strId.Substring(nOpen + 2, strId.Length - nOpen - 3), out nNumber) == true)
+            {
+                strId = strId.Substring(0, nOpen).Trim();
+            }
+        }
+        return strId;
     }
 
     // 드롭 테이블 (ItemDataRegistry.Awake 에서 LoadMonster 다음에 호출)

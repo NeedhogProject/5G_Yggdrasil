@@ -25,11 +25,27 @@ public enum ResourceType
 [CreateAssetMenu(fileName = "NewResource", menuName = "Yggdrasil/Items/ResourceData")]
 public class ResourceData : ItemData
 {
-    private ResourceRow Row => GameTables.GetResource(name);
+    [System.NonSerialized] private ResourceRow cachedRow = null;
+    [System.NonSerialized] private int nCachedVersion = -1;   // 테이블 버전이 바뀌면 다시 찾음
+    private static readonly ResourceRow EMPTY_ROW = new ResourceRow();   // 행이 없을 때 기본값
 
+    // 테이블 행 (없으면 null)
+    private ResourceRow FindRow()
+    {
+        if (nCachedVersion != GameTables.TableVersion)
+        {
+            cachedRow = GameTables.GetResource(name);
+            nCachedVersion = GameTables.TableVersion;
+        }
+        return cachedRow;
+    }
+
+    private ResourceRow Row => FindRow() ?? EMPTY_ROW;
+
+    // 행이 없으면 null 을 넘겨 ItemData 가 인스펙터 값을 쓰게 한다
     protected override ItemRow GetTableRow()
     {
-        return Row;
+        return FindRow();
     }
 
     protected override ItemType GetFixedItemType()
