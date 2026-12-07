@@ -130,6 +130,12 @@ public class BossHead : EnemyBase
         }
     }
 
+    // 공격력 설정 (BossNidhogg 가 Boss 테이블 적용 시 호출, 3층 배율 적용 전 값)
+    public void SetAttackPower(float _fAttackPower)
+    {
+        attackPower = _fAttackPower;
+    }
+
     // 체력 설정 (BossNidhogg 가 시작 시 호출)
     public void InitHealth(float _fHealth)
     {
@@ -508,7 +514,7 @@ public class BossHead : EnemyBase
 
         if (Boss.bRightProjectileHit == true)
         {
-            DamagePlayerInRadius(_vTarget, Boss.fieldRadius, Boss.fRightProjectileDamage);
+            DamagePlayerInRadius(_vTarget, Boss.fieldRadius, attackPower);
         }
 
         if (_bMoveSlow == true)
