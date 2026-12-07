@@ -65,6 +65,9 @@ public class EnemySpawner : MonoBehaviour
         GameObject playerObj = GameObject.FindWithTag("Player");
         if (playerObj != null) _player = playerObj.transform;
 
+        // 목록이 비어 있으면 씬의 SpawnPoint 를 자동으로 모은다
+        CollectSceneSpawnPoints();
+
         // 열쇠 소유 적 선정 (랜덤 스폰 포인트 keyEnemyCount 개 선택)
         SelectKeySpawnPoints();
     }
@@ -78,6 +81,33 @@ public class EnemySpawner : MonoBehaviour
         _checkTimer = checkInterval;
 
         CheckSpawnPoints();
+    }
+
+    // 스폰 포인트 목록의 빈 칸을 지우고, 하나도 없으면 씬에서 찾아 등록 (김보민 12.07)
+    // DungeonCore 프리팹 목록이 빈 칸 1개뿐이라 씬마다 등록하지 않으면 몬스터가 안 나오던 문제
+    private void CollectSceneSpawnPoints()
+    {
+        for (int i = spawnPoints.Count - 1; i >= 0; i--)
+        {
+            if (spawnPoints[i] == null)
+            {
+                spawnPoints.RemoveAt(i);
+            }
+        }
+        if (spawnPoints.Count > 0)
+        {
+            return;
+        }
+
+        SpawnPoint[] found = FindObjectsByType<SpawnPoint>(FindObjectsSortMode.None);
+        for (int i = 0; i < found.Length; i++)
+        {
+            if (found[i].gameObject.scene == gameObject.scene)
+            {
+                spawnPoints.Add(found[i]);
+            }
+        }
+        Debug.Log("[EnemySpawner] 씬 스폰 포인트 자동 등록: " + spawnPoints.Count + "개");
     }
 
     // ─────────────────────── 스폰 포인트 체크 ───────────────────────

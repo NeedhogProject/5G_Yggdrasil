@@ -338,6 +338,11 @@
 - 1층 맵 교체: 아트 stage1 패키지에서 없는 에셋만 추가(stage1.unity, Stage1 Terrain.asset 새 GUID, Global Volume Profile_V, 재질 2, Plane.001 프리팹, NewLayer 16 갱신). Floor1MapReplacer (1층 맵 교체) 가 Map 배경 교체, Terrain 오브젝트 유지하고 지형 설정 복사, 바위/나무/울타리는 Ground 레이어 + 걷기 금지 + 상자 콜라이더, 스폰/줄기/포탈 높이 맞춤
 - 그 외: FloorMapScaler (층 맵 크기 조절 창), SpawnPointSpreader (스폰 포인트 NavMesh 위 고르게 배치), TitleCameraRotator (타이틀 대기 중 카메라 y축 회전, 타이틀 씬 오브젝트에 붙임, 씬 끝나면 카메라 원위치)
 - 확인: 각 도구는 Unity 에서 실행 결과 확인 필요 (작성만 완료)
+- (오후) 몬스터 스폰 안 되던 문제: DungeonCore 프리팹 EnemySpawner.spawnPoints 가 빈 칸 1개뿐이고 씬마다 등록이 없었음. EnemySpawner.CollectSceneSpawnPoints 추가 (빈 칸 제거, 비어 있으면 같은 씬 SpawnPoint 자동 등록). 정건희 파일, 김보민 수정 주석 표시
+- (오후) CameraFollow 에 useRotation/rotation 추가 (기본 꺼짐, 켜면 따라가는 동안 각도 고정). 3층은 X 56.02 로 쓸 예정. SceneCameraAngle 은 쓰지 않음
+- (오후) FloorMapScaler: 지형은 Transform 크기로 안 줄어서 TerrainData.size 도 배율 적용 (처음 한 번 "원래이름_씬이름" 복사본 생성, 2층은 New Terrain 4_Floor_2), 점/스팟 조명 범위도 배율 적용. 2층은 NavMeshBaker 와 Terrain 의 NavMeshSurface 가 겹쳐 있어 Terrain 쪽을 끄기로 함
+- (오후) 몬스터: MonsterSizeWindow (몬스터 크기 조절 창, 프리팹 루트 크기), EnemySpawnAppear + EnemySpawnAppearAdder (등장 시 모델만 0 에서 커지며 튀어 오름, 이펙트 칸 선택)
+- (오후) 새 UI 이미지: NewUIImageApplier (새 UI 이미지 적용 12.07). InventorySlot 에서 UI_슬롯칸, Close_ 에서 UI_X버튼, 타이틀 텍스트 에서 UI_ 타이틀로고, 인벤토리 에서 UI_인벤창, 확인 팝업 UI_상점창 에서 UI_ 구매,판매컨펌창, 공격 유물 4종 아이콘. UI_창 은 쓸 곳 미정
 
 ### 2026-12-07 (정건희) 멀티 도착 위치 겹침과 검은 화면 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 2인 빌드 접속 확인: 방 코드 생성과 접속, 호스트가 던전이면 참가 거절과 "호스트가 마을에 있지 않음" 안내, 참가자 집 안 시작, 저장 없는 참가자 새 캐릭터 자동 저장, 참가자 나가기 시 저장과 호스트 계속 플레이, 호스트 종료 시 참가자 타이틀 복귀
