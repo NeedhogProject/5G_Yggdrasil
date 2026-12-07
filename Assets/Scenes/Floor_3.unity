@@ -73094,6 +73094,11 @@ MonoBehaviour:
   sanityScreenTintMinAlpha: 0.05
   sanityScreenTintBlinkSpeed: 0.6
   sanityScreenTintSpeed: 2.5
+  sanityWobbleStrength: 1
+  sanityWobbleSpeed: 1
+  sanityLensWobble: 1
+  sanityLensAmount: 0.35
+  sanityChromaAmount: 0.6
   setEffectSlots: []
   soulOffset: {x: 0, y: 6}
   soulFontSize: 22

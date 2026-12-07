@@ -24798,7 +24798,7 @@ GameObject:
   - component: {fileID: 438454927}
   - component: {fileID: 438454928}
   m_Layer: 0
-  m_Name: Stem_East
+  m_Name: Stem_North
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24816,7 +24816,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 2
+  direction: 0
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -33357,7 +33357,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8290799379874735164, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_Name
-      value: stem_South
+      value: Stem_North
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -33423,7 +33423,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 1
+  direction: 0
   stemMode: 2
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -37800,7 +37800,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8290799379874735164, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_Name
-      value: stem_West
+      value: Stem_East
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -37866,7 +37866,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 3
+  direction: 2
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -50846,7 +50846,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8290799379874735164, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_Name
-      value: stem_North
+      value: Stem_South
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -50912,7 +50912,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 0
+  direction: 1
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -62935,7 +62935,7 @@ GameObject:
   - component: {fileID: 1111969510}
   - component: {fileID: 1111969511}
   m_Layer: 0
-  m_Name: Stem_South
+  m_Name: Stem_East
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62953,7 +62953,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 1
+  direction: 2
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -80835,7 +80835,7 @@ GameObject:
   - component: {fileID: 1427161261}
   - component: {fileID: 1427161262}
   m_Layer: 0
-  m_Name: Stem_North
+  m_Name: Stem_West
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80853,7 +80853,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 0
+  direction: 3
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -89247,6 +89247,11 @@ MonoBehaviour:
   sanityScreenTintMinAlpha: 0.05
   sanityScreenTintBlinkSpeed: 0.6
   sanityScreenTintSpeed: 2.5
+  sanityWobbleStrength: 1
+  sanityWobbleSpeed: 1
+  sanityLensWobble: 1
+  sanityLensAmount: 0.35
+  sanityChromaAmount: 0.6
   setEffectSlots: []
   soulOffset: {x: 0, y: 6}
   soulFontSize: 22
@@ -91498,7 +91503,7 @@ GameObject:
   - component: {fileID: 1634212611}
   - component: {fileID: 1634212612}
   m_Layer: 0
-  m_Name: Stem_West
+  m_Name: Stem_South
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -91516,7 +91521,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 3
+  direction: 1
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -125505,7 +125510,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8290799379874735164, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_Name
-      value: stem_East
+      value: Stem_West
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -125571,7 +125576,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 2
+  direction: 3
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
