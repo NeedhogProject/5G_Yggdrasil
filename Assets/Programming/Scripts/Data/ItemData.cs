@@ -131,7 +131,7 @@ public class ItemData : ScriptableObject
     /// <summary>itemIcon — InventorySlot, EquipmentSlotUI, UIItemTooltip 호환용</summary>
     public Sprite     itemIcon        => _icon;
 
-    /// <summary>itemPrefab — InventorySystem.DropItem() 호환용</summary>
+    /// <summary>itemPrefab — G키 드롭 바닥 생성용 (InventorySystem.FindDropPrefab)</summary>
     public GameObject itemPrefab      => _prefab3D;
 
     /// <summary>itemSize — InventorySlot.CanPlaceItem() 호환용</summary>

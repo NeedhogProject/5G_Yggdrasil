@@ -18,7 +18,7 @@ using UnityEngine.InputSystem;
 /// 6. 플레이어가 다니는 모든 씬에 NavMesh 베이크 필수 (경로 탐색 이동)
 ///
 /// [싱글턴]
-/// InventorySystem.DropItem() 에서 PlayerController.Instance 로 위치 참조
+/// InventorySystem 의 G키 드롭(SpawnDroppedItem)에서 PlayerController.Instance 로 위치 참조
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(CapsuleCollider))]
