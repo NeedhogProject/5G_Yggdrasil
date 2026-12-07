@@ -32,12 +32,6 @@
 - [중간] 보스 가운데 머리 Die 상태에 클립이 없고 머리 animator 칸도 비어 있어 BossHeadDeathEffect Start Delay 는 0 (12.01). Die 클립이 들어오면 그 길이로 설정, endingDelay(5초)도 다시 확인.
 - [중간] 보스 가운데 머리 석화: 기본 MT_Petrification 의 Stone Texture 가 아직 비어 있고(돌 부분이 흰색), 만들어 둔 MT_Petrification_Main_Crown, Main_Tongue 이 BossTest 가운데 머리의 petrifyMaterialOverrides 에 연결되지 않았다. 좌우 머리는 MT_Petrification _Sub 로 정상 (배정우 전달, 12.01)
 - [낮음] Enemy_Earth 프리팹에 VFX_Head 소켓이 없다 (기절 이펙트가 루트 위치에 붙음, VFX 담당 전달)
-- [정리] 불필요한 코드
-  - InventorySystem.DropItem(ItemData) 는 호출하는 곳이 없다.
-  - UseConsumableByType / GetConsumableCount 는 퀵슬롯 수정 후 쓰이지 않는다.
-  - DropHoveredItem 의 제거 분기는 `RemoveItemAtSlot(owner)` 한 줄로 충분하다.
-  - UseItem 의 `playerEquipment?.` 는 가드 뒤라 `?.` 가 필요 없다.
-  - PlayerStats 의 비전투 15초 후 보호막 재충전과 PlayerCombat 의 세트 흡혈은 새 세트 에셋에 해당 수치가 없어 동작하지 않는다 (11.16).
 
 ### 김보민 (2026-10-19 수정 요청 전달, 12.03 확인 결과 전부 해결)
 - (해결) 모든 씬 InventorySystem 의 `droppedItemPrefab`: Town, Floor_1~3 모두 DroppedItem.prefab 연결됨
@@ -325,6 +319,15 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-07 (정건희) 안 쓰는 코드 정리 (Programming/GamePlay 브랜치, Claude 작업)
+- InventorySystem.DropItem(ItemData) 삭제 (호출하는 곳 없음, G키 드롭은 DropHoveredItem 사용)
+- DropHoveredItem: 인벤토리 제거 분기를 RemoveItemAtSlot(owner) 한 줄로 정리 (동작 같음)
+- UseItem: null 검사 뒤의 playerEquipment?. 4곳을 playerEquipment. 로 정리
+- DropItem 을 가리키던 주석 수정: ItemData.itemPrefab, PlayerController 헤더
+- 미해결 [정리] 항목 삭제. UseConsumableByType, GetConsumableCount 는 이미 삭제되어 있었고, 비전투 보호막 재충전은 11.27 에 제거, 세트 흡혈은 SetBonus 테이블 fLifeSteal 로 동작 중
+- 확인: 컴파일 에러 0, DropItem 참조 0
+- 미확인: G키 드롭(싱글, 2인), 우클릭 무기/방어구/유물 장착
 
 ### 2026-12-07 (정건희) 참가자 화면 몬스터 AI 상태 동기화 (Programming/GamePlay 브랜치, Claude 작업)
 - 문제: 참가자 PC 는 EnemyAI 가 꺼져 있어 CurrentState 가 Idle 에 멈춤. 상태를 읽는 EnemyAttackAnimator, EnemyAttackModelSwap, EnemyFacePlayer(김보민)가 참가자 화면에서 공격 모션, 공격 모델 교체, 몸 돌리기를 하지 않음
