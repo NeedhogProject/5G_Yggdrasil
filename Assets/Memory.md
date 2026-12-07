@@ -409,6 +409,9 @@
 - (저녁) 타이틀 카메라 분리: GameCore(Main Camera)는 DontDestroyOnLoad 라 타이틀 씬에서 고친 카메라 값이 마을까지 남았음. TitleCamera(타이틀 씬 전용 카메라, 켜져 있는 동안 다른 카메라 끔, secondsPerTurn 회전) + TitleCameraSplitter (타이틀 카메라 따로 만들기) 로 분리. 타이틀 화면은 TitleCamera 만 수정. TitleCameraRotator 는 이전 방식(시야각 복구 추가)
 - (저녁) 마우스 올리면 배경 페이드: HoverFadeImage (버튼에 붙임, 평소 투명, 올리면 페이드 인, 떼면 페이드 아웃). 타이틀 버튼 4개에 수동, NPC 대화 선택지 버튼은 HoverFadeAdder (NPC 대화 버튼에 마우스 페이드 붙이기)
 - (저녁) Floor_1.unity 병합 충돌: 원격 Programming/UI 의 Floor_1 변경(테스트 Sphere, Map (1) 정리)보다 이 PC 의 새 1층 맵 쪽을 선택
+- (밤) 플레이어 동작: 새 걷기(Walk.fbx), 달리기(Run.fbx) 내용 교체 + PlayerAnimRefresher (동작 구간을 새 파일 길이로). 데스모션, 달리기 2 는 기존 파일과 동일. MainCharacter rigging.fbx 새 버전은 원격에 이미 반영됨
+- (밤) 무기별 동작 (정건희 요청: 걷기/뛰기/공격/대기 무기별, 피격과 죽음 공통): 에셋 Kevin Iglesias Human Melee Animations FREE 추가. WeaponAnimLinker (무기별 플레이어 동작 연결) 로 Player_Dagger(1H), Player_Sword(2H), Player_Spear(Polearm) 오버라이드의 Idle/Attack/Run 연결, 뛰기는 세 무기 공통 Run01_Forward, 걷기는 기본 Walk
+- (밤) 용량 정리 도구 StorageCleanup (저장소 용량 정리 12.07 정건희 요청) 작성: UI 중복 이미지, 마을 지형 중복(Village Terrain 삭제, New Terrain 사용), stage2/SampleScene, TMP 예제 폴더(쓰는 폰트만 Programming/UI/Fonts 로 이동)
 
 ### 2026-12-07 (정건희) 멀티 도착 위치 겹침과 검은 화면 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 2인 빌드 접속 확인: 방 코드 생성과 접속, 호스트가 던전이면 참가 거절과 "호스트가 마을에 있지 않음" 안내, 참가자 집 안 시작, 저장 없는 참가자 새 캐릭터 자동 저장, 참가자 나가기 시 저장과 호스트 계속 플레이, 호스트 종료 시 참가자 타이틀 복귀
