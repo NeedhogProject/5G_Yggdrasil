@@ -1,23 +1,48 @@
 /*
  * HealthBarBillboard.cs
- * ¿ùµå °ø°£ Ã¼·Â¹Ù°¡ Ç×»ó Ä«¸Ş¶ó¸¦ ¹Ù¶óº¸µµ·Ï È¸Àü
- * Àû ¸Ó¸® À§ HPBar Canvas ¿¡ ºÎÂø
- * ´ã´ç: ±èº¸¹Î
+ * ì›”ë“œ ê³µê°„ ì²´ë ¥ë°”ê°€ í•­ìƒ ì¹´ë©”ë¼ë¥¼ ë°”ë¼ë³´ë„ë¡ íšŒì „
+ * ì  ë¨¸ë¦¬ ìœ„ HPBar Canvas ì— ë¶€ì°©
+ * ëª¬ìŠ¤í„° í¬ê¸°ë¥¼ ì¤„ì—¬ë„ ì²´ë ¥ë°”ëŠ” ì›ë˜ í¬ê¸° ìœ ì§€ (12.07)
+ * ë‹´ë‹¹: ê¹€ë³´ë¯¼
  */
 
 using UnityEngine;
 
 public class HealthBarBillboard : MonoBehaviour
 {
-    // ¹Ù¶óº¼ Ä«¸Ş¶ó (ºñ¿ì¸é ¸ŞÀÎ Ä«¸Ş¶ó ÀÚµ¿ »ç¿ë)
+    [Header("í¬ê¸° ìœ ì§€")]
+    // ëª¬ìŠ¤í„° í¬ê¸°(ë£¨íŠ¸ Scale)ì™€ ìƒê´€ì—†ì´ ì²´ë ¥ë°”ë¥¼ ì›ë˜ í¬ê¸°ë¡œ ìœ ì§€
+    [SerializeField] private bool keepOriginalSize = true;
+
+    // ë°”ë¼ë³¼ ì¹´ë©”ë¼ (ì—†ìœ¼ë©´ ë©”ì¸ ì¹´ë©”ë¼ ìë™ ì‚¬ìš©)
     private Camera _targetCamera;
 
     private void Start()
     {
         _targetCamera = Camera.main;
+        KeepSizeIgnoringMonsterScale();
     }
 
-    // Ä«¸Ş¶ó ÀÌµ¿/È¸ÀüÀÌ ¸ğµÎ ³¡³­ µÚ Á¤·ÄÇÏ±â À§ÇØ LateUpdate »ç¿ë
+    // ëª¬ìŠ¤í„° ë£¨íŠ¸ë¥¼ ì¤„ì¸ ë§Œí¼ ì²´ë ¥ë°”ë¥¼ ë˜ëŒë ¤ í‚¤ì›€ (ë£¨íŠ¸ Scale 1 ì¼ ë•Œì™€ ê°™ì€ í¬ê¸°)
+    private void KeepSizeIgnoringMonsterScale()
+    {
+        if (keepOriginalSize == false || transform.parent == null)
+        {
+            return;
+        }
+
+        Vector3 vParentScale = transform.parent.lossyScale;
+        // ìœ„í—˜: í¬ê¸°ê°€ 0 ì´ë©´ ë‚˜ëˆ—ì…ˆ ì˜¤ë¥˜ë¼ ê±´ë„ˆëœ€
+        if (Mathf.Approximately(vParentScale.x, 0f) == true || Mathf.Approximately(vParentScale.y, 0f) == true || Mathf.Approximately(vParentScale.z, 0f) == true)
+        {
+            return;
+        }
+
+        Vector3 vLocal = transform.localScale;
+        transform.localScale = new Vector3(vLocal.x / vParentScale.x, vLocal.y / vParentScale.y, vLocal.z / vParentScale.z);
+    }
+
+    // ì¹´ë©”ë¼ ì´ë™/íšŒì „ì´ ëª¨ë‘ ëë‚œ ë’¤ ê°±ì‹ í•˜ê¸° ìœ„í•´ LateUpdate ì‚¬ìš©
     private void LateUpdate()
     {
         if (_targetCamera == null)
@@ -29,7 +54,7 @@ public class HealthBarBillboard : MonoBehaviour
             }
         }
 
-        // Ä«¸Ş¶ó°¡ ¹Ù¶óº¸´Â ¹æÇâ°ú °°Àº ¹æÇâÀ» º¸°Ô ÇØ¼­ È­¸é¿¡ Á¤¸éÀ¸·Î º¸ÀÌ°Ô ÇÔ
+        // ì¹´ë©”ë¼ê°€ ë°”ë¼ë³´ëŠ” ë°©í–¥ê³¼ ê°™ì€ ë°©í–¥ì„ ë³´ê²Œ í•´ì„œ í™”ë©´ì— í‰í‰í•˜ê²Œ ë³´ì´ê²Œ í•¨
         Vector3 cameraForward = _targetCamera.transform.forward;
         transform.forward = cameraForward;
     }

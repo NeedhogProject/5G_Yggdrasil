@@ -422,10 +422,29 @@
 - 그 외: FloorMapScaler (층 맵 크기 조절 창), SpawnPointSpreader (스폰 포인트 NavMesh 위 고르게 배치), TitleCameraRotator (타이틀 대기 중 카메라 y축 회전, 타이틀 씬 오브젝트에 붙임, 씬 끝나면 카메라 원위치)
 - 확인: 각 도구는 Unity 에서 실행 결과 확인 필요 (작성만 완료)
 - (오후) 몬스터 스폰 안 되던 문제: DungeonCore 프리팹 EnemySpawner.spawnPoints 가 빈 칸 1개뿐이고 씬마다 등록이 없었음. EnemySpawner.CollectSceneSpawnPoints 추가 (빈 칸 제거, 비어 있으면 같은 씬 SpawnPoint 자동 등록). 정건희 파일, 김보민 수정 주석 표시
-- (오후) CameraFollow 에 useRotation/rotation 추가 (기본 꺼짐, 켜면 따라가는 동안 각도 고정). 3층은 X 56.02 로 쓸 예정. SceneCameraAngle 은 쓰지 않음
+- (오후) CameraFollow 회전 칸 추가를 했다가 요청으로 원래 코드로 되돌림. 씬 전용 각도는 SceneCameraAngle (씬에 붙이면 그 씬에서만 메인 카메라 각도 변경, 나가면 복구)
 - (오후) FloorMapScaler: 지형은 Transform 크기로 안 줄어서 TerrainData.size 도 배율 적용 (처음 한 번 "원래이름_씬이름" 복사본 생성, 2층은 New Terrain 4_Floor_2), 점/스팟 조명 범위도 배율 적용. 2층은 NavMeshBaker 와 Terrain 의 NavMeshSurface 가 겹쳐 있어 Terrain 쪽을 끄기로 함
 - (오후) 몬스터: MonsterSizeWindow (몬스터 크기 조절 창, 프리팹 루트 크기), EnemySpawnAppear + EnemySpawnAppearAdder (등장 시 모델만 0 에서 커지며 튀어 오름, 이펙트 칸 선택)
 - (오후) 새 UI 이미지: NewUIImageApplier (새 UI 이미지 적용 12.07). InventorySlot 에서 UI_슬롯칸, Close_ 에서 UI_X버튼, 타이틀 텍스트 에서 UI_ 타이틀로고, 인벤토리 에서 UI_인벤창, 확인 팝업 UI_상점창 에서 UI_ 구매,판매컨펌창, 공격 유물 4종 아이콘. UI_창 은 쓸 곳 미정
+- (저녁) 타이틀 카메라 분리: GameCore(Main Camera)는 DontDestroyOnLoad 라 타이틀 씬에서 고친 카메라 값이 마을까지 남았음. TitleCamera(타이틀 씬 전용 카메라, 켜져 있는 동안 다른 카메라 끔, secondsPerTurn 회전) + TitleCameraSplitter (타이틀 카메라 따로 만들기) 로 분리. 타이틀 화면은 TitleCamera 만 수정. TitleCameraRotator 는 이전 방식(시야각 복구 추가)
+- (저녁) 마우스 올리면 배경 페이드: HoverFadeImage (버튼에 붙임, 평소 투명, 올리면 페이드 인, 떼면 페이드 아웃). 타이틀 버튼 4개에 수동, NPC 대화 선택지 버튼은 HoverFadeAdder (NPC 대화 버튼에 마우스 페이드 붙이기)
+- (저녁) Floor_1.unity 병합 충돌: 원격 Programming/UI 의 Floor_1 변경(테스트 Sphere, Map (1) 정리)보다 이 PC 의 새 1층 맵 쪽을 선택
+- (밤) 플레이어 동작: 새 걷기(Walk.fbx), 달리기(Run.fbx) 내용 교체 + PlayerAnimRefresher (동작 구간을 새 파일 길이로). 데스모션, 달리기 2 는 기존 파일과 동일. MainCharacter rigging.fbx 새 버전은 원격에 이미 반영됨
+- (밤) 무기별 동작 (정건희 요청: 걷기/뛰기/공격/대기 무기별, 피격과 죽음 공통): 에셋 Kevin Iglesias Human Melee Animations FREE 추가. WeaponAnimLinker (무기별 플레이어 동작 연결) 로 Player_Dagger(1H), Player_Sword(2H), Player_Spear(Polearm) 오버라이드의 Idle/Attack/Run 연결, 뛰기는 세 무기 공통 Run01_Forward, 걷기는 기본 Walk
+- (밤) 용량 정리 도구 StorageCleanup (저장소 용량 정리 12.07 정건희 요청) 작성: UI 중복 이미지, 마을 지형 중복(Village Terrain 삭제, New Terrain 사용), stage2/SampleScene, TMP 예제 폴더(쓰는 폰트만 Programming/UI/Fonts 로 이동)
+- (밤) 용량 정리 실행 결과: 대부분 원격에서 이미 정리됨(폰트는 Programming/UI/Fonts). Terrain (1) 프리팹 지형 충돌이 지워진 Village Terrain 을 가리키던 것을 New Terrain 으로 수정
+- (밤) EnemyAI: NavMesh 밖 몬스터를 6m 안 NavMesh 로 Warp, 실패 시 매 프레임 AI 쉼 + 경고 1회 (정건희 파일, 김보민 12.07 표시)
+- (밤) 2층 줄기 E 안내 안 뜨던 문제: 맵 축소 때 StemManager_Object 자식(StemConnector)이 SKIP 이름에 걸려 안 옮겨짐. FloorMapScaler 수정 + '줄기 상호작용 위치를 줄인 맵에 맞추기' 메뉴
+- (밤) 3층 박쥐 임시 제외: BatSpawnRemover (3층 박쥐 스폰을 거미로)
+- (밤) 게임 오버 화면이 Floor_1 에만 있어 2,3층 사망 시 안 뜸: GameOverPanelAdder (게임 오버 화면 모든 층에 넣기)
+- (밤) 층 카메라: Floor_3 만 시야각 47, Offset 등이 달랐음. FloorCameraSync (모든 층 카메라 값을 마을과 같게)
+- (밤) CoinFlipUI 연출 강화: 진짜 동전처럼 뒤집힘 + 튀어 오름(창 위쪽 넘지 않게, 기본 70), 뒤 빛, 성공 금빛 번쩍 + 금화 조각 터짐(창 안에서 튕김) + 펀치, 실패 붉은 번쩍 + 흔들림 + 회색 파편. 결과 글씨 '강화 성공!' 금색 / '강화 실패' 붉은 갈색, 테두리 없이 Bold + FaceDilate
+- (밤) 층 이동 중 몬스터 공격 멈춤: EnemyAI 가 씬 로딩 중(GameManager.IsSceneLoading 추가)이거나 확인창이 열려 있으면 공격 흐름을 끊고 대기 상태로 쉼. 취소하면 대기에서 다시 판정 (정건희 파일, 김보민 12.07 표시)
+- (밤) 3층 스폰 안 되던 문제: 3층 포인트 판정 거리가 6m 이고 일부는 바닥보다 10m 이상 높아 3D 거리로는 안 걸림. EnemySpawner 를 바닥 거리(높이 무시) + 최소 12m 로 판정, 생성 자리를 25m 안 NavMesh 바닥으로 내림 (정건희 파일, 김보민 12.07 표시)
+- (밤) 정신력 0 화면: 일정한 깜빡임에서 여러 물결을 겹친 불규칙한 출렁임으로 변경. 비네트가 부풀고 기울며 흔들림, 실행 중 만드는 Volume 으로 렌즈 일그러짐(볼록오목 교차) + 색 번짐. 인스펙터 '정신력 0 울렁임' 에서 세기/속도/렌즈/색 번짐 조절 (HUDManager)
+- (밤) 3층 몬스터가 생긴 직후 안 보이던 문제: 멀티 생성(Runner.Spawn)은 원점에서 먼저 만들어져 NavMeshAgent 가 원점에서 가장 가까운 NavMesh(3층은 맵 구석 약 53, 342)에 붙고 그쪽으로 끌려감. EnemySpawner 에서 생성 직후 agent.Warp(생성 자리) (정건희 파일, 김보민 12.07 표시)
+- (밤) 몬스터 체력바: 몬스터 루트 크기를 줄여도 체력바는 원래 크기(루트 1 기준) 유지. HealthBarBillboard 가 시작할 때 부모 크기만큼 되돌려 키움 (keepOriginalSize)
+- (밤) 3층 거미 아이템 안 떨어짐: 코드 문제 아님. Monster.json 의 Enemy_Normal(3_1) DropGroup 이 비었고 Drop.json 에 3층 그룹 없음. (달란은 정상 지급)
 
 ### 2026-12-07 (정건희) 멀티 도착 위치 겹침과 검은 화면 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 2인 빌드 접속 확인: 방 코드 생성과 접속, 호스트가 던전이면 참가 거절과 "호스트가 마을에 있지 않음" 안내, 참가자 집 안 시작, 저장 없는 참가자 새 캐릭터 자동 저장, 참가자 나가기 시 저장과 호스트 계속 플레이, 호스트 종료 시 참가자 타이틀 복귀

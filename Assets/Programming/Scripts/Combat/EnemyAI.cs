@@ -42,6 +42,8 @@ public class EnemyAI : MonoBehaviour
 
     // 기절 종료 후 경직 면역 (초)
     private const float STUN_END_HIT_IMMUNE = 2f;
+    private const float SNAP_RADIUS = 6f; // NavMesh 찾는 반경(m)
+    private bool _bOffMeshWarned = false; // NavMesh 밖 경고를 한 번만
     // 복귀 시작 후 플레이어 인식 불가 (초)
     private const float RETURN_IGNORE_TIME = 2f;
     // 추적 정지 거리 = 공격 사거리 x 비율 (몸이 닿기 전에 멈춤)
@@ -116,6 +118,9 @@ public class EnemyAI : MonoBehaviour
         // 플레이어 중심까지 파고들지 않도록 공격 사거리 안쪽에서 정지
         _agent.stoppingDistance = _row.fAttackRange * STOP_DISTANCE_RATIO;
 
+        // 스폰 자리가 NavMesh 에서 살짝 떠 있거나 묻혀 있으면 가장 가까운 NavMesh 로 옮김 (김보민 12.07)
+        SnapToNavMesh();
+
         TransitionTo(AIState.Spawn);
     }
 
@@ -134,6 +139,23 @@ public class EnemyAI : MonoBehaviour
         if (CurrentState == AIState.Dead)
         {
             return;
+        }
+
+        // 층 이동 중(확인창, 로딩)에는 공격과 추적을 멈추고 제자리 대기 (김보민 12.07)
+        if (IsFloorMoving() == true)
+        {
+            HoldForFloorMove();
+            return;
+        }
+
+        // NavMesh 밖이면 길찾기 명령이 전부 오류라서, 다시 올려 보고 안 되면 이번 프레임은 쉼 (김보민 12.07)
+        if (_agent.enabled == true && _agent.isOnNavMesh == false)
+        {
+            SnapToNavMesh();
+            if (_agent.isOnNavMesh == false)
+            {
+                return;
+            }
         }
 
         float fDt = Time.deltaTime;
@@ -503,9 +525,34 @@ public class EnemyAI : MonoBehaviour
     }
 
     // 제자리 정지 (위험: isStopped 만으로는 가속도로 미끄러지며 플레이어를 밀어냄)
+    // NavMesh 위에 없으면 반경 안 가장 가까운 NavMesh 지점으로 옮김
+    private void SnapToNavMesh()
+    {
+        if (_agent == null || _agent.enabled == false || _agent.isOnNavMesh == true)
+        {
+            return;
+        }
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(transform.position, out hit, SNAP_RADIUS, NavMesh.AllAreas) == true)
+        {
+            _agent.Warp(hit.position);
+            _vSpawnPosition = hit.position;
+        }
+        else if (_bOffMeshWarned == false)
+        {
+            _bOffMeshWarned = true;
+            Debug.LogWarning("[EnemyAI] " + gameObject.name + " 근처 " + SNAP_RADIUS + "m 안에 NavMesh 가 없음 (위치 " + transform.position + "). 스폰 포인트 위치나 NavMesh Bake 확인");
+        }
+    }
+
     private void StopAgent()
     {
         if (_agent.enabled == false)
+        {
+            return;
+        }
+        // NavMesh 위에 없으면 멈춤 명령이 오류가 나서 건너뜀 (김보민 12.07)
+        if (_agent.isOnNavMesh == false)
         {
             return;
         }
@@ -587,6 +634,38 @@ public class EnemyAI : MonoBehaviour
     }
 
     // ─────────────────────── 유틸 ───────────────────────
+
+    // 씬 로딩 중이거나 층 이동 확인창이 열려 있는지 (김보민 12.07)
+    private bool IsFloorMoving()
+    {
+        if (GameManager.Instance != null && GameManager.Instance.IsSceneLoading == true)
+        {
+            return true;
+        }
+        if (ConfirmDialogUI.Instance != null && ConfirmDialogUI.Instance.IsOpen == true)
+        {
+            return true;
+        }
+        return false;
+    }
+
+    // 공격 흐름을 끊고 대기로 돌림, 이동 취소 후에는 대기에서 다시 판정 (김보민 12.07)
+    private void HoldForFloorMove()
+    {
+        // 생성 중은 원래 공격하지 않으므로 그대로 둠
+        if (CurrentState == AIState.Spawn || CurrentState == AIState.Idle)
+        {
+            return;
+        }
+        if (_agent.enabled == true && _agent.isOnNavMesh == true)
+        {
+            TransitionTo(AIState.Idle);
+        }
+        else
+        {
+            CurrentState = AIState.Idle;
+        }
+    }
 
     private bool IsTargetInRange(float _fRange)
     {
