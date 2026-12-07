@@ -121,7 +121,7 @@ public class BossHead : EnemyBase
             {
                 return;
             }
-            // 가운데: 공격 범위(콜라이더 바깥면 기준)보다 먼 대상은 공격 안 함
+            // 가운데: 실제 공격 범위(콜라이더 바깥면부터 a - b)보다 먼 대상은 공격 안 함
             if (role == HeadRole.Center && IsInArcReach(trTarget.position) == false)
             {
                 return;
@@ -535,17 +535,16 @@ public class BossHead : EnemyBase
     }
 
     // 가운데: 머리에서 고정한 대상 방향으로 호(띠) 예고(노란색에서 빨간색) 후 머리를 휘둘러 공격
-    // 띠는 콜라이더 바깥면 기준 제외 범위부터 공격 범위까지
+    // 띠는 콜라이더 바깥면에서 시작해 실제 공격 범위(a - b)까지
     private IEnumerator CenterAttack(Vector3 _vTarget, float _fTelegraph)
     {
         Vector3 vApex = GetSectorApex();
         Vector3 vDir = GetFlatDirection(vApex, _vTarget);
-        float fEdge = GetColliderEdge(vApex, vDir);
-        float fInner = fEdge + Boss.fCenterArcExclude;
-        float fOuter = fEdge + Boss.fCenterSectorRadius;
+        float fInner = GetColliderEdge(vApex, vDir);
+        float fOuter = fInner + GetArcLength();
 
         // 위험: 제외 범위가 공격 범위 이상이면 아무도 맞지 않음
-        if (fInner >= fOuter && _bArcWarned == false)
+        if (GetArcLength() <= 0f && _bArcWarned == false)
         {
             _bArcWarned = true;
             Debug.LogWarning("[BossHead] 제외 범위(" + Boss.fCenterArcExclude + ")가 공격 범위(" + Boss.fCenterSectorRadius + ") 이상이라 가운데 공격이 맞지 않습니다.");
@@ -555,12 +554,18 @@ public class BossHead : EnemyBase
         DamagePlayerInSector(vApex, vDir, fInner, fOuter, Boss.fCenterSectorAngle, attackPower);
     }
 
-    // 대상이 공격 범위 안인지 (콜라이더 바깥면 기준)
+    // 실제 공격 범위 (공격 범위 a - 제외 범위 b)
+    private float GetArcLength()
+    {
+        return Boss.fCenterSectorRadius - Boss.fCenterArcExclude;
+    }
+
+    // 대상이 실제 공격 범위 안인지 (콜라이더 바깥면부터)
     private bool IsInArcReach(Vector3 _vTarget)
     {
         Vector3 vApex = GetSectorApex();
         Vector3 vDir = GetFlatDirection(vApex, _vTarget);
-        float fOuter = GetColliderEdge(vApex, vDir) + Boss.fCenterSectorRadius;
+        float fOuter = GetColliderEdge(vApex, vDir) + GetArcLength();
         return GetFlatDistance(vApex, _vTarget) <= fOuter;
     }
 

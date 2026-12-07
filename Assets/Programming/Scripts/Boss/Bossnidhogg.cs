@@ -107,9 +107,9 @@ public class BossNidhogg : MonoBehaviour
     [Header("[가운데] 근접")]
     [Tooltip("근접 공격 예고 시간 (예고 존 표시 후 공격까지)")]
     public float meleeTelegraphTime = 1.5f;
-    [Tooltip("공격 범위 (콜라이더 바깥면 기준 거리, 이보다 먼 대상은 공격 안 함)")]
+    [Tooltip("공격 범위 a (실제 공격 범위 = a - b, 콜라이더 바깥면에서 시작)")]
     public float fCenterSectorRadius = 20f;
-    [Tooltip("제외 범위 (콜라이더 바깥면 기준 거리, 이 거리까지는 맞지 않음)")]
+    [Tooltip("제외 범위 b (공격 범위 a 에서 빼는 길이)")]
     public float fCenterArcExclude = 5f;
     [Tooltip("부채꼴 공격 각도 (도)")]
     public float fCenterSectorAngle = 30f;
