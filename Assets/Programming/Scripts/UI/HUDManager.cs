@@ -10,6 +10,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using TMPro;
 
 // 세트 효과 표시용 데이터
@@ -81,6 +83,19 @@ public class HUDManager : MonoBehaviour
     // 전체 화면 보라가 나타나고 사라지는 속도
     [SerializeField][Min(0f)] private float sanityScreenTintSpeed = 2.5f;
 
+    // ── 정신력 0 울렁임 (김보민 12.07) ───────────────
+    [Header("정신력 0 울렁임")]
+    // 울렁임 전체 세기 (0 이면 끔)
+    [SerializeField][Range(0f, 1f)] private float sanityWobbleStrength = 1f;
+    // 울렁임 빠르기 (작을수록 느릿하게 출렁임)
+    [SerializeField][Min(0.05f)] private float sanityWobbleSpeed = 1f;
+    // 화면이 볼록오목하게 일그러지는 렌즈 효과 사용
+    [SerializeField] private bool sanityLensWobble = true;
+    // 렌즈 일그러짐 최대 세기
+    [SerializeField][Range(0f, 0.8f)] private float sanityLensAmount = 0.35f;
+    // 가장자리 색 번짐 최대 세기
+    [SerializeField][Range(0f, 1f)] private float sanityChromaAmount = 0.6f;
+
     // ── 세트 효과 ─────────────────────────────────
     [Header("세트 효과")]
     [SerializeField] private List<SetEffectSlotUI> setEffectSlots;
@@ -98,6 +113,15 @@ public class HUDManager : MonoBehaviour
     private float hpRatio = 1f;
     private float defRatio = 1f;
     private float sanityRatio = 1f;
+
+    // 울렁임 상태
+    private float _fWobbleWeight = 0f;        // 0 에서 1, 정신력 0 이면 서서히 1
+    private Volume _sanityVolume;             // 실행 중 만드는 화면 효과
+    private LensDistortion _lensDistortion;
+    private ChromaticAberration _chromatic;
+    private VolumeProfile _sanityProfile;
+    private Vector3 _vVignetteBaseScale = Vector3.one;
+    private bool _bVignetteBaseSaved = false;
     private float hpDelayRatio = 1f;
 
     private Coroutine vignetteCoroutine;
@@ -128,6 +152,12 @@ public class HUDManager : MonoBehaviour
             _boundStats.OnMentalChanged -= HandlePlayerMentalChanged;
         }
         UnbindSoul();
+
+        // 실행 중 만든 화면 효과 정리
+        if (_sanityProfile != null)
+        {
+            Destroy(_sanityProfile);
+        }
 
         if (Instance == this)
         {
@@ -333,6 +363,7 @@ public class HUDManager : MonoBehaviour
 
         UpdateDelayBar();
         UpdateSanityScreenTint();
+        UpdateSanityWobble();
     }
 
     // 정신력 0일 때 화면 전체를 보라색으로 덮고, 0보다 크면 서서히 걷어낸다
@@ -350,8 +381,8 @@ public class HUDManager : MonoBehaviour
 
         if (sanityRatio <= 0f)
         {
-            // 정신력 0: 옅음과 진함 사이를 천천히 왕복시켜 깜빡이게 한다
-            float blink = Mathf.PingPong(Time.unscaledTime * sanityScreenTintBlinkSpeed, 1f);
+            // 정신력 0: 숨 쉬듯 불규칙하게 짙어졌다 옅어지게 한다 (김보민 12.07)
+            float blink = SanityWave(sanityScreenTintBlinkSpeed);
             float blinkAlpha = Mathf.Lerp(sanityScreenTintMinAlpha, sanityScreenTintAlpha, blink);
             tintColor.a = Mathf.MoveTowards(tintColor.a, blinkAlpha, sanityScreenTintSpeed * Time.unscaledDeltaTime);
         }
@@ -362,6 +393,97 @@ public class HUDManager : MonoBehaviour
         }
 
         sanityFullScreenTint.color = tintColor;
+    }
+
+    // 여러 물결을 겹친 0에서 1 사이 값, 일정하지 않게 출렁여 멀미 나는 느낌
+    private float SanityWave(float _fSpeed)
+    {
+        float t = Time.unscaledTime * _fSpeed * sanityWobbleSpeed * 2f;
+        float fWave = Mathf.Sin(t) * 0.5f;
+        fWave += Mathf.Sin(t * 2.3f + 1.7f) * 0.3f;
+        fWave += (Mathf.PerlinNoise(t * 0.6f, 0.37f) * 2f - 1f) * 0.2f;
+        return Mathf.Clamp01(fWave * 0.5f + 0.5f);
+    }
+
+    // 정신력 0일 때 화면이 울렁이게 (비네트 흔들림 + 렌즈 일그러짐 + 색 번짐) (김보민 12.07)
+    private void UpdateSanityWobble()
+    {
+        float fTarget = 0f;
+        if (sanityRatio <= 0f)
+        {
+            fTarget = sanityWobbleStrength;
+        }
+        // 들어갈 때는 천천히, 회복하면 조금 빨리 빠짐
+        float fRate = fTarget > _fWobbleWeight ? 0.6f : 1.5f;
+        _fWobbleWeight = Mathf.MoveTowards(_fWobbleWeight, fTarget, fRate * Time.unscaledDeltaTime);
+
+        float t = Time.unscaledTime * sanityWobbleSpeed;
+
+        // 비네트를 천천히 부풀었다 줄였다, 살짝 기울여 가장자리가 출렁이게
+        if (vignetteImage != null)
+        {
+            RectTransform rtVignette = vignetteImage.rectTransform;
+            if (_bVignetteBaseSaved == false)
+            {
+                _vVignetteBaseScale = rtVignette.localScale;
+                _bVignetteBaseSaved = true;
+            }
+            float fScale = 1f + (Mathf.Sin(t * 1.3f) * 0.04f + Mathf.Sin(t * 2.9f + 0.5f) * 0.02f) * _fWobbleWeight;
+            float fScaleX = fScale + Mathf.Sin(t * 0.9f + 2f) * 0.03f * _fWobbleWeight;
+            float fScaleY = fScale + Mathf.Sin(t * 1.1f) * 0.03f * _fWobbleWeight;
+            rtVignette.localScale = new Vector3(_vVignetteBaseScale.x * fScaleX, _vVignetteBaseScale.y * fScaleY, _vVignetteBaseScale.z);
+            float fRoll = (Mathf.Sin(t * 0.8f) * 1.5f + Mathf.Sin(t * 1.7f + 1f) * 0.7f) * _fWobbleWeight;
+            rtVignette.localRotation = Quaternion.Euler(0f, 0f, fRoll);
+        }
+
+        if (sanityLensWobble == false)
+        {
+            if (_sanityVolume != null)
+            {
+                _sanityVolume.weight = 0f;
+            }
+            return;
+        }
+        if (_fWobbleWeight <= 0f && _sanityVolume == null)
+        {
+            return;
+        }
+
+        EnsureSanityVolume();
+        _sanityVolume.weight = _fWobbleWeight;
+
+        // 볼록오목이 번갈아 오고 가로세로가 따로 놀아 일렁이는 느낌
+        float fLens = Mathf.Sin(t * 1.2f) * 0.7f + Mathf.Sin(t * 2.6f + 0.8f) * 0.3f;
+        _lensDistortion.intensity.value = fLens * sanityLensAmount;
+        _lensDistortion.xMultiplier.value = 0.75f + Mathf.Sin(t * 0.9f) * 0.25f;
+        _lensDistortion.yMultiplier.value = 0.75f + Mathf.Cos(t * 0.7f + 1.3f) * 0.25f;
+        _lensDistortion.center.value = new Vector2(0.5f + Mathf.Sin(t * 0.5f) * 0.04f, 0.5f + Mathf.Cos(t * 0.6f) * 0.04f);
+        _chromatic.intensity.value = sanityChromaAmount * (0.5f + SanityWave(1.4f) * 0.5f);
+    }
+
+    // 화면 효과(Volume)를 처음 필요할 때 한 번 만든다
+    private void EnsureSanityVolume()
+    {
+        if (_sanityVolume != null)
+        {
+            return;
+        }
+
+        GameObject goVolume = new GameObject("SanityWobbleVolume");
+        goVolume.transform.SetParent(transform, false);
+        // 위험: 카메라 Volume Mask 가 Default 만 보므로 UI 레이어면 효과가 안 보임
+        goVolume.layer = 0;
+
+        _sanityVolume = goVolume.AddComponent<Volume>();
+        _sanityVolume.isGlobal = true;
+        _sanityVolume.priority = 100f;
+        _sanityVolume.weight = 0f;
+
+        _sanityProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+        _lensDistortion = _sanityProfile.Add<LensDistortion>(true);
+        _lensDistortion.scale.value = 1.05f; // 일그러질 때 가장자리 빈틈 가리기
+        _chromatic = _sanityProfile.Add<ChromaticAberration>(true);
+        _sanityVolume.sharedProfile = _sanityProfile;
     }
 
     // ── 스탯 갱신 공개 API ────────────────────────
@@ -616,14 +738,15 @@ public class HUDManager : MonoBehaviour
                 continue;
             }
 
-            // 정신력이 0이면 맥동하지 않고 화면을 보라색으로 가득 채운 채 유지한다
+            // 정신력이 0이면 진한 보라를 유지하되 숨 쉬듯 출렁이게 한다 (김보민 12.07)
             if (sanityRatio <= 0f)
             {
+                float fZeroAlpha = sanityZeroAlpha * Mathf.Lerp(0.6f, 1f, SanityWave(0.8f));
                 Color fullColor = new Color(
                     vignetteColorSanity.r,
                     vignetteColorSanity.g,
                     vignetteColorSanity.b,
-                    sanityZeroAlpha);
+                    fZeroAlpha);
                 vignetteImage.color = fullColor;
                 yield return null;
                 continue;

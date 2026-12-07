@@ -101,6 +101,12 @@ public class GameManager : MonoBehaviour
     // 씬 로드 진행 중 여부 (로드 완료 전 중복 요청 차단)
     private bool _bSceneLoading = false;
 
+    // 씬 이동 중인지 (몬스터 공격 멈춤용, 김보민 12.07)
+    public bool IsSceneLoading
+    {
+        get { return _bSceneLoading; }
+    }
+
     // 이어하기로 불러온 데이터 (씬 로드 후 플레이어에 적용하고 비움)
     private SaveSystem.SaveData _pendingLoad = null;
 
