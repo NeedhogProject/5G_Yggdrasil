@@ -27,7 +27,6 @@
 - [높음] GameCore 프리팹 ItemDataRegistry 의 Monster Table Json 칸에 Assets/Planning/Monster.json 연결 필요 (12.01). 비어 있으면 빌드에서 몬스터 AI 가 꺼진다.
 - [높음] GameCore 프리팹 ItemDataRegistry 의 Drop Table Json 칸에 Assets/Planning/Drop.json 연결 필요 (12.03). 비어 있으면 빌드에서 몬스터가 아이템과 자원을 떨어뜨리지 않는다 (에디터는 파일에서 직접 읽음).
 - [중간] 12.03 드롭 테이블 전환 확인 필요: 컴파일, Tools/테이블 변환 실행 시 오류 없음, 1_1 처치 시 아이템과 달란, 자원 몬스터 처치 시 자원 1~2개, 보스 머리 처치 시 오류 로그 없음
-- [중간] 멀티 클라이언트 화면은 EnemyAI 가 꺼져 있어 CurrentState 가 바뀌지 않음. 상태를 읽는 공격/추적 애니메이션 컴포넌트가 클라이언트에서 동작하지 않는다 (기존부터, 상태 동기화 필요).
 - [낮음] EnemyFacePlayer 의 faceWhileAttacking 이 켜져 있으면 Attack 중 몸이 플레이어를 따라 돈다. 판정은 공격 준비 때 고정한 방향이라 끄는 것이 문서와 맞다 (김보민 확인).
 - [중간] 무기별 클립(Idle, Walk, Run, Attack)을 Unity 에 넣은 뒤 Player_Dagger, Player_Sword, Player_Spear 의 해당 칸에 지정 필요 (12.01).
 - [중간] 보스 가운데 머리 Die 상태에 클립이 없고 머리 animator 칸도 비어 있어 BossHeadDeathEffect Start Delay 는 0 (12.01). Die 클립이 들어오면 그 길이로 설정, endingDelay(5초)도 다시 확인.
@@ -326,6 +325,15 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-07 (정건희) 참가자 화면 몬스터 AI 상태 동기화 (Programming/GamePlay 브랜치, Claude 작업)
+- 문제: 참가자 PC 는 EnemyAI 가 꺼져 있어 CurrentState 가 Idle 에 멈춤. 상태를 읽는 EnemyAttackAnimator, EnemyAttackModelSwap, EnemyFacePlayer(김보민)가 참가자 화면에서 공격 모션, 공격 모델 교체, 몸 돌리기를 하지 않음
+- NetworkEnemy: [Networked] State 추가. 호스트가 FixedUpdateNetwork 에서 EnemyAI.CurrentState 를 기록하고, 참가자는 Render 에서 바뀌면 EnemyAI.ApplyNetworkState 로 반영
+- EnemyAI.ApplyNetworkState: CurrentState 만 바꾸고 상태 진입 처리는 하지 않음 (참가자 PC 는 에이전트가 꺼져 있음). 사망 알림이 먼저 온 경우 Dead 를 유지
+- 김보민 파일(상태를 읽는 컴포넌트 3개)은 수정하지 않음
+- 참고: 참가자 화면의 EnemyFacePlayer 는 자기 화면 기준 가장 가까운 플레이어를 보고 돌아, 두 플레이어가 양쪽에 있으면 호스트 화면과 몸 방향이 다를 수 있음 (판정은 호스트 기준이라 결과에는 영향 없음)
+- 확인: 컴파일 에러 0, ApplyNetworkState 와 State 반영 확인
+- 미확인: 2인 플레이에서 참가자 화면 공격 모션, 불/물/바람 공격 모델 교체, 추적 시 몸 돌리기, Console 에러
 
 ### 2026-12-07 (정건희) 멀티 도착 위치 겹침과 검은 화면 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 2인 빌드 접속 확인: 방 코드 생성과 접속, 호스트가 던전이면 참가 거절과 "호스트가 마을에 있지 않음" 안내, 참가자 집 안 시작, 저장 없는 참가자 새 캐릭터 자동 저장, 참가자 나가기 시 저장과 호스트 계속 플레이, 호스트 종료 시 참가자 타이틀 복귀
