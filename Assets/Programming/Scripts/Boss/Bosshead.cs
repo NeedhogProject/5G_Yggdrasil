@@ -17,7 +17,7 @@ public class BossHead : EnemyBase
     {
         Left,    // 왼쪽 — 퇴로 차단 (투사체)
         Right,   // 오른쪽 — 공간 제한 (투사체 착탄 장판)
-        Center   // 가운데 — 본체, 접근 차단 (근접)
+        Center   // 가운데 — 본체, 접근 차단 (부채꼴 휘두르기)
     }
 
     [Header("머리 역할")]
@@ -49,6 +49,11 @@ public class BossHead : EnemyBase
 
     // 발사 전 예고 존 (공격 취소 시 즉시 제거)
     private readonly List<GameObject> _listPreFireZone = new List<GameObject>();
+
+    // 가운데 머리 부채꼴 예고 메시 (반경, 각도가 바뀌면 다시 생성)
+    private Mesh _meshSector;
+    private float _fSectorMeshRadius = 0f;
+    private float _fSectorMeshAngle = 0f;
 
     public HeadRole Role => role;
 
@@ -110,10 +115,16 @@ public class BossHead : EnemyBase
         if (Boss.CanHeadAttack(this) == true)
         {
             Transform trTarget = FindTargetInZone();
-            if (trTarget != null)
+            if (trTarget == null)
             {
-                StartCoroutine(AttackRoutine(trTarget));
+                return;
             }
+            // 가운데: 부채꼴 반경보다 먼 대상은 공격 안 함
+            if (role == HeadRole.Center && GetFlatDistance(GetSectorApex(), trTarget.position) > Boss.fCenterSectorRadius)
+            {
+                return;
+            }
+            StartCoroutine(AttackRoutine(trTarget));
         }
     }
 
@@ -521,11 +532,126 @@ public class BossHead : EnemyBase
         return objField;
     }
 
-    // 가운데: 지정 위치에 범위 예고(노란색에서 빨간색) 후 머리를 휘둘러 공격
+    // 가운데: 머리에서 고정한 대상 방향으로 부채꼴 예고(노란색에서 빨간색) 후 머리를 휘둘러 공격
     private IEnumerator CenterAttack(Vector3 _vTarget, float _fTelegraph)
     {
-        yield return Telegraph(_vTarget, Boss.meleeRange, _fTelegraph, true);
-        DamagePlayerInRadius(_vTarget, Boss.meleeRange, attackPower);
+        Vector3 vApex = GetSectorApex();
+        Vector3 vDir = _vTarget - vApex;
+        vDir.y = 0f;
+        if (vDir.sqrMagnitude < 0.0001f)
+        {
+            vDir = transform.forward;
+            vDir.y = 0f;
+        }
+        vDir.Normalize();
+
+        yield return SectorTelegraph(vApex, vDir, _fTelegraph);
+        DamagePlayerInSector(vApex, vDir, Boss.fCenterSectorRadius, Boss.fCenterSectorAngle, attackPower);
+    }
+
+    // 부채꼴 꼭짓점 (머리 위치, 높이는 판정에 쓰지 않음)
+    private Vector3 GetSectorApex()
+    {
+        return transform.position;
+    }
+
+    private float GetFlatDistance(Vector3 _vA, Vector3 _vB)
+    {
+        Vector3 vDiff = _vB - _vA;
+        vDiff.y = 0f;
+        return vDiff.magnitude;
+    }
+
+    // 부채꼴 예고 존 표시 (예고 프리팹 재질에 부채꼴 메시를 씌움, 발사 전 예고로 등록)
+    private IEnumerator SectorTelegraph(Vector3 _vApex, Vector3 _vDir, float _fDuration)
+    {
+        if (Boss.telegraphZonePrefab == null)
+        {
+            yield return new WaitForSeconds(_fDuration);
+            yield break;
+        }
+
+        Vector3 vGround = new Vector3(_vApex.x, _trPlayer.position.y + 0.05f, _vApex.z);
+        GameObject objZone = Instantiate(Boss.telegraphZonePrefab, vGround, Quaternion.LookRotation(_vDir));
+        Destroy(objZone, _fDuration);
+        _listPreFireZone.RemoveAll(z => z == null);
+        _listPreFireZone.Add(objZone);
+        objZone.transform.localScale = Vector3.one;
+
+        MeshFilter meshFilter = objZone.GetComponentInChildren<MeshFilter>();
+        if (meshFilter != null)
+        {
+            // 메시가 자식에 있으면 자식 배치를 원점으로 맞춤
+            if (meshFilter.transform != objZone.transform)
+            {
+                meshFilter.transform.localPosition = Vector3.zero;
+                meshFilter.transform.localRotation = Quaternion.identity;
+                meshFilter.transform.localScale = Vector3.one;
+            }
+            meshFilter.sharedMesh = GetSectorMesh(Boss.fCenterSectorRadius, Boss.fCenterSectorAngle);
+        }
+
+        Renderer rend = objZone.GetComponentInChildren<Renderer>();
+        yield return BlinkZone(rend, _fDuration);
+    }
+
+    // 꼭짓점이 원점이고 +Z 방향으로 펼쳐진 바닥 부채꼴 메시
+    private Mesh GetSectorMesh(float _fRadius, float _fAngle)
+    {
+        if (_meshSector != null && Mathf.Approximately(_fSectorMeshRadius, _fRadius) == true && Mathf.Approximately(_fSectorMeshAngle, _fAngle) == true)
+        {
+            return _meshSector;
+        }
+
+        const int SEGMENTS = 24;
+        Vector3[] arrVertex = new Vector3[SEGMENTS + 2];
+        int[] arrTriangle = new int[SEGMENTS * 3];
+        arrVertex[0] = Vector3.zero;
+        for (int i = 0; i <= SEGMENTS; i++)
+        {
+            float fRad = Mathf.Deg2Rad * Mathf.Lerp(-_fAngle * 0.5f, _fAngle * 0.5f, (float)i / SEGMENTS);
+            arrVertex[i + 1] = new Vector3(Mathf.Sin(fRad), 0f, Mathf.Cos(fRad)) * _fRadius;
+        }
+        for (int i = 0; i < SEGMENTS; i++)
+        {
+            arrTriangle[i * 3] = 0;
+            arrTriangle[i * 3 + 1] = i + 1;
+            arrTriangle[i * 3 + 2] = i + 2;
+        }
+
+        if (_meshSector == null)
+        {
+            _meshSector = new Mesh();
+            _meshSector.name = "BossSector";
+        }
+        _meshSector.Clear();
+        _meshSector.vertices = arrVertex;
+        _meshSector.triangles = arrTriangle;
+        _meshSector.RecalculateNormals();
+        _meshSector.RecalculateBounds();
+        _fSectorMeshRadius = _fRadius;
+        _fSectorMeshAngle = _fAngle;
+        return _meshSector;
+    }
+
+    private void DamagePlayerInSector(Vector3 _vApex, Vector3 _vDir, float _fRadius, float _fAngle, float _fDamage)
+    {
+        if (_trPlayer == null || PlayerStats.Instance == null)
+        {
+            return;
+        }
+
+        Vector3 vDiff = _trPlayer.position - _vApex;
+        vDiff.y = 0f;
+        if (vDiff.magnitude > _fRadius)
+        {
+            return;
+        }
+        if (vDiff.sqrMagnitude > 0.0001f && Vector3.Angle(_vDir, vDiff) > _fAngle * 0.5f)
+        {
+            return;
+        }
+        PlayerStats.Instance.TakeDamage(_fDamage);
     }
 
     // 바닥 예고 존 표시 (노란색, 공격 직전 빨간색), 시간이 끝나면 제거. _bPreFire: 발사 전 예고 (공격 취소 시 제거)
@@ -550,11 +676,17 @@ public class BossHead : EnemyBase
         objZone.transform.localScale = new Vector3(fDiameter, objZone.transform.localScale.y, fDiameter);
 
         Renderer rend = objZone.GetComponentInChildren<Renderer>();
-        SetZoneColor(rend, Color.yellow);
+        yield return BlinkZone(rend, _fDuration);
+    }
+
+    // 예고 존 색 변경 (노란색, 공격 직전 빨간색)
+    private IEnumerator BlinkZone(Renderer _rend, float _fDuration)
+    {
+        SetZoneColor(_rend, Color.yellow);
 
         float fYellowTime = Mathf.Max(0f, _fDuration - Boss.redWarningTime);
         yield return new WaitForSeconds(fYellowTime);
-        SetZoneColor(rend, Color.red);
+        SetZoneColor(_rend, Color.red);
         yield return new WaitForSeconds(_fDuration - fYellowTime);
     }
 

@@ -107,8 +107,10 @@ public class BossNidhogg : MonoBehaviour
     [Header("[가운데] 근접")]
     [Tooltip("근접 공격 예고 시간 (예고 존 표시 후 공격까지)")]
     public float meleeTelegraphTime = 1.5f;
-    [Tooltip("근접 공격 범위 반경")]
-    public float meleeRange = 5f;
+    [Tooltip("부채꼴 공격 반경 (머리에서 대상 방향, 이보다 먼 대상은 공격 안 함)")]
+    public float fCenterSectorRadius = 20f;
+    [Tooltip("부채꼴 공격 각도 (도)")]
+    public float fCenterSectorAngle = 30f;
     [Tooltip("피해 판정 후 후딜레이 (초)")]
     public float fCenterRecoveryTime = 0.8f;
 
