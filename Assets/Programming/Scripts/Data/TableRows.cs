@@ -92,6 +92,15 @@ public class PlayerRow
     public float  fValue = 0f;
 }
 
+// Boss.xlsx (보스전 수치 1개당 1행, Id 로 조회. 비율은 %, 켜기/끄기는 0 또는 1)
+[System.Serializable]
+public class BossRow
+{
+    public string Id = "";
+    public string Description = "";
+    public float  fValue = 0f;
+}
+
 // 몬스터 공격 판정 모양 (Define MonsterAttackShape)
 public enum MonsterAttackShape
 {
@@ -227,6 +236,12 @@ public class SetEffectTable
 public class PlayerTable
 {
     public PlayerRow[] rows = new PlayerRow[0];
+}
+
+[System.Serializable]
+public class BossTable
+{
+    public BossRow[] rows = new BossRow[0];
 }
 
 [System.Serializable]

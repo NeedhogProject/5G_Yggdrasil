@@ -47,6 +47,7 @@ public class ItemDataRegistry : MonoBehaviour
         GameTables.LoadPlayer(playerTableJson);
         GameTables.LoadMonster(monsterTableJson);
         GameTables.LoadDrop(dropTableJson);
+        GameTables.LoadBoss(bossTableJson);
         BuildDictionary();
     }
 
@@ -72,6 +73,8 @@ public class ItemDataRegistry : MonoBehaviour
     [SerializeField] private TextAsset monsterTableJson = null;
     [Tooltip("몬스터 드롭 그룹 (Assets/Planning/Drop.json)")]
     [SerializeField] private TextAsset dropTableJson = null;
+    [Tooltip("보스전 수치 (Assets/Planning/Boss.json)")]
+    [SerializeField] private TextAsset bossTableJson = null;
 
     // ─────────────────────── 등록 목록 ───────────────────────
 
