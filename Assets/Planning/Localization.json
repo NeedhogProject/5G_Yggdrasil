@@ -74,7 +74,7 @@
 {"Id":"Sell_Relic-003-2","Name":"균열난 고대 용의 비늘","Description":"단단한 표면을 가로지르는 균열이 오래전 격전을 짐작하게 하는 비늘"},
 {"Id":"Sell_Relic-003-3","Name":"맥동하는 고대 용의 비늘","Description":"떨어져 나온 지 오래인데도 살아 있는 심장처럼 희미하게 맥동하는 비늘"},
 {"Id":"Sell_Relic-003-4","Name":"니드호그의 비늘","Description":"세계수의 뿌리를 갉아먹는 느드호그에게서 떨어져 나온 검은 비늘"},
-{"Id":"Resource_Darkness","Name":"어둠 원소 광석","Description":""},
+{"Id":"Resource_Darkness","Name":"어둠 원소 광석","Description":"어둠 원소 광석입니다."},
 {"Id":"Resource_Earth","Name":"땅 원소 광석","Description":"땅 원소 광석입니다."},
 {"Id":"Resource_Fire","Name":"불 원소 광석","Description":"불 원소 광석입니다."},
 {"Id":"Resource_Water","Name":"물 원소 광석","Description":"물 원소 광석입니다."},
