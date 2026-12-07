@@ -1,4 +1,4 @@
-// BossNidhogg.cs
+﻿// BossNidhogg.cs
 // 최종 보스 니드호그 — 머리 3개(왼/오/가운데)를 총괄하는 컨트롤러.
 // 좌우 머리가 모두 죽어야 가운데 머리의 무적이 풀리고, 가운데 머리까지 죽으면 보스 사망 처리.
 // 몸통 이동/박치기 패턴은 기획에서 삭제됨 — 머리 3개만 고정 위치에서 전투.
@@ -39,11 +39,6 @@ public class BossNidhogg : MonoBehaviour
     [Tooltip("머리가 받는 추가 피해 (0.25 = 25%)")]
     public float headDamageBonus = 0.25f;
 
-    [Header("머리 파괴 시 경직")]
-    public bool useStaggerOnHeadDeath = true;
-    [Tooltip("좌우 머리 파괴 시 남은 머리들이 멈추는 시간 (초)")]
-    public float staggerTime = 2f;
-
     [Header("그로기 (양쪽 머리 파괴 후)")]
     [Tooltip("가운데 머리 공격이 멈추고 받는 피해가 늘어나는 시간 (초)")]
     public float groggyTime = 6f;
@@ -51,7 +46,7 @@ public class BossNidhogg : MonoBehaviour
     public float groggyDamageBonus = 0.5f;
 
     [Header("공통 공격")]
-    [Tooltip("머리마다 패턴 사이 대기 시간 (초)")]
+    [Tooltip("가운데 머리 공격 간격 (AttackReady 시작 간 최소 간격, 초)")]
     public float attackDelay = 5f;
     [Tooltip("공격 예고 존 프리팹 (지름 1 유닛 원형, 색은 노란색에서 빨간색으로 바뀜)")]
     public GameObject telegraphZonePrefab;
@@ -59,13 +54,19 @@ public class BossNidhogg : MonoBehaviour
     public float redWarningTime = 0.3f;
 
     [Header("[왼쪽] 투사체")]
+    [Tooltip("투사체 프리팹 (오른쪽 머리 공통)")]
     public GameObject projectilePrefab;
+    [Tooltip("투사체 속도 (오른쪽 머리 공통)")]
     public float projectileSpeed = 7f;
     [Tooltip("착탄 범위 반경")]
     public float projectileImpactRadius = 1.5f;
-    [Tooltip("한 번에 나올 수 있는 최대 연속 발사 수")]
-    public int maxConsecutiveShots = 2;
-    [Tooltip("추가 발사가 나올 확률 (%)")]
+    [Tooltip("공격 간격 (AttackReady 시작 간 최소 간격, 초)")]
+    public float fLeftAttackInterval = 6f;
+    [Tooltip("마지막 발사 후 후딜레이 (초)")]
+    public float fLeftRecoveryTime = 1f;
+    [Tooltip("두 번째 발사 전 착탄 지점 예고 시간 (초)")]
+    public float fExtraShotTelegraphTime = 0.8f;
+    [Tooltip("첫 발 후 1회 판정하는 추가 발사 확률 (%)")]
     [Range(0f, 100f)] public float extraShotChance = 30f;
     [Tooltip("추가 투사체가 떨어지는 플레이어 주변 범위")]
     public float extraShotSpread = 3f;
@@ -76,17 +77,30 @@ public class BossNidhogg : MonoBehaviour
     [Tooltip("위험 지대 초당 피해")]
     public float hazardDamagePerSecond = 10f;
 
-    [Header("[오른쪽] 장판")]
+    [Header("[오른쪽] 투사체 착탄 장판")]
     public GameObject moveSlowFieldPrefab;
     public GameObject attackSlowFieldPrefab;
-    [Tooltip("장판 종류별 최대 유지 개수")]
-    public int maxFieldCount = 2;
-    public float fieldDuration = 4f;
+    [Tooltip("이동 속도 저하 장판 최대 개수 (날아가는 투사체 포함)")]
+    public int nMaxMoveFieldCount = 2;
+    [Tooltip("공격 속도 저하 장판 최대 개수 (날아가는 투사체 포함)")]
+    public int nMaxAttackFieldCount = 1;
+    public float fMoveFieldDuration = 10f;
+    public float fAttackFieldDuration = 6f;
+    [Tooltip("공통 공격 간격 (AttackReady 시작 간 최소 간격, 초)")]
+    public float fRightAttackInterval = 8f;
+    [Tooltip("두 착탄 지점 예고 시간 (초)")]
+    public float fRightTelegraphTime = 1f;
+    [Tooltip("발사 후 후딜레이 (초)")]
+    public float fRightRecoveryTime = 1f;
+    [Tooltip("착탄 순간 장판 반경 안 플레이어에게 직접 적중 판정을 줄지")]
+    public bool bRightProjectileHit = false;
+    [Tooltip("직접 적중 피해 (판정이 꺼져 있으면 적용 안 함)")]
+    public float fRightProjectileDamage = 0f;
     [Tooltip("이동 속도 저하 장판이 플레이어에게서 떨어지는 최대 거리")]
     public float fieldDistance = 5f;
     [Tooltip("이동 속도 감소 (0.25 = 25%)")]
     [Range(0f, 1f)] public float moveSlowPercent = 0.25f;
-    [Tooltip("공격 속도 감소 (0.15 = 15%)")]
+    [Tooltip("공격 속도 감소 (0.4 = 40%)")]
     [Range(0f, 1f)] public float attackSlowPercent = 0.15f;
     public float fieldRadius = 2.5f;
 
@@ -95,6 +109,8 @@ public class BossNidhogg : MonoBehaviour
     public float meleeTelegraphTime = 1.5f;
     [Tooltip("근접 공격 범위 반경")]
     public float meleeRange = 5f;
+    [Tooltip("피해 판정 후 후딜레이 (초)")]
+    public float fCenterRecoveryTime = 0.8f;
 
     [Header("[가운데] 최종전 (가운데 머리만 남았을 때)")]
     [Tooltip("최종전 패턴 사이 대기 시간 (초) - 초기값 미정")]
@@ -107,7 +123,6 @@ public class BossNidhogg : MonoBehaviour
 
     private bool _leftDead = false;
     private bool _rightDead = false;
-    private float _staggerEndTime = 0f;
     private float _groggyEndTime = 0f;
 
     /// <summary>현재 전투 단계</summary>
@@ -184,12 +199,6 @@ public class BossNidhogg : MonoBehaviour
             _rightDead = true;
         }
 
-        // 남은 머리 경직
-        if (useStaggerOnHeadDeath == true)
-        {
-            _staggerEndTime = Time.time + staggerTime;
-        }
-
         if (_leftDead == true && _rightDead == true)
         {
             // 양쪽 파괴: 가운데 무적 해제 후 그로기
@@ -198,6 +207,8 @@ public class BossNidhogg : MonoBehaviour
             if (centerHead != null)
             {
                 centerHead.SetVulnerable(true);
+                // 진행 중인 가운데 공격 즉시 중단
+                centerHead.CancelAttack();
             }
             Debug.Log("[BossNidhogg] 양쪽 머리 처치 — 그로기, 가운데 머리 공격 가능");
         }
@@ -265,7 +276,11 @@ public class BossNidhogg : MonoBehaviour
         }
     }
 
-    /// <summary>패턴 대기 시간 (최종전이면 빨라짐)</summary>
+    /// <summary>측면 머리 사망 여부 (가운데 머리 구역 승계용)</summary>
+    public bool IsLeftDead => _leftDead;
+    public bool IsRightDead => _rightDead;
+
+    /// <summary>가운데 머리 공격 간격 (최종전이면 빨라짐)</summary>
     public float CurrentAttackDelay => Phase == BossPhase.CenterFinal ? finalAttackDelay : attackDelay;
 
     /// <summary>근접 예고 시간 (최종전이면 빨라짐)</summary>
@@ -277,12 +292,6 @@ public class BossNidhogg : MonoBehaviour
     public bool CanHeadAttack(BossHead _head)
     {
         if (_head == null || Phase == BossPhase.Dead || Phase == BossPhase.Ending)
-        {
-            return false;
-        }
-
-        // 머리 파괴 경직 중이면 모두 대기
-        if (Time.time < _staggerEndTime)
         {
             return false;
         }
