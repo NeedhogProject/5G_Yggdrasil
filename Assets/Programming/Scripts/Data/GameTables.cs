@@ -25,6 +25,7 @@ public static class GameTables
     public const string PLAYER_JSON_PATH = "Assets/Planning/Player.json";
     public const string MONSTER_JSON_PATH = "Assets/Planning/Monster.json";
     public const string DROP_JSON_PATH = "Assets/Planning/Drop.json";
+    public const string BOSS_JSON_PATH = "Assets/Planning/Boss.json";
 
     private static Dictionary<string, WeaponRow> weaponRows = null;
     private static Dictionary<string, ArmorRow> armorRows = null;
@@ -43,6 +44,7 @@ public static class GameTables
     private static Dictionary<string, float> playerValues = null;   // 플레이어 기본 스탯
     private static Dictionary<string, MonsterRow> monsterRows = null;   // 몬스터 행동 수치
     private static Dictionary<string, List<DropRow>> dropGroups = null;   // 드롭 그룹별 항목
+    private static Dictionary<string, float> bossValues = null;   // 보스전 수치
     private static bool bLoadAttempted = false;   // 실패 시 매 조회마다 재시도 방지
 
     // 테이블을 다시 읽을 때마다 증가 (아이템 에셋의 행 캐시 갱신용)
@@ -314,6 +316,44 @@ public static class GameTables
         }
         ReportMissing("Player", _id);
         return 0f;
+    }
+
+    // 보스전 수치 테이블 (ItemDataRegistry.Awake 에서 호출)
+    public static void LoadBoss(TextAsset _bossJson)
+    {
+        if (_bossJson == null)
+        {
+            Debug.LogWarning("[GameTables] Boss JSON 이 연결되지 않아 보스는 인스펙터 값을 씁니다. GameCore 의 ItemDataRegistry 를 확인하세요.");
+            return;
+        }
+
+        bossValues = new Dictionary<string, float>();
+        foreach (BossRow row in JsonUtility.FromJson<BossTable>(_bossJson.text).rows)
+        {
+            bossValues[row.Id] = row.fValue;
+        }
+    }
+
+    // 보스전 수치 (행이 없으면 _fDefault, 보통 인스펙터 값)
+    public static float GetBossValue(string _id, float _fDefault)
+    {
+#if UNITY_EDITOR
+        // 에디터는 GameCore 에 연결 안 됐어도 파일에서 직접 읽음 (테스트 씬)
+        if (bossValues == null)
+        {
+            LoadBoss(UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(BOSS_JSON_PATH));
+        }
+#endif
+        float fValue = 0f;
+        if (bossValues != null && bossValues.TryGetValue(_id, out fValue) == true)
+        {
+            return fValue;
+        }
+        if (bossValues != null)
+        {
+            ReportMissing("Boss", _id);
+        }
+        return _fDefault;
     }
 
     // 몬스터 행동 수치 테이블 (ItemDataRegistry.Awake 에서 Load 다음에 호출)

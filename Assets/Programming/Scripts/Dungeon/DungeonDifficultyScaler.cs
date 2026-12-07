@@ -126,8 +126,11 @@ public class DungeonDifficultyScaler : MonoBehaviour
         }
 
         _scaledBosses.Add(_boss);
-        _boss.ApplyDifficultyScale(bossHealthMult, bossAttackMult);
-        Debug.Log($"[DifficultyScaler] 보스 배율 적용 {_boss.name} 체력x{bossHealthMult} / 공격x{bossAttackMult}");
+        // 배율은 Boss 테이블 우선, 행이 없으면 인스펙터 값
+        float fHealthMult = GameTables.GetBossValue("BossHealthMult", bossHealthMult);
+        float fAttackMult = GameTables.GetBossValue("BossAttackMult", bossAttackMult);
+        _boss.ApplyDifficultyScale(fHealthMult, fAttackMult);
+        Debug.Log($"[DifficultyScaler] 보스 배율 적용 {_boss.name} 체력x{fHealthMult} / 공격x{fAttackMult}");
     }
 
     // ─────────────────────── 조회 ───────────────────────
