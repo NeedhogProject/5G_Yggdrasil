@@ -121,7 +121,7 @@ public class BossHead : EnemyBase
             {
                 return;
             }
-            // 가운데: 공격 범위(콜라이더 바깥면 기준)보다 먼 대상은 공격 안 함
+            // 가운데: 호 바깥 반지름(a)보다 먼 대상은 공격 안 함
             if (role == HeadRole.Center && IsInArcReach(trTarget.position) == false)
             {
                 return;
@@ -535,33 +535,45 @@ public class BossHead : EnemyBase
     }
 
     // 가운데: 머리에서 고정한 대상 방향으로 호(띠) 예고(노란색에서 빨간색) 후 머리를 휘둘러 공격
-    // 띠는 콜라이더 바깥면 기준 제외 범위부터 공격 범위까지
+    // 호는 안쪽 반지름 b, 바깥 반지름 a 이고, 안쪽 호가 콜라이더 바깥면에 닿도록 원의 중심을 둠
     private IEnumerator CenterAttack(Vector3 _vTarget, float _fTelegraph)
     {
-        Vector3 vApex = GetSectorApex();
-        Vector3 vDir = GetFlatDirection(vApex, _vTarget);
-        float fEdge = GetColliderEdge(vApex, vDir);
-        float fInner = fEdge + Boss.fCenterArcExclude;
-        float fOuter = fEdge + Boss.fCenterSectorRadius;
+        Vector3 vDir = GetFlatDirection(GetSectorApex(), _vTarget);
+        Vector3 vCenter = GetArcCenter(vDir);
+        float fInner = Boss.fCenterArcExclude;
+        float fOuter = Boss.fCenterSectorRadius;
 
         // 위험: 제외 범위가 공격 범위 이상이면 아무도 맞지 않음
-        if (fInner >= fOuter && _bArcWarned == false)
+        if (GetArcLength() <= 0f && _bArcWarned == false)
         {
             _bArcWarned = true;
             Debug.LogWarning("[BossHead] 제외 범위(" + Boss.fCenterArcExclude + ")가 공격 범위(" + Boss.fCenterSectorRadius + ") 이상이라 가운데 공격이 맞지 않습니다.");
         }
 
-        yield return SectorTelegraph(vApex, vDir, fInner, fOuter, _fTelegraph);
-        DamagePlayerInSector(vApex, vDir, fInner, fOuter, Boss.fCenterSectorAngle, attackPower);
+        yield return SectorTelegraph(vCenter, vDir, fInner, fOuter, _fTelegraph);
+        DamagePlayerInSector(vCenter, vDir, fInner, fOuter, Boss.fCenterSectorAngle, attackPower);
     }
 
-    // 대상이 공격 범위 안인지 (콜라이더 바깥면 기준)
-    private bool IsInArcReach(Vector3 _vTarget)
+    // 정면 기준 맞는 길이 (공격 범위 a - 제외 범위 b)
+    private float GetArcLength()
+    {
+        return Boss.fCenterSectorRadius - Boss.fCenterArcExclude;
+    }
+
+    // 호 원의 중심 (공격 방향의 콜라이더 바깥면에서 b 만큼 뒤)
+    private Vector3 GetArcCenter(Vector3 _vDir)
     {
         Vector3 vApex = GetSectorApex();
-        Vector3 vDir = GetFlatDirection(vApex, _vTarget);
-        float fOuter = GetColliderEdge(vApex, vDir) + Boss.fCenterSectorRadius;
-        return GetFlatDistance(vApex, _vTarget) <= fOuter;
+        float fEdge = GetColliderEdge(vApex, _vDir);
+        return vApex + _vDir * (fEdge - Boss.fCenterArcExclude);
+    }
+
+    // 대상이 호 바깥 반지름(a) 안인지
+    private bool IsInArcReach(Vector3 _vTarget)
+    {
+        Vector3 vDir = GetFlatDirection(GetSectorApex(), _vTarget);
+        Vector3 vCenter = GetArcCenter(vDir);
+        return GetFlatDistance(vCenter, _vTarget) <= Boss.fCenterSectorRadius;
     }
 
     // 꼭짓점에서 대상으로의 수평 방향 (겹치면 머리 정면)
