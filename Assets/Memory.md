@@ -324,6 +324,14 @@
 
 ## 작업 기록 (최신순)
 
+### 2026-12-07 (정건희) 멀티 참가자 갑옷 색 구분 (Programming/GamePlay 브랜치, Claude 작업)
+- 플레이어 모델 머티리얼 분리 완료 상태(갑옷 Player Armor, 나머지 Player)에서 참가자만 갑옷 색 변경, 호스트는 기본색
+- PlayerArmorTint (새 파일, Multi): 이름이 "Player Armor" 인 머티리얼 칸에만 MaterialPropertyBlock 으로 _BaseColor 적용. 머티리얼 파일은 바꾸지 않음. 머티리얼 이름을 바꾸면 ARMOR_MATERIAL_NAME 도 같이 바꿀 것
+- NetworkPlayerAvatar: 참가자 색 CLIENT_ARMOR_COLOR (0.44, 0.11, 0.17) 코드 고정. 호스트 PC 는 상대 분신 생성(Spawned) 시, 참가자 PC 는 내 씬 Player 를 처음 연결할 때(FillInput) 한 번 적용
+- 프리팹 수정 없음
+- 확인: 컴파일 에러 0, BossTest 에서 Player 에 적용 시 갑옷 29칸만 색 변경(화면 캡처), Player Armor.mat 색은 흰색 그대로
+- 미확인: 2인 플레이(양쪽 화면 참가자만 색 변경), 사망 디졸브 중과 부활 후 색 유지
+
 ### 2026-12-07 (정건희) 보스 테이블 전환 (Programming/GamePlay 브랜치, Claude 작업)
 - Tables/Boss.xlsx 새로 작성 (Player 와 같은 Id/Description/fValue 형식, 40행, 현재 BossTest 값), 변환 결과 Assets/Planning/Boss.json
 - 데이터: BossRow, BossTable (TableRows), BOSS_JSON_PATH, LoadBoss, GetBossValue(Id, 기본값) (GameTables). 에디터는 GameCore 연결이 없어도 파일에서 읽음. 행이 없으면 기본값(인스펙터)과 오류 로그 1회
