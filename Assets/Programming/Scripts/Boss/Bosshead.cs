@@ -1,4 +1,4 @@
-// BossHead.cs
+﻿// BossHead.cs
 // 니드호그 보스의 머리 한 개 (왼쪽/오른쪽/가운데 공용)
 // EnemyBase 를 상속해 체력/피격/HP바/방어력 공식을 그대로 재사용한다.
 // 역할(HeadRole)에 따라 공격 패턴이 다르며, 가운데 머리는 좌우 머리가 모두 죽기 전까지 무적이다.
@@ -16,8 +16,8 @@ public class BossHead : EnemyBase
     public enum HeadRole
     {
         Left,    // 왼쪽 — 퇴로 차단 (투사체)
-        Right,   // 오른쪽 — 공간 제한 (장판)
-        Center   // 가운데 — 본체, 접근 차단 (근접)
+        Right,   // 오른쪽 — 공간 제한 (투사체 착탄 장판)
+        Center   // 가운데 — 본체, 접근 차단 (부채꼴 휘두르기)
     }
 
     [Header("머리 역할")]
@@ -36,19 +36,34 @@ public class BossHead : EnemyBase
     private bool _bInvincible = false;
     private bool _bStopped = false;
     private bool _bAttacking = false;
-    private float _fCooldownTimer = 0f;
+    private bool _bRecovering = false;
+    private float _fLastReadyTime = float.NegativeInfinity;
     private Transform _trPlayer;
 
     // 오른쪽 머리: 설치한 장판 (종류별 최대 개수 관리)
     private readonly List<GameObject> _moveFields = new List<GameObject>();
     private readonly List<GameObject> _attackFields = new List<GameObject>();
+    // 오른쪽 머리: 날아가는 중인 장판 투사체 수 (개수 상한에 포함)
+    private int _nMoveInFlight = 0;
+    private int _nAttackInFlight = 0;
+
+    // 발사 전 예고 존 (공격 취소 시 즉시 제거)
+    private readonly List<GameObject> _listPreFireZone = new List<GameObject>();
+
+    // 가운데 머리 부채꼴 예고 메시 (반경, 각도가 바뀌면 다시 생성)
+    private Mesh _meshSector;
+    private float _fSectorMeshRadius = 0f;
+    private float _fSectorMeshAngle = 0f;
 
     public HeadRole Role => role;
+
+    // 담당 이동 구역 (가운데 머리 구역 승계용)
+    public BossPlayerZone Zone => playerZone;
 
     // 무적이거나 죽은 머리는 피해와 적중 효과를 받지 않음
     public override bool IsDamageable => base.IsDamageable == true && _bInvincible == false;
 
-    // 현재 공격 중인지 (예고가 뜬 순간부터 공격 실행까지). 죽었으면 false
+    // 현재 공격 중인지 (AttackReady 예고부터 공격 실행까지, 후딜레이 제외). 죽었으면 false
     public bool IsAttacking => _bAttacking == true && IsDead == false;
 
     private BossNidhogg Boss => BossNidhogg.Instance;
@@ -88,15 +103,28 @@ public class BossHead : EnemyBase
             return;
         }
 
-        _fCooldownTimer -= Time.deltaTime;
-
-        if (_bAttacking == false && _fCooldownTimer <= 0f && Boss.CanHeadAttack(this) == true)
+        // 공격 간격은 AttackReady 시작 기준, 후딜레이 중에는 다음 공격 금지
+        if (_bAttacking == true || _bRecovering == true || Time.time - _fLastReadyTime < GetAttackInterval())
+        {
+            return;
+        }
+        if (role == HeadRole.Right && CanCastField() == false)
+        {
+            return;
+        }
+        if (Boss.CanHeadAttack(this) == true)
         {
             Transform trTarget = FindTargetInZone();
-            if (trTarget != null)
+            if (trTarget == null)
             {
-                StartCoroutine(AttackRoutine(trTarget.position));
+                return;
             }
+            // 가운데: 부채꼴 반경보다 먼 대상은 공격 안 함
+            if (role == HeadRole.Center && GetFlatDistance(GetSectorApex(), trTarget.position) > Boss.fCenterSectorRadius)
+            {
+                return;
+            }
+            StartCoroutine(AttackRoutine(trTarget));
         }
     }
 
@@ -163,8 +191,8 @@ public class BossHead : EnemyBase
 
         // 위험: EnemyBase.Die 가 0.5초 뒤 오브젝트를 파괴하므로 취소 (죽은 머리를 남겨둠)
         CancelInvoke("DestroyEnemy");
-        StopAllCoroutines();
-        _bAttacking = false;
+        // 발사 전 공격만 취소 (이미 발사된 투사체와 설치된 장판은 지속 시간까지 유지)
+        CancelAttack();
 
         if (animator != null)
         {
@@ -187,48 +215,134 @@ public class BossHead : EnemyBase
     public void StopAll()
     {
         _bStopped = true;
-        _bAttacking = false;
+        CancelAttack();
+    }
+
+    // 진행 중인 공격 취소 (사망, 그로기 진입 시). 발사 전 예고 존도 즉시 제거
+    public void CancelAttack()
+    {
         StopAllCoroutines();
+        _bAttacking = false;
+        _bRecovering = false;
+        for (int i = 0; i < _listPreFireZone.Count; i++)
+        {
+            if (_listPreFireZone[i] != null)
+            {
+                Destroy(_listPreFireZone[i]);
+            }
+        }
+        _listPreFireZone.Clear();
+    }
+
+    // 보스 사망 후에는 남은 투사체 착탄 효과 없음
+    private bool IsBossDefeated()
+    {
+        return Boss == null || Boss.Phase == BossNidhogg.BossPhase.Dead || Boss.Phase == BossNidhogg.BossPhase.Ending;
+    }
+
+    // 머리별 공격 간격 (AttackReady 시작 간 최소 간격)
+    private float GetAttackInterval()
+    {
+        if (role == HeadRole.Left)
+        {
+            return Boss.fLeftAttackInterval;
+        }
+        if (role == HeadRole.Right)
+        {
+            return Boss.fRightAttackInterval;
+        }
+        return Boss.CurrentAttackDelay;
+    }
+
+    // 오른쪽: 두 장판 모두 상한 미만인지 (날아가는 투사체 포함)
+    private bool CanCastField()
+    {
+        _moveFields.RemoveAll(f => f == null);
+        _attackFields.RemoveAll(f => f == null);
+        bool bMoveOk = _moveFields.Count + _nMoveInFlight < Boss.nMaxMoveFieldCount;
+        bool bAttackOk = _attackFields.Count + _nAttackInFlight < Boss.nMaxAttackFieldCount;
+        return bMoveOk == true && bAttackOk == true;
     }
 
     // 담당 구역 안의 공격 대상 (살아 있는 내 캐릭터 우선, 없으면 구역 안의 상대 플레이어 분신). 없으면 null
+    // 가운데 머리는 죽은 측면 머리의 구역까지 담당 (Phase 2 는 파괴된 측면 구역 추가, Phase 3 는 전 구역)
     private Transform FindTargetInZone()
     {
-        if (playerZone == null)
+        List<BossPlayerZone> listZone = new List<BossPlayerZone>();
+        if (playerZone != null)
         {
-            return null;
+            listZone.Add(playerZone);
         }
-        if (playerZone.IsPlayerInside == true && NetworkPlayerAvatar.IsLocalPlayerDead == false)
+        if (role == HeadRole.Center)
         {
-            return _trPlayer;
+            AddDeadSideZone(listZone, HeadRole.Left, Boss.IsLeftDead);
+            AddDeadSideZone(listZone, HeadRole.Right, Boss.IsRightDead);
         }
-        return NetworkPlayerAvatar.FindRemoteInZone(playerZone);
+
+        for (int i = 0; i < listZone.Count; i++)
+        {
+            if (listZone[i].IsPlayerInside == true && NetworkPlayerAvatar.IsLocalPlayerDead == false)
+            {
+                return _trPlayer;
+            }
+        }
+        for (int i = 0; i < listZone.Count; i++)
+        {
+            Transform trRemote = NetworkPlayerAvatar.FindRemoteInZone(listZone[i]);
+            if (trRemote != null)
+            {
+                return trRemote;
+            }
+        }
+        return null;
+    }
+
+    private void AddDeadSideZone(List<BossPlayerZone> _listZone, HeadRole _role, bool _bDead)
+    {
+        if (_bDead == false)
+        {
+            return;
+        }
+        BossHead head = Boss.GetHead(_role);
+        if (head != null && head.Zone != null)
+        {
+            _listZone.Add(head.Zone);
+        }
     }
 
     // ─────────────────────── 공격 ───────────────────────
 
-    // 공격 결정 (싱글 또는 멀티 호스트만 실행). 대상 위치와 무작위 값을 정해 모든 PC 에서 재생시킨다
-    private IEnumerator AttackRoutine(Vector3 _vTargetPos)
+    // 공격 결정 (싱글 또는 멀티 호스트만 실행). AttackReady 시작 시 대상 위치를 고정하고 모든 PC 에서 재생시킨다
+    private IEnumerator AttackRoutine(Transform _trTarget)
     {
         _bAttacking = true;
+        _fLastReadyTime = Time.time;
+        Vector3 vTargetPos = _trTarget.position;
+        float fRecovery = 0f;
 
         if (role == HeadRole.Left)
         {
-            yield return LeftAttack(_vTargetPos);
+            yield return LeftAttack(_trTarget, vTargetPos);
+            fRecovery = Boss.fLeftRecoveryTime;
         }
         else if (role == HeadRole.Right)
         {
-            RightAttack(_vTargetPos);
+            yield return RightAttack(vTargetPos);
+            fRecovery = Boss.fRightRecoveryTime;
         }
         else
         {
             float fTelegraph = Boss.CurrentMeleeTelegraphTime;
-            SendAttack(_vTargetPos, Vector3.zero, fTelegraph);
+            SendAttack(vTargetPos, Vector3.zero, fTelegraph);
             yield return new WaitForSeconds(fTelegraph);
+            fRecovery = Boss.fCenterRecoveryTime;
         }
 
-        _fCooldownTimer = Boss.CurrentAttackDelay;
+        // Recovery 후딜레이
         _bAttacking = false;
+        _bRecovering = true;
+        yield return new WaitForSeconds(fRecovery);
+        _bRecovering = false;
     }
 
     // 정한 공격을 재생 (멀티 세션이면 모든 PC 에서, 아니면 바로)
@@ -242,7 +356,7 @@ public class BossHead : EnemyBase
 
     /// <summary>
     /// 공격 재생 (멀티에서는 NetworkPlayerAvatar 가 모든 PC 에서 호출). 피해는 각 PC 가 자기 플레이어에게 적용
-    /// 왼쪽: _vA 로 투사체 1발 / 오른쪽: _vA 에 이동 속도 장판, _vB 에 공격 속도 장판 / 가운데: _vA 에 _fTime 초 예고 후 근접
+    /// 왼쪽: _fTime 초 예고 후 _vA 로 투사체 1발 / 오른쪽: _fTime 초 예고 후 _vA 에 이동 속도, _vB 에 공격 속도 장판 투사체 / 가운데: _vA 에 _fTime 초 예고 후 근접
     /// </summary>
     public void ExecuteAttack(Vector3 _vA, Vector3 _vB, float _fTime)
     {
@@ -258,12 +372,11 @@ public class BossHead : EnemyBase
 
         if (role == HeadRole.Left)
         {
-            FireProjectile(_vA);
+            StartCoroutine(LeftShot(_vA, _fTime));
         }
         else if (role == HeadRole.Right)
         {
-            AddWithLimit(_moveFields, SpawnField(Boss.moveSlowFieldPrefab, _vA, BossGroundField.FieldType.MoveSlow, Boss.fieldDuration));
-            AddWithLimit(_attackFields, SpawnField(Boss.attackSlowFieldPrefab, _vB, BossGroundField.FieldType.AttackSlow, Boss.fieldDuration));
+            StartCoroutine(RightShot(_vA, _vB, _fTime));
         }
         else
         {
@@ -271,34 +384,40 @@ public class BossHead : EnemyBase
         }
     }
 
-    // 왼쪽: 시전 순간의 대상 위치 1발 + 확률로 대상 주변 랜덤 위치 추가 발사
+    // 왼쪽: AttackReady 때 고정한 대상 위치로 1발, 첫 발 후 1회 판정으로 대상 주변에 예고 후 추가 발사
     // 투사체가 날아가는 동안 플레이어가 떠난 자리에 떨어져 퇴로를 막음 (플레이어를 따라가지 않음)
-    private IEnumerator LeftAttack(Vector3 _vTargetPos)
+    private IEnumerator LeftAttack(Transform _trTarget, Vector3 _vTargetPos)
     {
-        int nShots = 1;
-        while (nShots < Boss.maxConsecutiveShots && Random.Range(0f, 100f) < Boss.extraShotChance)
+        SendAttack(_vTargetPos, Vector3.zero, 0f);
+
+        if (Random.Range(0f, 100f) >= Boss.extraShotChance)
         {
-            nShots++;
+            yield break;
         }
 
-        float fLongestFlight = 0f;
-        for (int i = 0; i < nShots; i++)
-        {
-            Vector3 vTarget = i == 0 ? _vTargetPos : GetPointAround(_vTargetPos, Boss.extraShotSpread);
-            fLongestFlight = Mathf.Max(fLongestFlight, GetFlightTime(vTarget));
-            SendAttack(vTarget, Vector3.zero, 0f);
-        }
-
-        // 마지막 투사체가 떨어질 때까지 공격 중으로 유지
-        yield return new WaitForSeconds(fLongestFlight);
+        // 판정 시점의 대상 위치 주변에 착탄점 고정
+        Vector3 vCenter = _trTarget != null ? _trTarget.position : _vTargetPos;
+        Vector3 vSecond = GetPointAround(vCenter, Mathf.Min(Boss.projectileImpactRadius + 0.5f, Boss.extraShotSpread), Boss.extraShotSpread);
+        SendAttack(vSecond, Vector3.zero, Boss.fExtraShotTelegraphTime);
+        yield return new WaitForSeconds(Boss.fExtraShotTelegraphTime);
     }
 
-    // 대상 주변 랜덤 지점 (대상 발밑은 피함)
-    private Vector3 GetPointAround(Vector3 _vCenter, float _fRange)
+    // 왼쪽 재생: _fTime 초 예고 후 발사 (0 이면 바로 발사)
+    private IEnumerator LeftShot(Vector3 _vTarget, float _fTime)
     {
-        float fMin = Mathf.Min(Boss.projectileImpactRadius + 0.5f, _fRange);
+        if (_fTime > 0f)
+        {
+            yield return Telegraph(_vTarget, Boss.projectileImpactRadius, _fTime, true);
+        }
+        float fDamage = attackPower;
+        FireProjectile(_vTarget, Boss.projectileImpactRadius, () => OnLeftImpact(_vTarget, fDamage));
+    }
+
+    // 대상 주변 랜덤 지점 (_fMin 보다 가깝게는 떨어지지 않음)
+    private Vector3 GetPointAround(Vector3 _vCenter, float _fMin, float _fRange)
+    {
         Vector2 vDir = Random.insideUnitCircle.normalized;
-        float fDist = Random.Range(fMin, _fRange);
+        float fDist = Random.Range(_fMin, _fRange);
         return _vCenter + new Vector3(vDir.x, 0f, vDir.y) * fDist;
     }
 
@@ -309,13 +428,13 @@ public class BossHead : EnemyBase
         return Vector3.Distance(vStart, _vTarget) / Mathf.Max(0.1f, Boss.projectileSpeed);
     }
 
-    // 투사체 발사
-    private void FireProjectile(Vector3 _vTarget)
+    // 투사체 발사 (착탄 시 _onImpact 호출. 머리가 죽어도 착탄까지 유지)
+    private void FireProjectile(Vector3 _vTarget, float _fRadius, System.Action _onImpact)
     {
         Vector3 vStart = trMouth != null ? trMouth.position : transform.position;
 
         // 착탄 지점 예고
-        StartCoroutine(Telegraph(_vTarget, Boss.projectileImpactRadius, GetFlightTime(_vTarget)));
+        StartCoroutine(Telegraph(_vTarget, _fRadius, GetFlightTime(_vTarget), false));
 
         GameObject objProjectile = Boss.projectilePrefab != null ? Instantiate(Boss.projectilePrefab, vStart, Quaternion.identity) : new GameObject("BossProjectile");
         objProjectile.transform.position = vStart;
@@ -325,13 +444,12 @@ public class BossHead : EnemyBase
             projectile = objProjectile.AddComponent<BossProjectile>();
         }
 
-        float fDamage = attackPower;
-        projectile.Launch(_vTarget, Boss.projectileSpeed, () => OnProjectileImpact(_vTarget, fDamage));
+        projectile.Launch(_vTarget, Boss.projectileSpeed, _onImpact);
     }
 
-    private void OnProjectileImpact(Vector3 _vTarget, float _fDamage)
+    private void OnLeftImpact(Vector3 _vTarget, float _fDamage)
     {
-        if (Boss == null)
+        if (IsBossDefeated() == true)
         {
             return;
         }
@@ -344,27 +462,60 @@ public class BossHead : EnemyBase
         }
     }
 
-    // 오른쪽: 대상 주변에 이동 속도 장판, 보스 주위에 공격 속도 장판을 동시에 설치
-    private void RightAttack(Vector3 _vTargetPos)
+    // 오른쪽: 대상 주변(이동 속도)과 보스 주위(공격 속도) 착탄 지점을 고정하고 예고 후 투사체 2발 동시 발사
+    private IEnumerator RightAttack(Vector3 _vTargetPos)
     {
-        Vector3 vMovePos = GetPointAround(_vTargetPos, Boss.fieldDistance);
+        Vector3 vMovePos = GetPointAround(_vTargetPos, 0f, Boss.fieldDistance);
 
         Vector2 vRand = Random.insideUnitCircle * Boss.fieldDistance;
         Vector3 vAttackPos = Boss.BossCenterPosition + new Vector3(vRand.x, 0f, vRand.y);
         vAttackPos.y = _vTargetPos.y;
 
-        SendAttack(vMovePos, vAttackPos, 0f);
+        SendAttack(vMovePos, vAttackPos, Boss.fRightTelegraphTime);
+        yield return new WaitForSeconds(Boss.fRightTelegraphTime);
     }
 
-    // 장판 최대 개수를 넘으면 가장 오래된 것부터 제거
-    private void AddWithLimit(List<GameObject> _fields, GameObject _objField)
+    // 오른쪽 재생: 두 지점 예고 후 투사체 2발 발사, 착탄 시 장판 설치
+    private IEnumerator RightShot(Vector3 _vMovePos, Vector3 _vAttackPos, float _fTime)
     {
-        _fields.RemoveAll(f => f == null);
-        _fields.Add(_objField);
-        while (_fields.Count > Boss.maxFieldCount)
+        StartCoroutine(Telegraph(_vAttackPos, Boss.fieldRadius, _fTime, true));
+        yield return Telegraph(_vMovePos, Boss.fieldRadius, _fTime, true);
+
+        _nMoveInFlight++;
+        _nAttackInFlight++;
+        FireProjectile(_vMovePos, Boss.fieldRadius, () => OnRightImpact(_vMovePos, true));
+        FireProjectile(_vAttackPos, Boss.fieldRadius, () => OnRightImpact(_vAttackPos, false));
+    }
+
+    // 오른쪽 착탄: 장판 설치, 직접 적중 판정이 켜져 있으면 피해
+    private void OnRightImpact(Vector3 _vTarget, bool _bMoveSlow)
+    {
+        if (_bMoveSlow == true)
         {
-            Destroy(_fields[0]);
-            _fields.RemoveAt(0);
+            _nMoveInFlight = Mathf.Max(0, _nMoveInFlight - 1);
+        }
+        else
+        {
+            _nAttackInFlight = Mathf.Max(0, _nAttackInFlight - 1);
+        }
+
+        if (IsBossDefeated() == true)
+        {
+            return;
+        }
+
+        if (Boss.bRightProjectileHit == true)
+        {
+            DamagePlayerInRadius(_vTarget, Boss.fieldRadius, Boss.fRightProjectileDamage);
+        }
+
+        if (_bMoveSlow == true)
+        {
+            _moveFields.Add(SpawnField(Boss.moveSlowFieldPrefab, _vTarget, BossGroundField.FieldType.MoveSlow, Boss.fMoveFieldDuration));
+        }
+        else
+        {
+            _attackFields.Add(SpawnField(Boss.attackSlowFieldPrefab, _vTarget, BossGroundField.FieldType.AttackSlow, Boss.fAttackFieldDuration));
         }
     }
 
@@ -381,15 +532,130 @@ public class BossHead : EnemyBase
         return objField;
     }
 
-    // 가운데: 지정 위치에 범위 예고(노란색에서 빨간색) 후 머리를 휘둘러 공격
+    // 가운데: 머리에서 고정한 대상 방향으로 부채꼴 예고(노란색에서 빨간색) 후 머리를 휘둘러 공격
     private IEnumerator CenterAttack(Vector3 _vTarget, float _fTelegraph)
     {
-        yield return Telegraph(_vTarget, Boss.meleeRange, _fTelegraph);
-        DamagePlayerInRadius(_vTarget, Boss.meleeRange, attackPower);
+        Vector3 vApex = GetSectorApex();
+        Vector3 vDir = _vTarget - vApex;
+        vDir.y = 0f;
+        if (vDir.sqrMagnitude < 0.0001f)
+        {
+            vDir = transform.forward;
+            vDir.y = 0f;
+        }
+        vDir.Normalize();
+
+        yield return SectorTelegraph(vApex, vDir, _fTelegraph);
+        DamagePlayerInSector(vApex, vDir, Boss.fCenterSectorRadius, Boss.fCenterSectorAngle, attackPower);
     }
 
-    // 바닥 예고 존 표시 (노란색, 공격 직전 빨간색), 시간이 끝나면 제거
-    private IEnumerator Telegraph(Vector3 _vPos, float _fRadius, float _fDuration)
+    // 부채꼴 꼭짓점 (머리 위치, 높이는 판정에 쓰지 않음)
+    private Vector3 GetSectorApex()
+    {
+        return transform.position;
+    }
+
+    private float GetFlatDistance(Vector3 _vA, Vector3 _vB)
+    {
+        Vector3 vDiff = _vB - _vA;
+        vDiff.y = 0f;
+        return vDiff.magnitude;
+    }
+
+    // 부채꼴 예고 존 표시 (예고 프리팹 재질에 부채꼴 메시를 씌움, 발사 전 예고로 등록)
+    private IEnumerator SectorTelegraph(Vector3 _vApex, Vector3 _vDir, float _fDuration)
+    {
+        if (Boss.telegraphZonePrefab == null)
+        {
+            yield return new WaitForSeconds(_fDuration);
+            yield break;
+        }
+
+        Vector3 vGround = new Vector3(_vApex.x, _trPlayer.position.y + 0.05f, _vApex.z);
+        GameObject objZone = Instantiate(Boss.telegraphZonePrefab, vGround, Quaternion.LookRotation(_vDir));
+        Destroy(objZone, _fDuration);
+        _listPreFireZone.RemoveAll(z => z == null);
+        _listPreFireZone.Add(objZone);
+        objZone.transform.localScale = Vector3.one;
+
+        MeshFilter meshFilter = objZone.GetComponentInChildren<MeshFilter>();
+        if (meshFilter != null)
+        {
+            // 메시가 자식에 있으면 자식 배치를 원점으로 맞춤
+            if (meshFilter.transform != objZone.transform)
+            {
+                meshFilter.transform.localPosition = Vector3.zero;
+                meshFilter.transform.localRotation = Quaternion.identity;
+                meshFilter.transform.localScale = Vector3.one;
+            }
+            meshFilter.sharedMesh = GetSectorMesh(Boss.fCenterSectorRadius, Boss.fCenterSectorAngle);
+        }
+
+        Renderer rend = objZone.GetComponentInChildren<Renderer>();
+        yield return BlinkZone(rend, _fDuration);
+    }
+
+    // 꼭짓점이 원점이고 +Z 방향으로 펼쳐진 바닥 부채꼴 메시
+    private Mesh GetSectorMesh(float _fRadius, float _fAngle)
+    {
+        if (_meshSector != null && Mathf.Approximately(_fSectorMeshRadius, _fRadius) == true && Mathf.Approximately(_fSectorMeshAngle, _fAngle) == true)
+        {
+            return _meshSector;
+        }
+
+        const int SEGMENTS = 24;
+        Vector3[] arrVertex = new Vector3[SEGMENTS + 2];
+        int[] arrTriangle = new int[SEGMENTS * 3];
+        arrVertex[0] = Vector3.zero;
+        for (int i = 0; i <= SEGMENTS; i++)
+        {
+            float fRad = Mathf.Deg2Rad * Mathf.Lerp(-_fAngle * 0.5f, _fAngle * 0.5f, (float)i / SEGMENTS);
+            arrVertex[i + 1] = new Vector3(Mathf.Sin(fRad), 0f, Mathf.Cos(fRad)) * _fRadius;
+        }
+        for (int i = 0; i < SEGMENTS; i++)
+        {
+            arrTriangle[i * 3] = 0;
+            arrTriangle[i * 3 + 1] = i + 1;
+            arrTriangle[i * 3 + 2] = i + 2;
+        }
+
+        if (_meshSector == null)
+        {
+            _meshSector = new Mesh();
+            _meshSector.name = "BossSector";
+        }
+        _meshSector.Clear();
+        _meshSector.vertices = arrVertex;
+        _meshSector.triangles = arrTriangle;
+        _meshSector.RecalculateNormals();
+        _meshSector.RecalculateBounds();
+        _fSectorMeshRadius = _fRadius;
+        _fSectorMeshAngle = _fAngle;
+        return _meshSector;
+    }
+
+    private void DamagePlayerInSector(Vector3 _vApex, Vector3 _vDir, float _fRadius, float _fAngle, float _fDamage)
+    {
+        if (_trPlayer == null || PlayerStats.Instance == null)
+        {
+            return;
+        }
+
+        Vector3 vDiff = _trPlayer.position - _vApex;
+        vDiff.y = 0f;
+        if (vDiff.magnitude > _fRadius)
+        {
+            return;
+        }
+        if (vDiff.sqrMagnitude > 0.0001f && Vector3.Angle(_vDir, vDiff) > _fAngle * 0.5f)
+        {
+            return;
+        }
+        PlayerStats.Instance.TakeDamage(_fDamage);
+    }
+
+    // 바닥 예고 존 표시 (노란색, 공격 직전 빨간색), 시간이 끝나면 제거. _bPreFire: 발사 전 예고 (공격 취소 시 제거)
+    private IEnumerator Telegraph(Vector3 _vPos, float _fRadius, float _fDuration, bool _bPreFire)
     {
         if (Boss.telegraphZonePrefab == null)
         {
@@ -401,15 +667,26 @@ public class BossHead : EnemyBase
         GameObject objZone = Instantiate(Boss.telegraphZonePrefab, vGround, Quaternion.identity);
         // 위험: 머리가 죽거나 보스가 멈춰 코루틴이 중단되면 아래 Destroy 까지 오지 않으므로 미리 예약
         Destroy(objZone, _fDuration);
+        if (_bPreFire == true)
+        {
+            _listPreFireZone.RemoveAll(z => z == null);
+            _listPreFireZone.Add(objZone);
+        }
         float fDiameter = _fRadius * 2f;
         objZone.transform.localScale = new Vector3(fDiameter, objZone.transform.localScale.y, fDiameter);
 
         Renderer rend = objZone.GetComponentInChildren<Renderer>();
-        SetZoneColor(rend, Color.yellow);
+        yield return BlinkZone(rend, _fDuration);
+    }
+
+    // 예고 존 색 변경 (노란색, 공격 직전 빨간색)
+    private IEnumerator BlinkZone(Renderer _rend, float _fDuration)
+    {
+        SetZoneColor(_rend, Color.yellow);
 
         float fYellowTime = Mathf.Max(0f, _fDuration - Boss.redWarningTime);
         yield return new WaitForSeconds(fYellowTime);
-        SetZoneColor(rend, Color.red);
+        SetZoneColor(_rend, Color.red);
         yield return new WaitForSeconds(_fDuration - fYellowTime);
     }
 

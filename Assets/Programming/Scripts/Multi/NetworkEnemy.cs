@@ -7,7 +7,7 @@ using UnityEngine.AI;
 /// 멀티 몬스터 동기화
 ///
 /// - 몬스터는 호스트만 생성하고 움직인다 (스폰, AI, 체력 계산). 위치는 NetworkTransform 이 전달한다
-/// - 클라이언트에서는 AI 와 NavMeshAgent 를 끄고, 호스트가 보낸 체력만 반영한다
+/// - 클라이언트에서는 AI 와 NavMeshAgent 를 끄고, 호스트가 보낸 체력과 AI 상태만 반영한다
 /// - 피격: 때린 PC 가 피해량을 호스트로 보낸다 (EnemyBase.TakeDamage 에서 RouteDamage 호출)
 /// - 사망: 호스트가 막타 친 플레이어와 함께 모든 PC 에 알리고, 각 PC 가 EnemyBase.DieLocal 로 처리한다
 ///   (드롭/달란은 막타 친 PC 에서만 생성되어 그 플레이어만 보고 주울 수 있다)
@@ -21,8 +21,11 @@ public class NetworkEnemy : NetworkBehaviour
 {
     [Networked] public float Health { get; set; }
     [Networked] public float MaxHealth { get; set; }
+    // 호스트 AI 상태 (참가자 화면의 공격 모션, 공격 모델 교체, 방향 컴포넌트가 읽음)
+    [Networked] public EnemyAI.AIState State { get; set; }
 
     private EnemyBase _base;
+    private EnemyAI _ai;
     private bool _bSpawned = false;      // 세션에서 생성되어 동기화 중인지
     private bool _bDeathSent = false;    // 호스트: 사망을 이미 알렸는지
     private bool _bRemoteHit = false;    // 호스트: 클라이언트가 보낸 피해를 적용하는 중인지
@@ -38,6 +41,7 @@ public class NetworkEnemy : NetworkBehaviour
     private void Awake()
     {
         _base = GetComponent<EnemyBase>();
+        _ai = GetComponent<EnemyAI>();
     }
 
     public override void Spawned()
@@ -82,12 +86,26 @@ public class NetworkEnemy : NetworkBehaviour
 
         Health = _base.Health;
         MaxHealth = _base.MaxHealth;
+        if (_ai != null)
+        {
+            State = _ai.CurrentState;
+        }
     }
 
-    // 클라이언트: 호스트가 보낸 체력을 반영 (줄어들었을 때만 HP바 표시)
+    // 클라이언트: 호스트가 보낸 AI 상태와 체력을 반영 (체력은 줄어들었을 때만 HP바 표시)
     public override void Render()
     {
-        if (HasStateAuthority == true || Health == _fShownHealth)
+        if (HasStateAuthority == true)
+        {
+            return;
+        }
+
+        if (_ai != null && _ai.CurrentState != State)
+        {
+            _ai.ApplyNetworkState(State);
+        }
+
+        if (Health == _fShownHealth)
         {
             return;
         }
