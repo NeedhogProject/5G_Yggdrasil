@@ -243,6 +243,7 @@ MonoBehaviour:
   floor2SceneName: Floor_2
   floor3SceneName: Floor_3
   endingSceneName: Ending
+  fPartySpawnOffset: 1.5
 --- !u!114 &113282000785982979
 MonoBehaviour:
   m_ObjectHideFlags: 0
