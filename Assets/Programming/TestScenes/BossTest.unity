@@ -2405,12 +2405,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHead
   maxHealth: 100
-  attackPower: 10
+  attackPower: 80
   moveSpeed: 3
   defense: 0
-  goldDropChance: 1
-  goldMin: 0
-  goldMax: 0
   deathVFX: {fileID: 0}
   destroyDelay: 0.5
   hpBarObject: {fileID: 0}
@@ -8365,12 +8362,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHead
   maxHealth: 100
-  attackPower: 10
+  attackPower: 150
   moveSpeed: 3
   defense: 0
-  goldDropChance: 1
-  goldMin: 0
-  goldMax: 0
   deathVFX: {fileID: 0}
   destroyDelay: 0.5
   hpBarObject: {fileID: 0}
@@ -8473,9 +8467,6 @@ MonoBehaviour:
   attackPower: 10
   moveSpeed: 3
   defense: 0
-  goldDropChance: 1
-  goldMin: 0
-  goldMax: 0
   deathVFX: {fileID: 0}
   destroyDelay: 0.5
   hpBarObject: {fileID: 0}
@@ -8673,18 +8664,18 @@ MonoBehaviour:
   rightHeadHealth: 1
   centerHeadHealth: 1
   headDamageBonus: 0.25
-  useStaggerOnHeadDeath: 1
-  staggerTime: 2
   groggyTime: 6
   groggyDamageBonus: 0.5
   attackDelay: 5
   telegraphZonePrefab: {fileID: 5289851305303276973, guid: bc86fe913dd508b44bc98676bbbcf4b6, type: 3}
   redWarningTime: 0.3
   projectilePrefab: {fileID: 7860796859913350117, guid: a356d48b978118a4ab7a134599347e6b, type: 3}
-  projectileSpeed: 7
-  projectileImpactRadius: 1.5
-  maxConsecutiveShots: 2
-  extraShotChance: 30
+  projectileSpeed: 6
+  projectileImpactRadius: 4
+  fLeftAttackInterval: 6
+  fLeftRecoveryTime: 1
+  fExtraShotTelegraphTime: 0.8
+  extraShotChance: 25
   extraShotSpread: 3
   leaveHazardZone: 1
   hazardZonePrefab: {fileID: 3039325647452212340, guid: b2864aaf6cb65734aa0535f9bda2901b, type: 3}
@@ -8692,14 +8683,22 @@ MonoBehaviour:
   hazardDamagePerSecond: 10
   moveSlowFieldPrefab: {fileID: 6463429864464889556, guid: dd400b6f9f131964e86dfc56d9c07c84, type: 3}
   attackSlowFieldPrefab: {fileID: 4073671070347026779, guid: bd69d752da4e9af44989385485910c1b, type: 3}
-  maxFieldCount: 2
-  fieldDuration: 4
+  nMaxMoveFieldCount: 2
+  nMaxAttackFieldCount: 1
+  fMoveFieldDuration: 10
+  fAttackFieldDuration: 6
+  fRightAttackInterval: 8
+  fRightTelegraphTime: 1
+  fRightRecoveryTime: 1
+  bRightProjectileHit: 0
+  fRightProjectileDamage: 0
   fieldDistance: 5
   moveSlowPercent: 0.25
-  attackSlowPercent: 0.15
+  attackSlowPercent: 0.4
   fieldRadius: 2.5
   meleeTelegraphTime: 1.5
   meleeRange: 5
+  fCenterRecoveryTime: 0.8
   finalAttackDelay: 3
   finalMeleeTelegraphTime: 1
   endingDelay: 5
