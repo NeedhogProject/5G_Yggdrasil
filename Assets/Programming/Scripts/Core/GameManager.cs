@@ -115,6 +115,11 @@ public class GameManager : MonoBehaviour
     private const float STEM_ARRIVAL_MARGIN = 1.5f;
     private const float STEM_ARRIVAL_SNAP_RANGE = 6f;
 
+    [Header("멀티 도착 위치")]
+    [Tooltip("참가자가 호스트와 겹치지 않도록 도착 지점에서 옆으로 비켜서는 거리")]
+    [SerializeField] private float fPartySpawnOffset = 1.5f;
+    private const float PARTY_SPAWN_SNAP_RANGE = 2f;
+
     // 게임 시작 흐름
 
     /// <summary>새 게임 여부 — StartingEquipment 가 참조 (타이틀을 거치지 않고 씬에서 바로 시작해도 지급되도록 기본 true)</summary>
@@ -370,6 +375,7 @@ public class GameManager : MonoBehaviour
                     MovePlayerToSpawn("Spawn_DungeonStart");
                 }
                 RestoreSavedPosition();
+                ApplyPartySpawnOffset();
             }
             _bHasArrivalStem = false;
             return;
@@ -382,6 +388,7 @@ public class GameManager : MonoBehaviour
         if (_townEntry == TownEntry.DungeonReturn)
         {
             MovePlayerToSpawn("Spawn_TownCenter");
+            ApplyPartySpawnOffset();
 
             // 혹시 카메라가 고정 상태로 남아있어도 추적을 켜서 플레이어를 따라가게 보장한다
             StartCoroutine(EnableCameraFollowNextFrame());
@@ -540,10 +547,38 @@ public class GameManager : MonoBehaviour
         return true;
     }
 
+    // 멀티 참가자는 도착 지점에서 옆으로 비켜 배치 (호스트 분신과 겹쳐 튕겨나는 것 방지)
+    private void ApplyPartySpawnOffset()
+    {
+        if (NetworkPlayerAvatar.IsSessionClient == false || PlayerController.Instance == null)
+        {
+            return;
+        }
+
+        Rigidbody rbPlayer = PlayerController.Instance.GetComponent<Rigidbody>();
+        Vector3 vBase = rbPlayer != null ? rbPlayer.position : PlayerController.Instance.transform.position;
+
+        // 오른쪽에 바닥이 없으면 왼쪽으로
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(vBase + Vector3.right * fPartySpawnOffset, out hit, PARTY_SPAWN_SNAP_RANGE, NavMesh.AllAreas) == false)
+        {
+            if (NavMesh.SamplePosition(vBase - Vector3.right * fPartySpawnOffset, out hit, PARTY_SPAWN_SNAP_RANGE, NavMesh.AllAreas) == false)
+            {
+                Debug.LogWarning("[GameManager] 참가자 도착 위치 옆에 바닥이 없어 같은 자리에서 시작");
+                return;
+            }
+        }
+
+        MovePlayerTo(hit.position);
+    }
+
     // 위치 직접 설정 후 속도 0 으로 (옮긴 뒤 미끄러짐 방지)
     private void MovePlayerTo(Vector3 _vPosition)
     {
         Rigidbody body = PlayerController.Instance.GetComponent<Rigidbody>();
+
+        // 이전 씬 좌표로 낙하 복귀하지 않도록 안전 위치 초기화
+        PlayerController.Instance.ResetSafePosition();
 
         if (body != null)
         {

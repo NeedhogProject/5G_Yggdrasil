@@ -619,6 +619,13 @@ public class PlayerController : MonoBehaviour
         _hasSafePosition  = true;
     }
 
+    /// <summary>안전 위치 기록 초기화 (씬 이동, 순간이동 시 GameManager 에서 호출)</summary>
+    public void ResetSafePosition()
+    {
+        _hasSafePosition = false;
+        _safeRecordTimer = 0f;
+    }
+
     // 기준 높이 아래로 떨어지면 마지막 안전 위치로 복귀
     private void CheckFallRespawn()
     {
