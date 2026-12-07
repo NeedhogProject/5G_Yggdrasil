@@ -358,6 +358,7 @@ MonoBehaviour:
   playerTableJson: {fileID: 4900000, guid: b3154d584a78493ab97f53c4d413e11c, type: 3}
   monsterTableJson: {fileID: 4900000, guid: d56fe9dfbf9e45cf88660e24d0bb2c57, type: 3}
   dropTableJson: {fileID: 4900000, guid: ac9063320de14e20818fda89b75b1596, type: 3}
+  bossTableJson: {fileID: 4900000, guid: 811df45a9fee2bc439858cd6b8e5bdda, type: 3}
   items:
   - id: 00b57ccc80c09d042b3cf287bf15a1b4
     data: {fileID: 11400000, guid: 00b57ccc80c09d042b3cf287bf15a1b4, type: 2}
