@@ -320,6 +320,13 @@
 
 ## 작업 기록 (최신순)
 
+### 2026-12-07 (정건희) 몬스터가 공격 사거리 앞에서 멈추는 문제 수정 (Programming/GamePlay 브랜치, Claude 작업)
+- 문제: 몬스터가 추적하다 사거리 앞에서 멈추고 공격하지 않음
+  - 원인: 에이전트는 바닥 거리(사거리 x 0.8)에서 멈추는데 EnemyAI.IsTargetInRange 는 높이를 포함한 3D 거리로 판정. 적 프리팹 10종 모두 NavMeshAgent Base Offset 1 이라 기준점이 1m 떠 있어 사거리 밖으로 판정되고 Chase 에 머묾 (불, 어둠은 사거리 1 이라 0.8 에서 3D 1.28 로 공격 불가)
+- EnemyAI.FlatDistance 추가, 사거리 판정(IsTargetInRange)과 인식 판정(UpdateAwareness)을 높이를 뺀 바닥 거리로 변경. 피해 판정(IsInAttackShape), DistanceFromSpawn 과 같은 기준
+- 확인: 컴파일 에러 0, Enemy_Fire 값으로 0.8 거리 판정이 3D 1.28(사거리 밖)에서 바닥 0.8(사거리 안)로 바뀌는 것 계산 확인
+- 미확인: 싱글/2인에서 불, 어둠, 1층 몬스터가 다가와 공격하는지
+
 ### 2026-12-07 (정건희) 안 쓰는 코드 정리 (Programming/GamePlay 브랜치, Claude 작업)
 - InventorySystem.DropItem(ItemData) 삭제 (호출하는 곳 없음, G키 드롭은 DropHoveredItem 사용)
 - DropHoveredItem: 인벤토리 제거 분기를 RemoveItemAtSlot(owner) 한 줄로 정리 (동작 같음)

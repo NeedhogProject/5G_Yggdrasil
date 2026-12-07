@@ -345,7 +345,7 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        float fDist = Vector3.Distance(transform.position, _target.position);
+        float fDist = FlatDistance(_target.position);
         if (_bAware == false && _fIgnoreTimer <= 0f && fDist <= _row.fDetectRange)
         {
             _bAware = true;
@@ -594,7 +594,15 @@ public class EnemyAI : MonoBehaviour
         {
             return false;
         }
-        return Vector3.Distance(transform.position, _target.position) <= _fRange;
+        return FlatDistance(_target.position) <= _fRange;
+    }
+
+    // 높이를 뺀 바닥 거리 (위험: 에이전트 Base Offset 만큼 몬스터 기준점이 떠 있어 3D 거리는 실제보다 멀게 나옴)
+    private float FlatDistance(Vector3 _vPos)
+    {
+        Vector3 vDiff = _vPos - transform.position;
+        vDiff.y = 0f;
+        return vDiff.magnitude;
     }
 
     private float DistanceFromSpawn()
