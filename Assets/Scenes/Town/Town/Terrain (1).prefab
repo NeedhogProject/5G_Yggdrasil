@@ -93,7 +93,7 @@ TerrainCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_TerrainData: {fileID: 15600000, guid: a6cae112e41c45c4a6a66976ac846247, type: 2}
+  m_TerrainData: {fileID: 15600000, guid: 4287758057f16c84b83c5055c8a532ed, type: 2}
   m_EnableTreeColliders: 1
 --- !u!198 &2923037111015807705
 ParticleSystem:
