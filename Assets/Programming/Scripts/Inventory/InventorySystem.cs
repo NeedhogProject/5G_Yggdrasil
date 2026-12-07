@@ -1137,12 +1137,12 @@ public class InventorySystem : MonoBehaviour
             if (instance is WeaponInstance weaponInstance)
             {
                 RemoveItem(instance);
-                playerEquipment?.EquipItem(weaponInstance);
+                playerEquipment.EquipItem(weaponInstance);
             }
             else if (instance is ArmorInstance armorInstance)
             {
                 RemoveItem(instance);
-                playerEquipment?.EquipItem(armorInstance);
+                playerEquipment.EquipItem(armorInstance);
             }
             else
             {
@@ -1151,7 +1151,7 @@ public class InventorySystem : MonoBehaviour
                 if (weaponData != null)
                 {
                     RemoveItem(item);
-                    playerEquipment?.EquipItem(new WeaponInstance(weaponData));
+                    playerEquipment.EquipItem(new WeaponInstance(weaponData));
                 }
             }
         }
@@ -1230,21 +1230,8 @@ public class InventorySystem : MonoBehaviour
 
             // 장착 전에 인벤토리에서 먼저 제거 (복사 방지)
             RemoveItem(relicInstance);
-            playerEquipment?.EquipItem(relicInstance);
+            playerEquipment.EquipItem(relicInstance);
         }
-    }
-
-    public void DropItem(ItemData item)
-    {
-        RemoveItem(item);
-
-        Vector3 dropPosition = PlayerController.Instance != null
-            ? PlayerController.Instance.transform.position + Vector3.forward * 2f
-            : Vector3.zero;
-
-        Instantiate(item.itemPrefab, dropPosition, Quaternion.identity);
-
-        Debug.Log("[InventorySystem] 아이템 버림: " + item.itemName);
     }
 
     // ─────────────────────── G키 드롭 (가리키는 칸) ───────────────────────
@@ -1381,15 +1368,8 @@ public class InventorySystem : MonoBehaviour
             return;
         }
 
-        // 인벤토리에서 제거 (인스턴스가 있으면 강화/각인 정보 보존)
-        if (instance != null)
-        {
-            RemoveItem(instance);
-        }
-        else
-        {
-            RemoveItem(data);
-        }
+        // 인벤토리에서 제거 (가리킨 칸 기준)
+        RemoveItemAtSlot(owner);
 
         _hoveredSlot = null;
         Debug.Log("[InventorySystem] 아이템 버림(G): " + data.itemName);
