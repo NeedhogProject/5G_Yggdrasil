@@ -6,6 +6,9 @@
  *  - 줄기(Stem 아래 각 줄기), 스폰 포인트(SpawnPoint 아래 각 포인트), 포탈 등 게임 오브젝트 위치도 같은 비율로 옮긴다
  *    (오브젝트 자체 크기는 그대로, 자리만 옮김)
  *  - 플레이어, 매니저류, UI 는 건드리지 않는다
+ *  - 지형(Terrain)은 Transform 크기로 안 줄어서 지형 데이터 크기를 직접 줄인다
+ *    (다른 씬과 같이 쓰는 데이터라 처음 한 번은 "원래이름_씬이름" 복사본을 만들어 이 씬에만 연결)
+ *  - Map 아래 점/스팟 조명 범위도 같은 비율로 줄인다
  * 실행 후 길찾기(NavMesh) 다시 굽기, 플레이로 확인, Ctrl+S. 되돌리려면 Ctrl+Z (여러 번 실행하면 배율이 곱해짐)
  * 담당: 김보민 (씬 데이터만 수정)
  */
@@ -69,6 +72,28 @@ public class FloorMapScaler : EditorWindow
         map.transform.localScale = map.transform.localScale * factor;
         report.Add("Map x" + factor.ToString("0.00"));
 
+        // 1-1. 지형 데이터 크기 (Transform 크기로는 지형이 안 줄어듦)
+        Terrain[] terrains = map.GetComponentsInChildren<Terrain>(true);
+        for (int i = 0; i < terrains.Length; i++)
+        {
+            ScaleTerrain(terrains[i], factor, scene.name, report);
+        }
+
+        // 1-2. 조명 범위
+        Light[] lights = map.GetComponentsInChildren<Light>(true);
+        int lightCount = 0;
+        for (int i = 0; i < lights.Length; i++)
+        {
+            if (lights[i].type != LightType.Point && lights[i].type != LightType.Spot)
+            {
+                continue;
+            }
+            Undo.RecordObject(lights[i], UNDO_NAME);
+            lights[i].range = lights[i].range * factor;
+            lightCount++;
+        }
+        report.Add("조명 범위 " + lightCount + "개 x" + factor.ToString("0.00"));
+
         // 2. 게임 오브젝트 자리 옮기기
         GameObject[] roots = scene.GetRootGameObjects();
         for (int i = 0; i < roots.Length; i++)
@@ -99,6 +124,50 @@ public class FloorMapScaler : EditorWindow
         }
         msg += "\n다음: 길찾기(NavMesh) 다시 굽기, 플레이로 확인 후 Ctrl+S";
         Debug.Log(msg);
+    }
+
+    // 지형 데이터를 이 씬 전용 복사본으로 바꾸고 크기를 배율만큼
+    private static void ScaleTerrain(Terrain terrain, float factor, string sceneName, List<string> report)
+    {
+        TerrainData data = terrain.terrainData;
+        if (data == null)
+        {
+            return;
+        }
+        string suffix = "_" + sceneName;
+        if (data.name.EndsWith(suffix) == false)
+        {
+            string path = AssetDatabase.GetAssetPath(data);
+            if (string.IsNullOrEmpty(path) == true)
+            {
+                report.Add("경고: " + terrain.name + " 지형 데이터 경로를 못 찾아 크기를 못 바꿈");
+                return;
+            }
+            string folder = System.IO.Path.GetDirectoryName(path).Replace("\\", "/");
+            string newPath = AssetDatabase.GenerateUniqueAssetPath(folder + "/" + data.name + suffix + ".asset");
+            if (AssetDatabase.CopyAsset(path, newPath) == false)
+            {
+                report.Add("경고: 지형 데이터 복사 실패 " + newPath);
+                return;
+            }
+            TerrainData copy = AssetDatabase.LoadAssetAtPath<TerrainData>(newPath);
+            Undo.RecordObject(terrain, UNDO_NAME);
+            terrain.terrainData = copy;
+            TerrainCollider col = terrain.GetComponent<TerrainCollider>();
+            if (col != null)
+            {
+                Undo.RecordObject(col, UNDO_NAME);
+                col.terrainData = copy;
+            }
+            report.Add("지형 데이터 복사본 만듦: " + newPath + " (원본은 그대로)");
+            data = copy;
+        }
+
+        Undo.RecordObject(data, UNDO_NAME);
+        Vector3 before = data.size;
+        data.size = before * factor;
+        EditorUtility.SetDirty(data);
+        report.Add(terrain.name + " 지형 크기 " + before.ToString("F0") + " 에서 " + data.size.ToString("F0") + " 로");
     }
 
     private static void MoveAbout(Transform t, Vector3 pivot, float factor)
