@@ -27,7 +27,7 @@ using System.Collections.Generic;
 /// - NavMeshAgent 부착 필수
 /// - EnemyBase 와 같은 오브젝트에 부착
 /// - Rigidbody 는 실행 시 Kinematic 으로 전환 (이동은 NavMeshAgent 전담, 충돌로 플레이어를 밀지 않게)
-/// - 멀티: 호스트에서만 동작 (NetworkEnemy 가 클라이언트에서 끔)
+/// - 멀티: 호스트에서만 동작 (NetworkEnemy 가 클라이언트에서 끄고, 호스트 상태 값만 ApplyNetworkState 로 반영)
 /// </summary>
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(EnemyBase))]
@@ -345,7 +345,7 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
-        float fDist = Vector3.Distance(transform.position, _target.position);
+        float fDist = FlatDistance(_target.position);
         if (_bAware == false && _fIgnoreTimer <= 0f && fDist <= _row.fDetectRange)
         {
             _bAware = true;
@@ -412,6 +412,17 @@ public class EnemyAI : MonoBehaviour
         TransitionTo(AIState.Stun);
         _fStateTimer = _fDuration;
         return true;
+    }
+
+    /// <summary>멀티 참가자: 호스트가 보낸 상태만 반영 (AI 가 꺼져 있어 진입 처리는 하지 않음, NetworkEnemy 에서 호출)</summary>
+    public void ApplyNetworkState(AIState _eState)
+    {
+        // 위험: 사망 알림이 상태보다 먼저 오면 이전 상태로 되돌아가지 않게 사망은 유지
+        if (CurrentState == AIState.Dead)
+        {
+            return;
+        }
+        CurrentState = _eState;
     }
 
     // ─────────────────────── 상태 전환 ───────────────────────
@@ -583,7 +594,15 @@ public class EnemyAI : MonoBehaviour
         {
             return false;
         }
-        return Vector3.Distance(transform.position, _target.position) <= _fRange;
+        return FlatDistance(_target.position) <= _fRange;
+    }
+
+    // 높이를 뺀 바닥 거리 (위험: 에이전트 Base Offset 만큼 몬스터 기준점이 떠 있어 3D 거리는 실제보다 멀게 나옴)
+    private float FlatDistance(Vector3 _vPos)
+    {
+        Vector3 vDiff = _vPos - transform.position;
+        vDiff.y = 0f;
+        return vDiff.magnitude;
     }
 
     private float DistanceFromSpawn()

@@ -184,6 +184,8 @@ MonoBehaviour:
   target: {fileID: 0}
   offset: {x: 0, y: 15, z: -8}
   smoothSpeed: 5
+  useRotation: 0
+  rotation: {x: 60, y: 0, z: 0}
 --- !u!1 &8942303448545066385
 GameObject:
   m_ObjectHideFlags: 0
@@ -243,6 +245,7 @@ MonoBehaviour:
   floor2SceneName: Floor_2
   floor3SceneName: Floor_3
   endingSceneName: Ending
+  fPartySpawnOffset: 1.5
 --- !u!114 &113282000785982979
 MonoBehaviour:
   m_ObjectHideFlags: 0

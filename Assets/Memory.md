@@ -27,18 +27,11 @@
 - [높음] GameCore 프리팹 ItemDataRegistry 의 Monster Table Json 칸에 Assets/Planning/Monster.json 연결 필요 (12.01). 비어 있으면 빌드에서 몬스터 AI 가 꺼진다.
 - [높음] GameCore 프리팹 ItemDataRegistry 의 Drop Table Json 칸에 Assets/Planning/Drop.json 연결 필요 (12.03). 비어 있으면 빌드에서 몬스터가 아이템과 자원을 떨어뜨리지 않는다 (에디터는 파일에서 직접 읽음).
 - [중간] 12.03 드롭 테이블 전환 확인 필요: 컴파일, Tools/테이블 변환 실행 시 오류 없음, 1_1 처치 시 아이템과 달란, 자원 몬스터 처치 시 자원 1~2개, 보스 머리 처치 시 오류 로그 없음
-- [중간] 멀티 클라이언트 화면은 EnemyAI 가 꺼져 있어 CurrentState 가 바뀌지 않음. 상태를 읽는 공격/추적 애니메이션 컴포넌트가 클라이언트에서 동작하지 않는다 (기존부터, 상태 동기화 필요).
 - [낮음] EnemyFacePlayer 의 faceWhileAttacking 이 켜져 있으면 Attack 중 몸이 플레이어를 따라 돈다. 판정은 공격 준비 때 고정한 방향이라 끄는 것이 문서와 맞다 (김보민 확인).
 - [중간] 무기별 클립(Idle, Walk, Run, Attack)을 Unity 에 넣은 뒤 Player_Dagger, Player_Sword, Player_Spear 의 해당 칸에 지정 필요 (12.01).
 - [중간] 보스 가운데 머리 Die 상태에 클립이 없고 머리 animator 칸도 비어 있어 BossHeadDeathEffect Start Delay 는 0 (12.01). Die 클립이 들어오면 그 길이로 설정, endingDelay(5초)도 다시 확인.
 - [중간] 보스 가운데 머리 석화: 기본 MT_Petrification 의 Stone Texture 가 아직 비어 있고(돌 부분이 흰색), 만들어 둔 MT_Petrification_Main_Crown, Main_Tongue 이 BossTest 가운데 머리의 petrifyMaterialOverrides 에 연결되지 않았다. 좌우 머리는 MT_Petrification _Sub 로 정상 (배정우 전달, 12.01)
 - [낮음] Enemy_Earth 프리팹에 VFX_Head 소켓이 없다 (기절 이펙트가 루트 위치에 붙음, VFX 담당 전달)
-- [정리] 불필요한 코드
-  - InventorySystem.DropItem(ItemData) 는 호출하는 곳이 없다.
-  - UseConsumableByType / GetConsumableCount 는 퀵슬롯 수정 후 쓰이지 않는다.
-  - DropHoveredItem 의 제거 분기는 `RemoveItemAtSlot(owner)` 한 줄로 충분하다.
-  - UseItem 의 `playerEquipment?.` 는 가드 뒤라 `?.` 가 필요 없다.
-  - PlayerStats 의 비전투 15초 후 보호막 재충전과 PlayerCombat 의 세트 흡혈은 새 세트 에셋에 해당 수치가 없어 동작하지 않는다 (11.16).
 
 ### 김보민 (2026-10-19 수정 요청 전달, 12.03 확인 결과 전부 해결)
 - (해결) 모든 씬 InventorySystem 의 `droppedItemPrefab`: Town, Floor_1~3 모두 DroppedItem.prefab 연결됨
@@ -162,9 +155,12 @@
 - BossNidhogg 는 전투 단계와 모든 보스전 수치를 관리한다.
   - 단계: 전투 시작, 한쪽 머리 파괴, 그로기, 중앙 최종전, 사망, 엔딩
 - BossHead 는 머리마다 BossPlayerZone(트리거)에 플레이어가 있을 때 공격한다.
-  - 왼쪽: 투사체(BossProjectile)를 시전 순간 위치와 주변 랜덤 위치로 발사하고, 착탄 자리에 위험 지대를 남긴다.
-  - 오른쪽: 이동속도 감소 장판과 공격속도 감소 장판(BossGroundField)을 설치한다. 종류별 최대 개수를 넘으면 오래된 것부터 지운다.
-  - 가운데: 예고 존(노란색에서 빨간색) 후 근접 공격을 한다. 좌우 머리가 모두 죽기 전까지 무적이다.
+  - 공격 간격은 AttackReady 시작 간 최소 간격(왼 6초, 오 8초, 가운데 5초, 최종전 3초)이고, 후딜레이(Recovery)가 끝나야 다음 공격을 한다.
+  - 왼쪽: AttackReady 때 고정한 대상 위치로 투사체(BossProjectile)를 쏘고, 첫 발 후 1회 판정(25%)으로 대상 주변에 0.8초 예고 후 한 발 더 쏜다. 착탄 자리에 위험 지대(3초, 초당 10)를 남긴다.
+  - 오른쪽: 대상 주변과 보스 주변 두 지점에 1초 예고 후 투사체 2발을 쏘고, 착탄 자리에 이동속도 감소 장판과 공격속도 감소 장판(BossGroundField)을 설치한다. 최대 개수(이동 2, 공격 1)는 날아가는 투사체를 포함해 세고, 가득 차면 시전하지 않는다. 직접 적중 피해는 bRightProjectileHit 가 켜져 있을 때만 준다.
+  - 가운데: 머리에서 AttackReady 때 고정한 대상 방향으로 호(띠) 모양 예고 후 휘두른다. 띠는 안쪽 반지름 b(5m), 바깥 반지름 a(20m), 각도 30도인 호이고, 안쪽 호가 공격 방향의 콜라이더 바깥면에 닿도록 원의 중심을 콜라이더 바깥면에서 b 만큼 뒤에 둔다 (정면 기준 콜라이더부터 a - b = 15m 적중). 예고는 Warning 프리팹 재질에 실행 중 만든 띠 메시를 씌운다. 원의 중심에서 a 보다 먼 대상은 공격하지 않는다. 좌우 머리가 모두 죽기 전까지 무적이다. 죽은 측면 머리의 구역도 담당한다.
+- 머리가 죽으면 발사 전 공격(예고)만 취소하고, 이미 발사된 투사체와 설치된 장판은 지속 시간까지 남는다.
+- 그로기에 들어가면 가운데 머리의 진행 중 공격을 취소한다. 머리 파괴 경직은 없다.
 - 좌우 머리가 죽으면 회색으로 남고, 가운데 머리는 Die 애니메이션으로 사라진다.
 - 보스가 죽으면 모든 공격과 장판을 즉시 제거한다.
 - 멀티
@@ -326,6 +322,90 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-07 (정건희) 보스 가운데 머리 호를 콜라이더에 붙임 (Programming/GamePlay 브랜치, Claude 작업)
+- 호 모양(안쪽 반지름 b, 바깥 반지름 a, 각도 30도)은 이전과 같고, 원의 중심을 공격 방향의 콜라이더 바깥면에서 b 만큼 뒤(GetArcCenter)로 옮겨 안쪽 호가 콜라이더에 닿게 함
+- 판정, 예고 메시, 대상 선정 모두 이 원의 중심 기준. 정면 기준 맞는 길이는 a - b
+- 참고: 호 양 끝(15도)의 안쪽 호는 정면보다 약간 뒤(b = 5 일 때 약 0.2m)라 콜라이더 쪽으로 조금 들어감
+- 확인: 컴파일 에러 0, 원의 중심 z 56.22(머리 51.5, 콜라이더 정면 0.28m), 머리 기준 18도/원 중심 기준 12도 위치 적중, 원 중심에서 20.7m 위치는 피해 없고 21초 동안 새 공격 없음, 호 예고 화면 캡처
+- 미확인: 2인 플레이
+
+### 2026-12-07 (정건희) 보스 가운데 머리 공격 범위 계산 변경 (Programming/GamePlay 브랜치, Claude 작업)
+- 실제 공격 범위 = 공격 범위 a(fCenterSectorRadius 20) - 제외 범위 b(fCenterArcExclude 5). 띠는 항상 콜라이더 바깥면에서 시작해 실제 공격 범위만큼 (이전: 콜라이더에서 b 만큼 비우고 a 까지)
+- 대상 선정도 콜라이더 바깥면부터 실제 공격 범위 안인 대상만. b 가 a 이상이면 경고 로그 1회
+- 확인: 컴파일 에러 0, 띠 메시 0.27~15.28m, BossTest 플레이에서 띠 예고 표시(화면 캡처), 16m 위치는 피해 없고 새 공격 시작 안 함, 3.5m 위치 적중
+- 미확인: 2인 플레이
+
+### 2026-12-07 (정건희) 보스 가운데 머리 공격을 호(띠) 모양으로 변경 (Programming/GamePlay 브랜치, Claude 작업)
+- BossNidhogg: fCenterArcExclude(제외 범위, 5m) 추가. fCenterSectorRadius(20m)는 콜라이더 바깥면 기준 공격 범위로 의미 변경. 각도 30도 유지. 모두 추후 테이블 조정
+- BossHead: 공격 방향으로 자기 콜라이더 바깥면까지의 수평 거리(c)를 계산해 c + 제외 범위 ~ c + 공격 범위, 각도 안이면 적중. 콜라이더가 없으면 c = 0. 제외 범위가 공격 범위 이상이면 경고 로그 1회
+- 예고 메시를 안쪽 호부터 바깥 호까지의 띠로 변경 (안쪽 0 이면 부채꼴)
+- 참고: c 는 공격 방향 중심선 하나로 재서 각도 전체에 같은 값을 씀 (현재 캡슐이 작아 양 끝 오차 수십 cm 이하)
+- 확인: 컴파일 에러 0, 정면 c = 0.28m, 띠 메시 5.1~20.3m, BossTest 플레이에서 띠 예고 표시(화면 캡처), 제외 범위 안(3.5m) 피해 없음, 띠 안(11.5m) 적중
+- 미확인: 2인 플레이
+
+### 2026-12-07 (정건희) 보스 가운데 머리 공격을 부채꼴로 변경 (Programming/GamePlay 브랜치, Claude 작업)
+- BossNidhogg: meleeRange(원형 반경) 삭제, fCenterSectorRadius(20), fCenterSectorAngle(30) 추가 (추후 테이블 조정)
+- BossHead: 가운데 공격을 머리 꼭짓점, 고정한 대상 방향의 부채꼴 판정으로 변경 (수평 거리 반경 이하, 좌우 각도 절반 이내). 반경보다 먼 대상은 공격 시작 안 함
+- 예고: Warning 프리팹 재질에 부채꼴 메시(BossSector)를 실행 중 생성해 교체. 노란색에서 빨간색 연출은 BlinkZone 으로 원형 예고와 공유
+- 멀티: RPC 변경 없음 (대상 위치와 예고 시간만 전달, 꼭짓점은 각 PC 의 머리 위치)
+- 확인: 컴파일 에러 0, BossTest 플레이에서 부채꼴 예고 표시(화면 캡처), 예고 고정 후 각도 밖으로 이동 시 피해 없음, 부채꼴 안에서 적중
+- 미확인: 2인 플레이
+
+### 2026-12-07 (정건희) 보스 FSM/BT 기획(V0.3) 반영 (Programming/GamePlay 브랜치, Claude 작업)
+- BossNidhogg: 머리 파괴 경직(useStaggerOnHeadDeath, staggerTime) 삭제, 그로기 진입 시 가운데 머리 공격 취소, 측면 사망 조회(IsLeftDead, IsRightDead) 추가
+- BossHead: 공격 간격을 AttackReady 시작 기준으로 변경, 머리별 후딜레이 추가(왼 1초, 오 1초, 가운데 0.8초)
+- 왼쪽: 추가 발사를 첫 발 후 1회 판정으로 변경(maxConsecutiveShots 삭제), 두 번째 착탄점 0.8초 예고
+- 오른쪽: 장판을 바로 깔던 방식에서 1초 예고 후 투사체 2발 발사, 착탄 시 장판 설치로 변경. 상한 분리(이동 2, 공격 1, 날아가는 투사체 포함), 상한이면 시전 대기(오래된 장판 삭제 방식 폐기), 유지 시간 분리(10초, 6초). 직접 적중 판정 bRightProjectileHit, fRightProjectileDamage 추가 (기본 꺼짐, 0)
+- 가운데: 죽은 측면 머리의 구역을 대상 탐색에 추가 (Phase 2 는 파괴된 구역 추가, Phase 3 는 전 구역)
+- 머리 사망 시 발사 전 예고만 취소, 발사된 투사체와 장판은 유지. 보스 사망 후 착탄 효과 없음
+- BossTest 씬 값: 투사체 속도 6, 착탄 반경 4, 추가 발사 25%, 공격속도 감소 0.4, 왼쪽 피해 80, 가운데 피해 150 (추후 테이블 조정)
+- 확인: 컴파일 에러 0, BossTest 플레이에서 오른쪽 착탄 후 장판 생성(피해 0), 8초 뒤 이동 2 공격 1, 왼쪽 착탄 위험 지대, 왼쪽 처치 후 왼쪽 구역에서 가운데 공격, 예고 중 그로기 진입 시 피해 없음, 그로기 6초 후 최종전
+- 미확인: 왼쪽 두 번째 발사(25%), 머리 사망 후 날아가던 투사체 착탄, 2인 플레이
+- 참고: 좌우가 공격 중이면 가운데가 공격하지 않는 기존 규칙(반대도)은 유지. IsAttacking 에 후딜레이와 투사체 비행 시간은 포함하지 않음
+- 보스 등장(Spawn) 단계는 등장 연출이 없어 미구현
+
+### 2026-12-07 (정건희) 몬스터가 공격 사거리 앞에서 멈추는 문제 수정 (Programming/GamePlay 브랜치, Claude 작업)
+- 문제: 몬스터가 추적하다 사거리 앞에서 멈추고 공격하지 않음
+  - 원인: 에이전트는 바닥 거리(사거리 x 0.8)에서 멈추는데 EnemyAI.IsTargetInRange 는 높이를 포함한 3D 거리로 판정. 적 프리팹 10종 모두 NavMeshAgent Base Offset 1 이라 기준점이 1m 떠 있어 사거리 밖으로 판정되고 Chase 에 머묾 (불, 어둠은 사거리 1 이라 0.8 에서 3D 1.28 로 공격 불가)
+- EnemyAI.FlatDistance 추가, 사거리 판정(IsTargetInRange)과 인식 판정(UpdateAwareness)을 높이를 뺀 바닥 거리로 변경. 피해 판정(IsInAttackShape), DistanceFromSpawn 과 같은 기준
+- 확인: 컴파일 에러 0, Enemy_Fire 값으로 0.8 거리 판정이 3D 1.28(사거리 밖)에서 바닥 0.8(사거리 안)로 바뀌는 것 계산 확인
+- 미확인: 싱글/2인에서 불, 어둠, 1층 몬스터가 다가와 공격하는지
+
+### 2026-12-07 (정건희) 안 쓰는 코드 정리 (Programming/GamePlay 브랜치, Claude 작업)
+- InventorySystem.DropItem(ItemData) 삭제 (호출하는 곳 없음, G키 드롭은 DropHoveredItem 사용)
+- DropHoveredItem: 인벤토리 제거 분기를 RemoveItemAtSlot(owner) 한 줄로 정리 (동작 같음)
+- UseItem: null 검사 뒤의 playerEquipment?. 4곳을 playerEquipment. 로 정리
+- DropItem 을 가리키던 주석 수정: ItemData.itemPrefab, PlayerController 헤더
+- 미해결 [정리] 항목 삭제. UseConsumableByType, GetConsumableCount 는 이미 삭제되어 있었고, 비전투 보호막 재충전은 11.27 에 제거, 세트 흡혈은 SetBonus 테이블 fLifeSteal 로 동작 중
+- 확인: 컴파일 에러 0, DropItem 참조 0
+- 미확인: G키 드롭(싱글, 2인), 우클릭 무기/방어구/유물 장착
+
+### 2026-12-07 (정건희) 참가자 화면 몬스터 AI 상태 동기화 (Programming/GamePlay 브랜치, Claude 작업)
+- 문제: 참가자 PC 는 EnemyAI 가 꺼져 있어 CurrentState 가 Idle 에 멈춤. 상태를 읽는 EnemyAttackAnimator, EnemyAttackModelSwap, EnemyFacePlayer(김보민)가 참가자 화면에서 공격 모션, 공격 모델 교체, 몸 돌리기를 하지 않음
+- NetworkEnemy: [Networked] State 추가. 호스트가 FixedUpdateNetwork 에서 EnemyAI.CurrentState 를 기록하고, 참가자는 Render 에서 바뀌면 EnemyAI.ApplyNetworkState 로 반영
+- EnemyAI.ApplyNetworkState: CurrentState 만 바꾸고 상태 진입 처리는 하지 않음 (참가자 PC 는 에이전트가 꺼져 있음). 사망 알림이 먼저 온 경우 Dead 를 유지
+- 김보민 파일(상태를 읽는 컴포넌트 3개)은 수정하지 않음
+- 참고: 참가자 화면의 EnemyFacePlayer 는 자기 화면 기준 가장 가까운 플레이어를 보고 돌아, 두 플레이어가 양쪽에 있으면 호스트 화면과 몸 방향이 다를 수 있음 (판정은 호스트 기준이라 결과에는 영향 없음)
+- 확인: 컴파일 에러 0, ApplyNetworkState 와 State 반영 확인
+- 미확인: 2인 플레이에서 참가자 화면 공격 모션, 불/물/바람 공격 모델 교체, 추적 시 몸 돌리기, Console 에러
+
+### 2026-12-07 (김보민) 아트 반영 도구, 학자 판매, 몬스터 모델, 1층 맵 (Programming/UI 브랜치, Claude 작업)
+- UI 화면 비율: UIScreenRatioFixer (Yggdrasil/UI 화면 비율 맞추기). 루트 캔버스 CanvasScaler 를 1920x1080 ScaleWithScreenSize(Match 0.5)로, 1920x1080 고정 크기 자식 패널은 화면 꽉 채우기로 바꿈 (Title 제외)
+- 마을 콜라이더: TownColliderRebuilder (Yggdrasil/마을 콜라이더 다시 배치). Map 장애물 콜라이더를 지우고 모델 발밑 단면 기준 상자(AutoCollider)로 다시 만듦. 납작한 판, 15m 넘는 큰 덩어리, 풀/데칼/지형은 제외
+- NPC 콜라이더: NPCColliderFitter (NPC 콜라이더 모델에 맞추기, 학자 크기 다른 NPC 에 맞추기)
+- 학자 유물 판매: 판매 전용 유물 감정 없이 판매 허용을 넣었다가 요청으로 원래대로 되돌림 (모든 유물은 감정 후 판매). 테스트 메뉴 DebugGiveRelics 는 남김
+- 학자 새 모델: Scholar_Idle.fbx(뼈대 + 대기), Scholar_Idle_Texture.png(fbx 안 텍스처 추출). ScholarRigInstaller (학자 새 모델 적용) 가 Generic 설정, Scholar_Idle.controller, Scholar_Idle.mat 생성 후 NPC/NPC_Scholar 아래 ScholarModel_Rig 로 넣고 예전 ScholarModel 은 끔. 가로 위치는 NPC_Scholar 중심
+- 몬스터: MonsterAnimatorLinker (1_1 Museroom 컨트롤러), NormalMonsterInstaller (2층 공룡/거북이, 3층 거미/박쥐 새 모델과 Idle/Run/Attack 컨트롤러, Floor_3 프리팹 생성, 3층 스폰 교체 메뉴는 프리팹 없으면 설치부터 자동 실행)
+- 나무 재질: tree_V_M(=b-s1.mat, 셰이더 b-s1-s 교체), tree2_V_M.mat + b-s1-s 1.shadergraph 추가. TreeMaterialApplier 가 tree/tree (n) 은 b-s1, tree2/tree2 (n) 과 b 는 tree2_V_M, b-s1 셰이더/부모 재질 복구
+- 1층 맵 교체: 아트 stage1 패키지에서 없는 에셋만 추가(stage1.unity, Stage1 Terrain.asset 새 GUID, Global Volume Profile_V, 재질 2, Plane.001 프리팹, NewLayer 16 갱신). Floor1MapReplacer (1층 맵 교체) 가 Map 배경 교체, Terrain 오브젝트 유지하고 지형 설정 복사, 바위/나무/울타리는 Ground 레이어 + 걷기 금지 + 상자 콜라이더, 스폰/줄기/포탈 높이 맞춤
+- 그 외: FloorMapScaler (층 맵 크기 조절 창), SpawnPointSpreader (스폰 포인트 NavMesh 위 고르게 배치), TitleCameraRotator (타이틀 대기 중 카메라 y축 회전, 타이틀 씬 오브젝트에 붙임, 씬 끝나면 카메라 원위치)
+- 확인: 각 도구는 Unity 에서 실행 결과 확인 필요 (작성만 완료)
+- (오후) 몬스터 스폰 안 되던 문제: DungeonCore 프리팹 EnemySpawner.spawnPoints 가 빈 칸 1개뿐이고 씬마다 등록이 없었음. EnemySpawner.CollectSceneSpawnPoints 추가 (빈 칸 제거, 비어 있으면 같은 씬 SpawnPoint 자동 등록). 정건희 파일, 김보민 수정 주석 표시
+- (오후) CameraFollow 에 useRotation/rotation 추가 (기본 꺼짐, 켜면 따라가는 동안 각도 고정). 3층은 X 56.02 로 쓸 예정. SceneCameraAngle 은 쓰지 않음
+- (오후) FloorMapScaler: 지형은 Transform 크기로 안 줄어서 TerrainData.size 도 배율 적용 (처음 한 번 "원래이름_씬이름" 복사본 생성, 2층은 New Terrain 4_Floor_2), 점/스팟 조명 범위도 배율 적용. 2층은 NavMeshBaker 와 Terrain 의 NavMeshSurface 가 겹쳐 있어 Terrain 쪽을 끄기로 함
+- (오후) 몬스터: MonsterSizeWindow (몬스터 크기 조절 창, 프리팹 루트 크기), EnemySpawnAppear + EnemySpawnAppearAdder (등장 시 모델만 0 에서 커지며 튀어 오름, 이펙트 칸 선택)
+- (오후) 새 UI 이미지: NewUIImageApplier (새 UI 이미지 적용 12.07). InventorySlot 에서 UI_슬롯칸, Close_ 에서 UI_X버튼, 타이틀 텍스트 에서 UI_ 타이틀로고, 인벤토리 에서 UI_인벤창, 확인 팝업 UI_상점창 에서 UI_ 구매,판매컨펌창, 공격 유물 4종 아이콘. UI_창 은 쓸 곳 미정
 
 ### 2026-12-07 (정건희) 멀티 도착 위치 겹침과 검은 화면 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 2인 빌드 접속 확인: 방 코드 생성과 접속, 호스트가 던전이면 참가 거절과 "호스트가 마을에 있지 않음" 안내, 참가자 집 안 시작, 저장 없는 참가자 새 캐릭터 자동 저장, 참가자 나가기 시 저장과 호스트 계속 플레이, 호스트 종료 시 참가자 타이틀 복귀

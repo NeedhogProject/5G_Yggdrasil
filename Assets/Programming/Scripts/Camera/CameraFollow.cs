@@ -7,6 +7,10 @@ public class CameraFollow : MonoBehaviour
     [SerializeField] private Vector3 offset = new Vector3(0, 15, -8);
     [SerializeField] private float smoothSpeed = 5f;
 
+    [Header("회전 (켜면 따라가는 동안 이 각도로 고정)")]
+    [SerializeField] private bool useRotation = false;                    // 끄면 카메라 지금 각도 그대로
+    [SerializeField] private Vector3 rotation = new Vector3(60f, 0f, 0f); // 카메라 회전 (X 내려다보는 각도)
+
     // 추적 사용 여부 (집 안 등에서 화면 고정 시 false)
     private bool _bFollowEnabled = true;
 
@@ -23,6 +27,17 @@ public class CameraFollow : MonoBehaviour
     private void Start()
     {
         FindPlayer();
+        ApplyRotation();
+    }
+
+    // 회전 사용이 켜져 있으면 설정한 각도로
+    private void ApplyRotation()
+    {
+        if (useRotation == false)
+        {
+            return;
+        }
+        transform.rotation = Quaternion.Euler(rotation);
     }
 
     // 씬 전환 시 새 플레이어 자동 탐색
@@ -57,6 +72,7 @@ public class CameraFollow : MonoBehaviour
         Vector3 desired = target.position + offset;
         transform.position = Vector3.Lerp(
             transform.position, desired, smoothSpeed * Time.deltaTime);
+        ApplyRotation();
     }
 
     // 대상 위치로 즉시 이동 (텔레포트 직후 호출, Lerp 가로지름 방지)
