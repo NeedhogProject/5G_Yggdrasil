@@ -50,10 +50,12 @@ public class BossHead : EnemyBase
     // 발사 전 예고 존 (공격 취소 시 즉시 제거)
     private readonly List<GameObject> _listPreFireZone = new List<GameObject>();
 
-    // 가운데 머리 부채꼴 예고 메시 (반경, 각도가 바뀌면 다시 생성)
+    // 가운데 머리 호(띠) 예고 메시 (반경, 각도가 바뀌면 다시 생성)
     private Mesh _meshSector;
-    private float _fSectorMeshRadius = 0f;
+    private float _fSectorMeshInner = 0f;
+    private float _fSectorMeshOuter = 0f;
     private float _fSectorMeshAngle = 0f;
+    private bool _bArcWarned = false;
 
     public HeadRole Role => role;
 
@@ -119,8 +121,8 @@ public class BossHead : EnemyBase
             {
                 return;
             }
-            // 가운데: 부채꼴 반경보다 먼 대상은 공격 안 함
-            if (role == HeadRole.Center && GetFlatDistance(GetSectorApex(), trTarget.position) > Boss.fCenterSectorRadius)
+            // 가운데: 공격 범위(콜라이더 바깥면 기준)보다 먼 대상은 공격 안 함
+            if (role == HeadRole.Center && IsInArcReach(trTarget.position) == false)
             {
                 return;
             }
@@ -532,21 +534,67 @@ public class BossHead : EnemyBase
         return objField;
     }
 
-    // 가운데: 머리에서 고정한 대상 방향으로 부채꼴 예고(노란색에서 빨간색) 후 머리를 휘둘러 공격
+    // 가운데: 머리에서 고정한 대상 방향으로 호(띠) 예고(노란색에서 빨간색) 후 머리를 휘둘러 공격
+    // 띠는 콜라이더 바깥면 기준 제외 범위부터 공격 범위까지
     private IEnumerator CenterAttack(Vector3 _vTarget, float _fTelegraph)
     {
         Vector3 vApex = GetSectorApex();
-        Vector3 vDir = _vTarget - vApex;
+        Vector3 vDir = GetFlatDirection(vApex, _vTarget);
+        float fEdge = GetColliderEdge(vApex, vDir);
+        float fInner = fEdge + Boss.fCenterArcExclude;
+        float fOuter = fEdge + Boss.fCenterSectorRadius;
+
+        // 위험: 제외 범위가 공격 범위 이상이면 아무도 맞지 않음
+        if (fInner >= fOuter && _bArcWarned == false)
+        {
+            _bArcWarned = true;
+            Debug.LogWarning("[BossHead] 제외 범위(" + Boss.fCenterArcExclude + ")가 공격 범위(" + Boss.fCenterSectorRadius + ") 이상이라 가운데 공격이 맞지 않습니다.");
+        }
+
+        yield return SectorTelegraph(vApex, vDir, fInner, fOuter, _fTelegraph);
+        DamagePlayerInSector(vApex, vDir, fInner, fOuter, Boss.fCenterSectorAngle, attackPower);
+    }
+
+    // 대상이 공격 범위 안인지 (콜라이더 바깥면 기준)
+    private bool IsInArcReach(Vector3 _vTarget)
+    {
+        Vector3 vApex = GetSectorApex();
+        Vector3 vDir = GetFlatDirection(vApex, _vTarget);
+        float fOuter = GetColliderEdge(vApex, vDir) + Boss.fCenterSectorRadius;
+        return GetFlatDistance(vApex, _vTarget) <= fOuter;
+    }
+
+    // 꼭짓점에서 대상으로의 수평 방향 (겹치면 머리 정면)
+    private Vector3 GetFlatDirection(Vector3 _vApex, Vector3 _vTarget)
+    {
+        Vector3 vDir = _vTarget - _vApex;
         vDir.y = 0f;
         if (vDir.sqrMagnitude < 0.0001f)
         {
             vDir = transform.forward;
             vDir.y = 0f;
         }
-        vDir.Normalize();
+        return vDir.normalized;
+    }
 
-        yield return SectorTelegraph(vApex, vDir, _fTelegraph);
-        DamagePlayerInSector(vApex, vDir, Boss.fCenterSectorRadius, Boss.fCenterSectorAngle, attackPower);
+    // 공격 방향으로 꼭짓점에서 자기 콜라이더 바깥면까지의 수평 거리 (콜라이더가 없으면 0)
+    private float GetColliderEdge(Vector3 _vApex, Vector3 _vDir)
+    {
+        Collider colBody = GetComponent<Collider>();
+        if (colBody == null)
+        {
+            return 0f;
+        }
+
+        Vector3 vOrigin = new Vector3(_vApex.x, colBody.bounds.center.y, _vApex.z);
+        float fFar = colBody.bounds.extents.magnitude * 2f + 1f;
+        Ray ray = new Ray(vOrigin + _vDir * fFar, -_vDir);
+        RaycastHit hit;
+        if (colBody.Raycast(ray, out hit, fFar * 2f) == false)
+        {
+            return 0f;
+        }
+        return GetFlatDistance(_vApex, hit.point);
     }
 
     // 부채꼴 꼭짓점 (머리 위치, 높이는 판정에 쓰지 않음)
@@ -562,8 +610,8 @@ public class BossHead : EnemyBase
         return vDiff.magnitude;
     }
 
-    // 부채꼴 예고 존 표시 (예고 프리팹 재질에 부채꼴 메시를 씌움, 발사 전 예고로 등록)
-    private IEnumerator SectorTelegraph(Vector3 _vApex, Vector3 _vDir, float _fDuration)
+    // 호(띠) 예고 존 표시 (예고 프리팹 재질에 띠 메시를 씌움, 발사 전 예고로 등록)
+    private IEnumerator SectorTelegraph(Vector3 _vApex, Vector3 _vDir, float _fInner, float _fOuter, float _fDuration)
     {
         if (Boss.telegraphZonePrefab == null)
         {
@@ -588,35 +636,44 @@ public class BossHead : EnemyBase
                 meshFilter.transform.localRotation = Quaternion.identity;
                 meshFilter.transform.localScale = Vector3.one;
             }
-            meshFilter.sharedMesh = GetSectorMesh(Boss.fCenterSectorRadius, Boss.fCenterSectorAngle);
+            meshFilter.sharedMesh = GetSectorMesh(_fInner, _fOuter, Boss.fCenterSectorAngle);
         }
 
         Renderer rend = objZone.GetComponentInChildren<Renderer>();
         yield return BlinkZone(rend, _fDuration);
     }
 
-    // 꼭짓점이 원점이고 +Z 방향으로 펼쳐진 바닥 부채꼴 메시
-    private Mesh GetSectorMesh(float _fRadius, float _fAngle)
+    // 꼭짓점이 원점이고 +Z 방향으로 펼쳐진 바닥 호(띠) 메시 (안쪽 반경 0 이면 부채꼴)
+    private Mesh GetSectorMesh(float _fInner, float _fOuter, float _fAngle)
     {
-        if (_meshSector != null && Mathf.Approximately(_fSectorMeshRadius, _fRadius) == true && Mathf.Approximately(_fSectorMeshAngle, _fAngle) == true)
+        if (_meshSector != null && Mathf.Approximately(_fSectorMeshInner, _fInner) == true && Mathf.Approximately(_fSectorMeshOuter, _fOuter) == true && Mathf.Approximately(_fSectorMeshAngle, _fAngle) == true)
         {
             return _meshSector;
         }
 
         const int SEGMENTS = 24;
-        Vector3[] arrVertex = new Vector3[SEGMENTS + 2];
-        int[] arrTriangle = new int[SEGMENTS * 3];
-        arrVertex[0] = Vector3.zero;
+        float fInner = Mathf.Max(0f, Mathf.Min(_fInner, _fOuter));
+        Vector3[] arrVertex = new Vector3[(SEGMENTS + 1) * 2];
+        int[] arrTriangle = new int[SEGMENTS * 6];
         for (int i = 0; i <= SEGMENTS; i++)
         {
             float fRad = Mathf.Deg2Rad * Mathf.Lerp(-_fAngle * 0.5f, _fAngle * 0.5f, (float)i / SEGMENTS);
-            arrVertex[i + 1] = new Vector3(Mathf.Sin(fRad), 0f, Mathf.Cos(fRad)) * _fRadius;
+            Vector3 vUnit = new Vector3(Mathf.Sin(fRad), 0f, Mathf.Cos(fRad));
+            arrVertex[i * 2] = vUnit * fInner;
+            arrVertex[i * 2 + 1] = vUnit * _fOuter;
         }
         for (int i = 0; i < SEGMENTS; i++)
         {
-            arrTriangle[i * 3] = 0;
-            arrTriangle[i * 3 + 1] = i + 1;
-            arrTriangle[i * 3 + 2] = i + 2;
+            int nIn = i * 2;
+            int nOut = i * 2 + 1;
+            int nInNext = i * 2 + 2;
+            int nOutNext = i * 2 + 3;
+            arrTriangle[i * 6] = nIn;
+            arrTriangle[i * 6 + 1] = nOut;
+            arrTriangle[i * 6 + 2] = nOutNext;
+            arrTriangle[i * 6 + 3] = nIn;
+            arrTriangle[i * 6 + 4] = nOutNext;
+            arrTriangle[i * 6 + 5] = nInNext;
         }
 
         if (_meshSector == null)
@@ -629,12 +686,14 @@ public class BossHead : EnemyBase
         _meshSector.triangles = arrTriangle;
         _meshSector.RecalculateNormals();
         _meshSector.RecalculateBounds();
-        _fSectorMeshRadius = _fRadius;
+        _fSectorMeshInner = _fInner;
+        _fSectorMeshOuter = _fOuter;
         _fSectorMeshAngle = _fAngle;
         return _meshSector;
     }
 
-    private void DamagePlayerInSector(Vector3 _vApex, Vector3 _vDir, float _fRadius, float _fAngle, float _fDamage)
+    // 호(띠) 판정: 안쪽 반경 이상, 바깥 반경 이하, 각도 안
+    private void DamagePlayerInSector(Vector3 _vApex, Vector3 _vDir, float _fInner, float _fOuter, float _fAngle, float _fDamage)
     {
         if (_trPlayer == null || PlayerStats.Instance == null)
         {
@@ -643,7 +702,8 @@ public class BossHead : EnemyBase
 
         Vector3 vDiff = _trPlayer.position - _vApex;
         vDiff.y = 0f;
-        if (vDiff.magnitude > _fRadius)
+        float fDist = vDiff.magnitude;
+        if (fDist < _fInner || fDist > _fOuter)
         {
             return;
         }
