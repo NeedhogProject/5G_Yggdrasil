@@ -361,6 +361,18 @@
 - 확인: 컴파일 에러 0, ApplyNetworkState 와 State 반영 확인
 - 미확인: 2인 플레이에서 참가자 화면 공격 모션, 불/물/바람 공격 모델 교체, 추적 시 몸 돌리기, Console 에러
 
+### 2026-12-07 (김보민) 아트 반영 도구, 학자 판매, 몬스터 모델, 1층 맵 (Programming/UI 브랜치, Claude 작업)
+- UI 화면 비율: UIScreenRatioFixer (Yggdrasil/UI 화면 비율 맞추기). 루트 캔버스 CanvasScaler 를 1920x1080 ScaleWithScreenSize(Match 0.5)로, 1920x1080 고정 크기 자식 패널은 화면 꽉 채우기로 바꿈 (Title 제외)
+- 마을 콜라이더: TownColliderRebuilder (Yggdrasil/마을 콜라이더 다시 배치). Map 장애물 콜라이더를 지우고 모델 발밑 단면 기준 상자(AutoCollider)로 다시 만듦. 납작한 판, 15m 넘는 큰 덩어리, 풀/데칼/지형은 제외
+- NPC 콜라이더: NPCColliderFitter (NPC 콜라이더 모델에 맞추기, 학자 크기 다른 NPC 에 맞추기)
+- 학자 유물 판매: 판매 전용 유물 감정 없이 판매 허용을 넣었다가 요청으로 원래대로 되돌림 (모든 유물은 감정 후 판매). 테스트 메뉴 DebugGiveRelics 는 남김
+- 학자 새 모델: Scholar_Idle.fbx(뼈대 + 대기), Scholar_Idle_Texture.png(fbx 안 텍스처 추출). ScholarRigInstaller (학자 새 모델 적용) 가 Generic 설정, Scholar_Idle.controller, Scholar_Idle.mat 생성 후 NPC/NPC_Scholar 아래 ScholarModel_Rig 로 넣고 예전 ScholarModel 은 끔. 가로 위치는 NPC_Scholar 중심
+- 몬스터: MonsterAnimatorLinker (1_1 Museroom 컨트롤러), NormalMonsterInstaller (2층 공룡/거북이, 3층 거미/박쥐 새 모델과 Idle/Run/Attack 컨트롤러, Floor_3 프리팹 생성, 3층 스폰 교체 메뉴는 프리팹 없으면 설치부터 자동 실행)
+- 나무 재질: tree_V_M(=b-s1.mat, 셰이더 b-s1-s 교체), tree2_V_M.mat + b-s1-s 1.shadergraph 추가. TreeMaterialApplier 가 tree/tree (n) 은 b-s1, tree2/tree2 (n) 과 b 는 tree2_V_M, b-s1 셰이더/부모 재질 복구
+- 1층 맵 교체: 아트 stage1 패키지에서 없는 에셋만 추가(stage1.unity, Stage1 Terrain.asset 새 GUID, Global Volume Profile_V, 재질 2, Plane.001 프리팹, NewLayer 16 갱신). Floor1MapReplacer (1층 맵 교체) 가 Map 배경 교체, Terrain 오브젝트 유지하고 지형 설정 복사, 바위/나무/울타리는 Ground 레이어 + 걷기 금지 + 상자 콜라이더, 스폰/줄기/포탈 높이 맞춤
+- 그 외: FloorMapScaler (층 맵 크기 조절 창), SpawnPointSpreader (스폰 포인트 NavMesh 위 고르게 배치), TitleCameraRotator (타이틀 대기 중 카메라 y축 회전, 타이틀 씬 오브젝트에 붙임, 씬 끝나면 카메라 원위치)
+- 확인: 각 도구는 Unity 에서 실행 결과 확인 필요 (작성만 완료)
+
 ### 2026-12-07 (정건희) 멀티 도착 위치 겹침과 검은 화면 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 2인 빌드 접속 확인: 방 코드 생성과 접속, 호스트가 던전이면 참가 거절과 "호스트가 마을에 있지 않음" 안내, 참가자 집 안 시작, 저장 없는 참가자 새 캐릭터 자동 저장, 참가자 나가기 시 저장과 호스트 계속 플레이, 호스트 종료 시 참가자 타이틀 복귀
 - 문제: 층 이동 때 안내 후 따라간 참가자가 호스트와 같은 시작 지점에 나와 서로 튕겨남. 가끔 참가자 화면에서 HUD 만 보이고 월드가 검게 보임 (기존 "참가자가 나간 뒤 화면이 안 보임" 이슈와 같은 문제)

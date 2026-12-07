@@ -1558,9 +1558,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 60
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 7
   activationRange: 6
@@ -3266,9 +3266,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 50
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 6
@@ -5352,9 +5352,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 60
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 7
   activationRange: 6
@@ -13168,9 +13168,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 60
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 5
   activationRange: 6
@@ -14651,9 +14651,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 50
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 6
@@ -15694,9 +15694,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 50
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 6
@@ -17302,9 +17302,9 @@ RectTransform:
   m_Father: {fileID: 1940949698}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 960, y: 540}
-  m_SizeDelta: {x: 1920, y: 1080}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &400801168
 MonoBehaviour:
@@ -24846,9 +24846,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 50
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 6
@@ -31873,9 +31873,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 50
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 6
@@ -34640,9 +34640,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 50
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 6
@@ -37220,6 +37220,25 @@ MonoBehaviour:
   itemIconImage: {fileID: 0}
   rarityBorder: {fileID: 0}
   offset: {x: 15, y: -15}
+  cardWidth: 300
+  cardMinHeight: 400
+  cardPadding: 18
+  headerBandRatio: 0.0816
+  cardIconSize: 96
+  cardIconBorder: 4
+  statsGap: 14
+  sectionGap: 24
+  dividerColor: {r: 1, g: 1, b: 1, a: 0.35}
+  titleFontSize: 16
+  descFontSize: 15
+  descLineSpacing: 45.4
+  statsFontSize: 13
+  statsLineSpacing: 160.47
+  statsOffsetY: 4.6
+  backColor: {r: 1, g: 1, b: 1, a: 0.77}
+  cardOverlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  iconRarityAlpha: 0.3
+  cardRarityTint: 0.75
 --- !u!114 &914685730
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -61163,9 +61182,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 60
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 7
   activationRange: 6
@@ -61806,9 +61825,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 50
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 6
@@ -73048,6 +73067,9 @@ MonoBehaviour:
   sanityScreenTintBlinkSpeed: 0.6
   sanityScreenTintSpeed: 2.5
   setEffectSlots: []
+  soulOffset: {x: 0, y: 6}
+  soulFontSize: 22
+  soulColor: {r: 0.78, g: 0.6, b: 1, a: 1}
 --- !u!1 &1593304602 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8502196993024412008, guid: df22a37c60dea724f9e18d7a2a0285ee, type: 3}
@@ -89711,12 +89733,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -95422,9 +95444,9 @@ RectTransform:
   m_Father: {fileID: 1940949698}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 960, y: 540}
-  m_SizeDelta: {x: 1920, y: 1080}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2040216664
 MonoBehaviour:
@@ -97590,9 +97612,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 50
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 6
@@ -102753,9 +102775,9 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
-  - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
     weight: 60
-  - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 7
   activationRange: 6
