@@ -53,6 +53,9 @@ public class EnemySpawner : MonoBehaviour
     private const float MIN_ACTIVATION_RANGE = 12f;
     // 스폰 자리를 NavMesh 바닥으로 내리는 탐색 반경 (포인트가 공중이나 바위 위에 있어도 바닥에 생성)
     private const float SPAWN_NAVMESH_RADIUS = 25f;
+    // 플레이어 발밑 NavMesh 탐색 반경 (도달 가능 판정 시작점)
+    private const float PLAYER_NAVMESH_RADIUS = 3f;
+    private NavMeshPath _navPath = null; // 도달 가능 판정용 경로
     private float     _checkTimer = 0f;
 
     /// <summary>열쇠를 부여할 스폰 포인트 인덱스 목록</summary>
@@ -237,7 +240,41 @@ public class EnemySpawner : MonoBehaviour
             vCandidate = hit.position;
         }
 
-        return vCandidate;
+        return ClampToReachable(vCandidate);
+    }
+
+    // 플레이어가 걸어서 갈 수 없는 자리면 그 자리에 가장 가까운 갈 수 있는 지점으로 옮김 (QA 12.08)
+    // 위험: 언덕 위, 바위 위처럼 끊긴 NavMesh 조각에 생성되면 플레이어가 잡을 수 없음
+    private Vector3 ClampToReachable(Vector3 _vPos)
+    {
+        if (_player == null)
+        {
+            return _vPos;
+        }
+
+        NavMeshHit startHit;
+        if (NavMesh.SamplePosition(_player.position, out startHit, PLAYER_NAVMESH_RADIUS, NavMesh.AllAreas) == false)
+        {
+            return _vPos;
+        }
+
+        if (_navPath == null)
+        {
+            _navPath = new NavMeshPath();
+        }
+        if (NavMesh.CalculatePath(startHit.position, _vPos, NavMesh.AllAreas, _navPath) == false)
+        {
+            return _vPos;
+        }
+        if (_navPath.status == NavMeshPathStatus.PathComplete || _navPath.corners.Length == 0)
+        {
+            return _vPos;
+        }
+
+        // 끊긴 경로의 마지막 지점이 플레이어가 갈 수 있는 가장 가까운 자리
+        Vector3 vReachable = _navPath.corners[_navPath.corners.Length - 1];
+        Debug.Log("[EnemySpawner] 갈 수 없는 스폰 자리 " + _vPos + " 를 " + vReachable + " 로 옮김");
+        return vReachable;
     }
 
     // ─────────────────────── 열쇠 소유 적 선정 ───────────────────────
