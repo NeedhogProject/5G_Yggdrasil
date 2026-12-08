@@ -4029,7 +4029,7 @@ GameObject:
   - component: {fileID: 124879025}
   - component: {fileID: 124879027}
   m_Layer: 0
-  m_Name: Stem_East
+  m_Name: Stem_North
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4084,7 +4084,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 2
+  direction: 0
   stemMode: 0
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -20076,7 +20076,7 @@ GameObject:
   - component: {fileID: 1054254482}
   - component: {fileID: 1054254484}
   m_Layer: 0
-  m_Name: Stem_North
+  m_Name: Stem_West
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20131,7 +20131,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 0
+  direction: 3
   stemMode: 0
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -26684,7 +26684,7 @@ GameObject:
   - component: {fileID: 1232845985}
   - component: {fileID: 1232845987}
   m_Layer: 0
-  m_Name: Stem_West
+  m_Name: Stem_South
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26739,7 +26739,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 3
+  direction: 1
   stemMode: 0
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -28829,7 +28829,7 @@ GameObject:
   - component: {fileID: 1338606702}
   - component: {fileID: 1338606704}
   m_Layer: 0
-  m_Name: Stem_South
+  m_Name: Stem_East
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28884,7 +28884,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 1
+  direction: 2
   stemMode: 0
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -42007,6 +42007,11 @@ MonoBehaviour:
   sanityScreenTintMinAlpha: 0.05
   sanityScreenTintBlinkSpeed: 0.6
   sanityScreenTintSpeed: 2.5
+  sanityWobbleStrength: 1
+  sanityWobbleSpeed: 1
+  sanityLensWobble: 1
+  sanityLensAmount: 0.35
+  sanityChromaAmount: 0.6
   setEffectSlots: []
   soulOffset: {x: 0, y: 6}
   soulFontSize: 22

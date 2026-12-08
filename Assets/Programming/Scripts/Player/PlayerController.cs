@@ -71,6 +71,7 @@ public class PlayerController : MonoBehaviour
     // ─────────────────────── 내부 참조 ───────────────────────
 
     private Rigidbody    _rb;
+    private bool         _bTouchingEnemy = false;   // 이번 물리 프레임에 몬스터와 닿았는지 (김보민 12.08)
     private PlayerStats  _stats;
     private Camera       _mainCamera;
     private Animator     _animator;
@@ -210,6 +211,17 @@ public class PlayerController : MonoBehaviour
 
     private void Move()
     {
+        // 몬스터에 닿아 위로 밀려 올라가는 힘은 없앰 (올라타서 떠 있는 문제 방지, 김보민 12.08)
+        if (_bTouchingEnemy == true)
+        {
+            _bTouchingEnemy = false;
+            Vector3 vPush = _rb.linearVelocity;
+            if (vPush.y > 0f)
+            {
+                _rb.linearVelocity = new Vector3(vPush.x, 0f, vPush.z);
+            }
+        }
+
         // 공격 중이면 수평 속도 즉시 제거 (이동 상태 완전 탈출)
         if (_combat != null && _combat.IsAttacking == true)
         {
@@ -593,6 +605,15 @@ public class PlayerController : MonoBehaviour
         float fSpeed = _vMoveDirection.sqrMagnitude < 0.01f ? 0f : 1f;
         _animator.SetFloat("Speed", fSpeed);
         _animator.SetBool("IsSprinting", IsSprinting);
+    }
+
+    // 몬스터 몸과 닿아 있는 동안 표시 (Move 에서 위로 밀리는 속도 제거용, 김보민 12.08)
+    private void OnCollisionStay(Collision _collision)
+    {
+        if (_collision.gameObject.CompareTag("Enemy") == true)
+        {
+            _bTouchingEnemy = true;
+        }
     }
 
     public bool IsGrounded()

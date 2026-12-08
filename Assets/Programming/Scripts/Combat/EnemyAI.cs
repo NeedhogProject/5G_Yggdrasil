@@ -43,6 +43,8 @@ public class EnemyAI : MonoBehaviour
     // 기절 종료 후 경직 면역 (초)
     private const float STUN_END_HIT_IMMUNE = 2f;
     private const float SNAP_RADIUS = 6f; // NavMesh 찾는 반경(m)
+    // 몸 충돌체를 이 높이(m)의 세운 기둥으로 맞춤 (김보민 12.08)
+    private const float BODY_WALL_HEIGHT = 2.6f;
     private bool _bOffMeshWarned = false; // NavMesh 밖 경고를 한 번만
     // 복귀 시작 후 플레이어 인식 불가 (초)
     private const float RETURN_IGNORE_TIME = 2f;
@@ -98,6 +100,34 @@ public class EnemyAI : MonoBehaviour
 
         _base.OnDied += _ => TransitionTo(AIState.Dead);
         _base.OnDamaged += OnDamaged;
+
+        FitBodyCollider();
+    }
+
+    // 몸 충돌체를 땅에서부터 세운 높은 기둥으로 맞춤 (김보민 12.08)
+    // 위험: 크기를 줄인 몬스터는 캡슐이 낮고 절반이 땅에 묻혀, 둥근 윗면을 플레이어가 타고 올라가 떠 있거나 끼어서 못 움직임
+    private void FitBodyCollider()
+    {
+        CapsuleCollider capsule = GetComponent<CapsuleCollider>();
+        if (capsule == null || capsule.isTrigger == true || capsule.direction != 1)
+        {
+            return;
+        }
+
+        float fScaleY = transform.lossyScale.y;
+        if (fScaleY <= 0.0001f)
+        {
+            return;
+        }
+
+        float fHeight = BODY_WALL_HEIGHT / fScaleY;
+        // 캡슐 높이는 지름보다 작을 수 없음
+        if (fHeight < capsule.radius * 2f)
+        {
+            fHeight = capsule.radius * 2f;
+        }
+        capsule.height = fHeight;
+        capsule.center = new Vector3(capsule.center.x, fHeight * 0.5f, capsule.center.z);
     }
 
     private void Start()

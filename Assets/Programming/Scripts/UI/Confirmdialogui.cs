@@ -74,6 +74,12 @@ public class ConfirmDialogUI : MonoBehaviour
     // message: 보여줄 문구 / onYes: 예 콜백 / onNo: 아니오 콜백 (없으면 null)
     public void Show(string message, Action onYes, Action onNo)
     {
+        // 줄기 위/아래 선택창이 떠 있으면 겹쳐 띄우지 않음 (같은 E 로 포탈 확인창이 같이 뜨던 문제, 12.08)
+        if (StemChoicePanelUI.IsOpen == true)
+        {
+            return;
+        }
+
         _onYes = onYes;
         _onNo = onNo;
 
@@ -85,6 +91,8 @@ public class ConfirmDialogUI : MonoBehaviour
         if (panelRoot != null)
         {
             panelRoot.SetActive(true);
+            // 인벤토리 수량 글자보다 위에 그림
+            UIPopupLayer.BringToFront(panelRoot);
         }
 
         _isOpen = true;
@@ -112,6 +120,12 @@ public class ConfirmDialogUI : MonoBehaviour
         {
             callback.Invoke();
         }
+    }
+
+    // 콜백 없이 닫기 (다른 창이 우선일 때)
+    public void Cancel()
+    {
+        Close();
     }
 
     // 패널 닫기

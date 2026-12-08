@@ -445,6 +445,14 @@
 - (밤) 3층 몬스터가 생긴 직후 안 보이던 문제: 멀티 생성(Runner.Spawn)은 원점에서 먼저 만들어져 NavMeshAgent 가 원점에서 가장 가까운 NavMesh(3층은 맵 구석 약 53, 342)에 붙고 그쪽으로 끌려감. EnemySpawner 에서 생성 직후 agent.Warp(생성 자리) (정건희 파일, 김보민 12.07 표시)
 - (밤) 몬스터 체력바: 몬스터 루트 크기를 줄여도 체력바는 원래 크기(루트 1 기준) 유지. HealthBarBillboard 가 시작할 때 부모 크기만큼 되돌려 키움 (keepOriginalSize)
 - (밤) 3층 거미 아이템 안 떨어짐: 코드 문제 아님. Monster.json 의 Enemy_Normal(3_1) DropGroup 이 비었고 Drop.json 에 3층 그룹 없음. (달란은 정상 지급)
+- (밤) 줄기 동서남북이 화면과 엇갈리던 문제: 게임 카메라가 +X(회전 Y 90)를 봐서 월드 동쪽이 화면 위로 보임. StemDirectionFixer (줄기 동서남북을 화면 기준으로 맞추기 1, 2층) 로 화면 위 북, 아래 남, 오른쪽 동, 왼쪽 서로 direction 과 이름 변경
+
+### 12.08
+- 몬스터 위로 플레이어가 올라타 떠 있거나 끼던 문제: 크기를 줄인 몬스터 캡슐이 낮고 절반이 땅에 묻혀 둥근 윗면을 타고 오름. EnemyAI.FitBodyCollider 로 몸 충돌체를 땅부터 2.6m 세운 기둥으로 맞춤, PlayerController 는 몬스터(Tag Enemy)와 닿은 동안 위로 밀리는 속도 제거 (둘 다 정건희 파일, 김보민 12.08 표시)
+- PlayerAvatar_1 은 멀티용 분신(내 분신은 모델과 충돌체 꺼짐)이라 그대로 둠
+- 확인창 위로 인벤토리 수량 글자(정렬 35)가 비쳐 보이던 문제: UIPopupLayer.BringToFront 추가, 상점 구매/판매 확인창과 ConfirmDialogUI 를 열 때 자체 Canvas 정렬 60 (수량 35 위, 툴팁 80 아래)
+- 줄기 E 한 번에 줄기 위/아래 선택창과 포탈의 '마을로 돌아가시겠습니까?' 확인창이 같이 뜨던 문제: StemChoicePanelUI.IsOpen 추가, 선택창이 열리면 확인창을 닫고(ConfirmDialogUI.Cancel), 선택창이 떠 있는 동안 ConfirmDialogUI.Show 무시
+- 3층 줄기(올라가기 전용)에 윗층으로/마을로 선택창: StemConnector 가 UpOnly 에서도 선택창이 연결돼 있으면 선택창 표시, OnChooseTown 추가(확인 후 마을로, 멀티면 파티 이동). StemChoicePanelUI 가 3층 줄기면 버튼 글자를 윗층으로/마을로 로 바꾸고 아래 버튼을 마을로 연결. Floor3StemPanelAdder 로 2층 선택창을 3층 Canvas 에 복사해 연결 (StemConnector 는 정건희 파일, 김보민 12.08 표시)
 
 ### 2026-12-07 (정건희) 멀티 도착 위치 겹침과 검은 화면 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 2인 빌드 접속 확인: 방 코드 생성과 접속, 호스트가 던전이면 참가 거절과 "호스트가 마을에 있지 않음" 안내, 참가자 집 안 시작, 저장 없는 참가자 새 캐릭터 자동 저장, 참가자 나가기 시 저장과 호스트 계속 플레이, 호스트 종료 시 참가자 타이틀 복귀

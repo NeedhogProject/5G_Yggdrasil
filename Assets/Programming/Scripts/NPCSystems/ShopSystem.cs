@@ -751,6 +751,8 @@ public class ShopSystem : MonoBehaviour
         if (buyConfirmPopup != null)
         {
             buyConfirmPopup.SetActive(true);
+            // 인벤토리 수량 글자보다 위에 그림
+            UIPopupLayer.BringToFront(buyConfirmPopup);
         }
         if (confirmItemNameText != null)
         {
@@ -1203,6 +1205,8 @@ public class ShopSystem : MonoBehaviour
         if (sellConfirmPopup != null)
         {
             sellConfirmPopup.SetActive(true);
+            // 인벤토리 수량 글자보다 위에 그림
+            UIPopupLayer.BringToFront(sellConfirmPopup);
         }
 
         RefreshSellConfirm();
