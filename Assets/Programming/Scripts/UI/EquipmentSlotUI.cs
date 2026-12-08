@@ -27,6 +27,15 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
     [Range(0f, 1f)]
     public float emptySlotAlpha = 0.3f;
 
+    [Tooltip("장착된 칸의 칸 그림 진하기 (12.09)")]
+    public float equippedFrameAlpha = 1f;
+
+    [Tooltip("빈 칸의 칸 그림 진하기 (12.09)")]
+    public float emptyFrameAlpha = 0.55f;
+
+    [Tooltip("장착된 칸의 등급 색 진하기 (12.09)")]
+    public float equippedRarityAlpha = 0.22f;
+
     [Header("슬롯 데이터")]
     public ItemData currentEquipment;
     public bool isEquipped = false;
@@ -184,8 +193,9 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
                 highlightImage.gameObject.SetActive(false);
             }
 
-            // 빈 슬롯: 등급 배경 숨김
+            // 빈 슬롯: 등급 배경 숨김, 칸 그림은 옅게 (12.09)
             ApplyRarityBg(false, ItemRarity.Common);
+            ApplyFrameAlpha(emptyFrameAlpha);
             return;
         }
 
@@ -196,8 +206,9 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
         // 인스펙터 설정과 무관하게 원본 비율 유지 (장비 아이콘이 늘어나지 않게)
         equipmentIcon.preserveAspect = true;
 
-        // 장착 아이템 등급 색 배경 표시
+        // 장착 아이템 등급 색 배경 표시, 칸 그림은 진하게 (12.09)
         ApplyRarityBg(true, currentEquipment.rarity);
+        ApplyFrameAlpha(equippedFrameAlpha);
 
         // 강화 단계: 무기(WeaponData)만 표시
         if (equipmentLevelText != null)
@@ -245,9 +256,25 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
         }
 
         Color col = UIItemTooltip.GetRarityColor(rarity);
-        col.a = 0.13f;
+        col.a = equippedRarityAlpha;
         _rarityBg.color = col;
         _rarityBg.enabled = true;
+
+        // 인벤토리 칸처럼 오로라로 일렁이게 (12.09)
+        RarityAuroraFX.Apply(_rarityBg, col, equippedRarityAlpha, equippedRarityAlpha + 0.16f);
+    }
+
+    // 칸 그림(이 오브젝트의 Image) 진하기 바꾸기 (12.09)
+    private void ApplyFrameAlpha(float _fAlpha)
+    {
+        Image frame = GetComponent<Image>();
+        if (frame == null || frame == equipmentIcon)
+        {
+            return;
+        }
+        Color col = frame.color;
+        col.a = _fAlpha;
+        frame.color = col;
     }
 
     // 등급 배경 Image 를 런타임 생성 (슬롯을 꽉 채우고 아이콘 뒤에 배치)

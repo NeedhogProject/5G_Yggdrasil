@@ -126,6 +126,10 @@ public class ShopSystem : MonoBehaviour
     // 유물 전용 판매 모드 (학자 NPC 가 상점 판매창을 재활용할 때 켬)
     private bool _relicOnlyMode = false;
 
+    // 판매 버튼 원래 위치 (학자 판매창에서 가운데로 옮겼다가 상인 때 되돌림, 12.09)
+    private Vector2 _vSellTabOrigPos = Vector2.zero;
+    private bool _bSellTabPosSaved = false;
+
     // 학자 모드에서 X/ESC 로 닫을 때 돌아갈 NPC 대화 메뉴 콜백 (NPCInteractable 가 설정)
     public System.Action onBackToMenu = null;
 
@@ -307,12 +311,18 @@ public class ShopSystem : MonoBehaviour
     // 탭 버튼 콜백 (람다 대신 명시 메서드로 — 코드 스타일)
     private void OnBuyTabClicked()
     {
+        // 학자(유물 전용) 판매창에서는 구매 화면으로 가지 않음 (12.09)
+        if (_relicOnlyMode == true)
+        {
+            return;
+        }
         SwitchTab(ShopTab.Buy);
     }
 
     // 판매 버튼: 판매 화면이 아니면 판매 화면으로 전환, 이미 판매 화면이면 판매창에 담긴 것 전부 판매
     private void OnSellTabClicked()
     {
+        Debug.Log("[ShopSystem] 판매 버튼 눌림 / 탭 " + currentTab + " / 담긴 줄 " + _stagedItems.Count + " / 유물 전용 " + _relicOnlyMode);
         if (currentTab == ShopTab.Sell && _stagedItems.Count > 0)
         {
             ConfirmSell();
@@ -435,12 +445,54 @@ public class ShopSystem : MonoBehaviour
             shopPanel.SetActive(true);
         }
 
-        // 구매/판매 탭 버튼 숨김 (유물 판매 전용이라 탭 전환 불필요)
-        SetTabsVisible(false);
+        // 상인 판매 화면과 같게 '판매' 버튼은 보여 줌 (담은 유물 전부 판매), 구매 버튼만 숨김 (12.09)
+        SetTabsVisible(true);
+        if (buyTabButton != null)
+        {
+            buyTabButton.gameObject.SetActive(false);
+        }
+        MoveSellTabToCenter();
         SwitchTab(ShopTab.Sell);
         OpenInventoryBeside();
 
         SetDialogue("유물을 판매창에 담아주세요! 유물만 받고 있어요.");
+    }
+
+    // 학자 판매창: 판매 버튼을 창 가운데로 옮기고 맨 앞으로 (다른 UI 에 가려 안 눌리는 것 방지, 12.09)
+    private void MoveSellTabToCenter()
+    {
+        if (sellTabButton == null)
+        {
+            return;
+        }
+        RectTransform rect = sellTabButton.transform as RectTransform;
+        if (rect == null)
+        {
+            return;
+        }
+        if (_bSellTabPosSaved == false)
+        {
+            _vSellTabOrigPos = rect.anchoredPosition;
+            _bSellTabPosSaved = true;
+        }
+        rect.anchoredPosition = new Vector2(0f, _vSellTabOrigPos.y);
+        rect.SetAsLastSibling();
+        sellTabButton.interactable = true;
+        UIPopupLayer.BringToFront(sellTabButton.gameObject);
+    }
+
+    // 상인 판매창: 판매 버튼을 원래 자리로 (12.09)
+    private void RestoreSellTabPosition()
+    {
+        if (sellTabButton == null || _bSellTabPosSaved == false)
+        {
+            return;
+        }
+        RectTransform rect = sellTabButton.transform as RectTransform;
+        if (rect != null)
+        {
+            rect.anchoredPosition = _vSellTabOrigPos;
+        }
     }
 
     private void ShowMenu()
@@ -481,6 +533,7 @@ public class ShopSystem : MonoBehaviour
         }
 
         SetTabsVisible(true);
+        RestoreSellTabPosition();
         SwitchTab(ShopTab.Buy);
         OpenInventoryBeside();
     }
@@ -498,6 +551,7 @@ public class ShopSystem : MonoBehaviour
         }
 
         SetTabsVisible(true);
+        RestoreSellTabPosition();
         SwitchTab(ShopTab.Sell);
         OpenInventoryBeside();
     }
@@ -678,6 +732,12 @@ public class ShopSystem : MonoBehaviour
         }
 
         RefreshSellStaging();
+        // 학자 판매창은 유물 안내 문구 유지 (12.09)
+        if (_relicOnlyMode == true)
+        {
+            SetDialogue("유물을 판매창에 담아주세요! 유물만 받고 있어요.");
+            return;
+        }
         SetDialogue("팔 물건을 판매창에 담아주세요.");
     }
 

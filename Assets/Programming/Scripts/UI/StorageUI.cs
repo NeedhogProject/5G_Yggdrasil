@@ -175,6 +175,12 @@ public class StorageUI : MonoBehaviour
 
         // 최초 1회만 HouseSystem 데이터를 슬롯에 펼친다.
         // 이후에는 슬롯 위치가 유지되므로 다시 재배치하지 않는다.
+        // 마을에 다시 오면 HouseSystem 이 새로 생기므로 참조를 다시 찾음 (12.09)
+        if (houseSystem == null)
+        {
+            houseSystem = FindFirstObjectByType<HouseSystem>();
+        }
+
         if (_populatedFromData == false)
         {
             PopulateFromData();
@@ -530,10 +536,26 @@ public class StorageUI : MonoBehaviour
         for (int i = 0; i < _slots.Count; i++)
         {
             InventorySlot slot = _slots[i];
-            if (slot == null || slot.IsOwner == false || slot.CurrentInstance == null)
+            if (slot == null)
             {
                 continue;
             }
+            bool bHasItem = slot.IsOwner == true && slot.CurrentInstance != null && slot.CurrentInstance.Data != null;
+            if (bHasItem == false)
+            {
+                // 아이템 없는 칸의 아이콘이 켜져 있으면 흰 네모로 보임, 끄고 남은 점유 표시도 지움 (12.09)
+                if (slot.itemIcon != null && slot.CurrentInstance == null)
+                {
+                    slot.itemIcon.gameObject.SetActive(false);
+                }
+                if (slot.CurrentInstance == null && slot.footprintHighlight != null)
+                {
+                    RemoveFootprintHighlight(slot);
+                }
+                continue;
+            }
+            // 그림을 다시 넣어 빈 그림(흰 네모)을 막음 (12.09)
+            slot.SetItem(slot.CurrentInstance);
             ResizeItemIcon(slot, slot.CurrentInstance.EffectiveSize);
         }
     }
@@ -682,6 +704,9 @@ public class StorageUI : MonoBehaviour
 
         hl.color = col;
         hl.enabled = true;
+
+        // 칸 배경을 더 진하게 + 오로라처럼 일렁이게 (12.09)
+        RarityAuroraFX.Apply(hl, col);
     }
 
     // 점유 하이라이트 제거 (아이템이 칸을 떠날 때)

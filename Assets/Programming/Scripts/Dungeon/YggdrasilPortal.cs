@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -28,6 +29,71 @@ public class YggdrasilPortal : MonoBehaviour
     [SerializeField] private float transitionDelay = 0.5f;
 
     private bool _playerInRange = false;
+    private const float ARRIVAL_EXIT_MARGIN = 0.5f;   // 도착 자리에서 이만큼 더 벗어나야 포탈이 다시 켜짐
+
+    // 층에 도착하자마자 포탈 범위 안에 서 있으면 'E - 마을로' 가 바로 뜨던 문제 (김보민 12.09)
+    // 시작할 때 포탈 트리거와 안내를 꺼 두고, 플레이어가 한 번 범위 밖으로 나가면 다시 켠다
+    private IEnumerator Start()
+    {
+        Collider[] triggers = GetComponents<Collider>();
+        InteractableHighlight highlight = GetComponent<InteractableHighlight>();
+
+        float fRadius = 0f;
+        for (int i = 0; i < triggers.Length; i++)
+        {
+            if (triggers[i].isTrigger == true)
+            {
+                float fExtent = Mathf.Max(triggers[i].bounds.extents.x, triggers[i].bounds.extents.z);
+                fRadius = Mathf.Max(fRadius, fExtent);
+            }
+        }
+        if (fRadius <= 0f)
+        {
+            yield break;
+        }
+
+        SetPortalActive(triggers, highlight, false);
+
+        // 도착 위치 이동이 끝날 때까지 한 프레임 대기
+        yield return null;
+
+        while (true)
+        {
+            if (PlayerController.Instance == null)
+            {
+                break;
+            }
+            Vector3 vGap = PlayerController.Instance.transform.position - transform.position;
+            vGap.y = 0f;
+            if (vGap.magnitude > fRadius + ARRIVAL_EXIT_MARGIN)
+            {
+                break;
+            }
+            yield return null;
+        }
+
+        SetPortalActive(triggers, highlight, true);
+    }
+
+    // 포탈 트리거와 E 안내 켜기/끄기
+    private void SetPortalActive(Collider[] triggers, InteractableHighlight highlight, bool bActive)
+    {
+        for (int i = 0; i < triggers.Length; i++)
+        {
+            if (triggers[i] != null && triggers[i].isTrigger == true)
+            {
+                triggers[i].enabled = bActive;
+            }
+        }
+        if (highlight != null)
+        {
+            highlight.enabled = bActive;
+        }
+        if (bActive == false)
+        {
+            _playerInRange = false;
+        }
+    }
 
     private void OnTriggerEnter(Collider other)
     {
@@ -63,6 +129,11 @@ public class YggdrasilPortal : MonoBehaviour
     {
         // 던전 입장 전 확인창 표시 (예 선택 시에만 입장)
         string msg = isTownSide ? "던전에 입장하시겠습니까?" : "마을로 돌아가시겠습니까?";
+        // 2층, 3층 포탈은 마을 대신 한 층 위로 (김보민 12.09)
+        if (IsUpperFloorPortal() == true)
+        {
+            msg = "윗층으로 올라가시겠습니까?";
+        }
 
         if (ConfirmDialogUI.Instance != null)
             ConfirmDialogUI.Instance.Show(msg, OnConfirmEnter, null);
@@ -87,6 +158,12 @@ public class YggdrasilPortal : MonoBehaviour
             FloorManager.Instance?.LoadFloor(1);
             Debug.Log("[YggdrasilPortal] 마을 → 1층");
         }
+        else if (IsUpperFloorPortal() == true)
+        {
+            // 2층, 3층에서 한 층 위로 (김보민 12.09)
+            FloorManager.Instance?.GoUpOneFloor();
+            Debug.Log("[YggdrasilPortal] " + gameObject.scene.name + " 포탈에서 윗층으로");
+        }
         else
         {
             // 1층 → 마을
@@ -97,6 +174,24 @@ public class YggdrasilPortal : MonoBehaviour
             }
             Debug.Log("[YggdrasilPortal] 1층 → 마을");
         }
+    }
+
+    // 2층, 3층에 놓인 던전 쪽 포탈인지 (김보민 12.09)
+    private bool IsUpperFloorPortal()
+    {
+        if (isTownSide == true)
+        {
+            return false;
+        }
+        if (gameObject.scene.name == "Floor_1")
+        {
+            return false;
+        }
+        if (GameManager.Instance != null && GameManager.Instance.CurrentFloor >= 2)
+        {
+            return true;
+        }
+        return gameObject.scene.name == "Floor_2" || gameObject.scene.name == "Floor_3";
     }
 
 #if UNITY_EDITOR
