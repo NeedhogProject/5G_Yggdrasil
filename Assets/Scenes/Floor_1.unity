@@ -4029,7 +4029,7 @@ GameObject:
   - component: {fileID: 124879025}
   - component: {fileID: 124879027}
   m_Layer: 0
-  m_Name: Stem_East
+  m_Name: Stem_North
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4084,7 +4084,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 2
+  direction: 0
   stemMode: 0
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -4104,7 +4104,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1 &127824729
@@ -15716,7 +15716,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uB9C8\uC744\uB85C \uB3CC\uC544\uAC00\uAE30"
+  interactHintText: "E - \uB9C8\uC744\uB85C"
   highlightObjects:
   - {fileID: 1956271282}
   outlineMaterial: {fileID: 0}
@@ -20076,7 +20076,7 @@ GameObject:
   - component: {fileID: 1054254482}
   - component: {fileID: 1054254484}
   m_Layer: 0
-  m_Name: Stem_North
+  m_Name: Stem_West
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20131,7 +20131,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 0
+  direction: 3
   stemMode: 0
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -20151,7 +20151,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1001 &1062870528
@@ -26684,7 +26684,7 @@ GameObject:
   - component: {fileID: 1232845985}
   - component: {fileID: 1232845987}
   m_Layer: 0
-  m_Name: Stem_West
+  m_Name: Stem_South
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26739,7 +26739,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 3
+  direction: 1
   stemMode: 0
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -26759,7 +26759,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1 &1248222175
@@ -28829,7 +28829,7 @@ GameObject:
   - component: {fileID: 1338606702}
   - component: {fileID: 1338606704}
   m_Layer: 0
-  m_Name: Stem_South
+  m_Name: Stem_East
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28884,7 +28884,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 1
+  direction: 2
   stemMode: 0
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -28904,7 +28904,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1001 &1341615772
@@ -42007,6 +42007,14 @@ MonoBehaviour:
   sanityScreenTintMinAlpha: 0.05
   sanityScreenTintBlinkSpeed: 0.6
   sanityScreenTintSpeed: 2.5
+  sanityWobbleStrength: 1
+  sanityWobbleSpeed: 1
+  sanityLensWobble: 1
+  sanityLensAmount: 0.35
+  sanityChromaAmount: 0.6
+  sanityTunnelAmount: 0.55
+  sanityTunnelPulse: 0.08
+  sanityTunnelColor: {r: 0.08, g: 0, b: 0.1, a: 1}
   setEffectSlots: []
   soulOffset: {x: 0, y: 6}
   soulFontSize: 22

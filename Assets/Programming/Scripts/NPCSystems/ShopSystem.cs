@@ -73,6 +73,10 @@ public class ShopSystem : MonoBehaviour
 
     [Header("판매 설정")]
     [SerializeField] private float sellPriceRatio = 0.3f;
+    // 구매 가격을 표의 기준 가격(nPrice) x 이 배율로 자동 계산 (판매가 = 기준 가격 x sellPriceRatio, 12.08)
+    // 위험: 끄면 인스펙터의 buyPrice 를 그대로 써서 판매가보다 싸게 사서 되팔아 돈을 불릴 수 있음
+    [SerializeField] private bool useTableBuyPrice = true;
+    [SerializeField][Min(0f)] private float buyPriceRatio = 1f;
 
     [Header("벨라 대사 — 일반 (대화하기 버튼)")]
     [TextArea(2, 4)]
@@ -197,6 +201,8 @@ public class ShopSystem : MonoBehaviour
         {
             return;
         }
+
+        ApplyTableBuyPrices();
 
         if (buyTabButton != null)
         {
@@ -751,6 +757,8 @@ public class ShopSystem : MonoBehaviour
         if (buyConfirmPopup != null)
         {
             buyConfirmPopup.SetActive(true);
+            // 인벤토리 수량 글자보다 위에 그림
+            UIPopupLayer.BringToFront(buyConfirmPopup);
         }
         if (confirmItemNameText != null)
         {
@@ -932,6 +940,31 @@ public class ShopSystem : MonoBehaviour
     }
 
     // 아이템 판매가 (구매가 × 비율)
+    // 상점 목록의 구매 가격을 표 기준 가격으로 맞춤 (판매가보다 항상 비싸게, 12.08)
+    private void ApplyTableBuyPrices()
+    {
+        if (useTableBuyPrice == false || shopItems == null)
+        {
+            return;
+        }
+        for (int i = 0; i < shopItems.Count; i++)
+        {
+            ShopItemData shopItem = shopItems[i];
+            if (shopItem == null || shopItem.itemData == null || shopItem.itemData.basePrice <= 0)
+            {
+                continue;
+            }
+            int nBuy = Mathf.RoundToInt(shopItem.itemData.basePrice * buyPriceRatio);
+            // 판매가보다 싸지지 않게
+            int nSell = GetSellPrice(shopItem.itemData);
+            if (nBuy <= nSell)
+            {
+                nBuy = nSell + 1;
+            }
+            shopItem.buyPrice = nBuy;
+        }
+    }
+
     public int GetSellPrice(ItemData item)
     {
         if (item == null)
@@ -1014,6 +1047,27 @@ public class ShopSystem : MonoBehaviour
             }
         }
 
+        // 같은 아이템이 여러 칸에 있어도 판매창에는 한 줄로 합쳐 수량만 늘린다 (유물, 여러 묶음 포션 모두, 12.08)
+        // 위험: 칸마다 따로 담으면 같은 아이템이 판매창에 여러 줄로 보임
+        for (int i = 0; i < _stagedItems.Count; i++)
+        {
+            if (_stagedItems[i].data != slot.currentItem)
+            {
+                continue;
+            }
+            if (_stagedItems[i].quantity < maxQuantity)
+            {
+                _stagedItems[i].quantity = _stagedItems[i].quantity + 1;
+                slot.SetSaleMarked(true);
+                RefreshSellStaging();
+            }
+            else
+            {
+                AudioManager.Instance?.PlaySFX(SFXClip.UIError);
+            }
+            return;
+        }
+
         StagedSellItem entry = new StagedSellItem();
         entry.data = slot.currentItem;
         entry.instance = slot.CurrentInstance;
@@ -1048,12 +1102,42 @@ public class ShopSystem : MonoBehaviour
 
         if (index < 0)
         {
+            // 합쳐 담긴 칸이면 같은 종류 줄의 수량을 1 줄임 (12.08)
+            for (int i = 0; i < _stagedItems.Count; i++)
+            {
+                if (_stagedItems[i].data != slot.currentItem)
+                {
+                    continue;
+                }
+                slot.SetSaleMarked(false);
+                _stagedItems[i].quantity = _stagedItems[i].quantity - 1;
+                if (_stagedItems[i].quantity < 1)
+                {
+                    _stagedItems[i].slot.SetSaleMarked(false);
+                    _stagedItems.RemoveAt(i);
+                }
+                RefreshSellStaging();
+                return;
+            }
             return;
         }
 
         // 마킹 해제 (인벤 그대로 복원)
         slot.SetSaleMarked(false);
         _stagedItems.RemoveAt(index);
+
+        // 합쳐 담긴 같은 종류 칸도 표시 해제 (12.08)
+        if (InventorySystem.Instance != null)
+        {
+            List<InventorySlot> allSlots = InventorySystem.Instance.slots;
+            for (int i = 0; i < allSlots.Count; i++)
+            {
+                if (allSlots[i] != null && allSlots[i].currentItem == slot.currentItem)
+                {
+                    allSlots[i].SetSaleMarked(false);
+                }
+            }
+        }
 
         RefreshSellStaging();
     }
@@ -1143,23 +1227,8 @@ public class ShopSystem : MonoBehaviour
                 continue;
             }
 
-            // 일반 아이템: 묶음에서 판매 수량만큼 차감, 0이 되면 슬롯 비우기
-            ItemInstance instance = slot.CurrentInstance;
-            if (instance != null)
-            {
-                instance.RemoveStack(quantity);
-
-                if (instance.IsEmpty == true)
-                {
-                    InventorySystem.Instance.RemoveItemAtSlot(slot);
-                }
-                else
-                {
-                    slot.SetItem(instance);
-                }
-
-                total = total + unitPrice * quantity;
-            }
+            // 일반 아이템: 담은 칸부터 같은 아이템 묶음을 차례로 판매 수량만큼 차감 (12.08)
+            total = total + unitPrice * SellStacksByCount(slot, entry.data, quantity);
         }
 
         // 남은 담긴 목록 정리 (유물 처리로 일부는 이미 빠졌을 수 있음)
@@ -1171,6 +1240,9 @@ public class ShopSystem : MonoBehaviour
             }
         }
         _stagedItems.Clear();
+
+        // 합쳐 담은 유물 칸 중 팔리지 않고 남은 어두운 표시도 지움 (12.08)
+        ClearAllSaleMarks();
 
         // 유물 판매 골드는 SellRelicsByCount 가 이미 더했고, 여기서는 일반 아이템 골드만 지급
         PlayerStats.Instance.gold += total;
@@ -1203,6 +1275,8 @@ public class ShopSystem : MonoBehaviour
         if (sellConfirmPopup != null)
         {
             sellConfirmPopup.SetActive(true);
+            // 인벤토리 수량 글자보다 위에 그림
+            UIPopupLayer.BringToFront(sellConfirmPopup);
         }
 
         RefreshSellConfirm();
@@ -1235,7 +1309,81 @@ public class ShopSystem : MonoBehaviour
             return Mathf.Max(1, CountSameRelics(slot.CurrentInstance.Data));
         }
 
+        // 같은 아이템이 여러 묶음으로 나뉘어 있어도 합친 수량까지 팔 수 있음 (12.08)
+        if (InventorySystem.Instance != null)
+        {
+            return Mathf.Max(1, InventorySystem.Instance.GetItemCount(slot.currentItem));
+        }
         return Mathf.Max(1, slot.CurrentInstance.StackCount);
+    }
+
+    // 담은 칸 먼저, 모자라면 같은 아이템의 다른 묶음에서 차감. 실제로 판 개수를 돌려줌 (12.08)
+    private int SellStacksByCount(InventorySlot _first, ItemData _data, int _nCount)
+    {
+        if (InventorySystem.Instance == null || _data == null)
+        {
+            return 0;
+        }
+
+        List<InventorySlot> targets = new List<InventorySlot>();
+        if (_first != null && _first.currentItem == _data)
+        {
+            targets.Add(_first);
+        }
+        List<InventorySlot> allSlots = InventorySystem.Instance.slots;
+        for (int i = 0; i < allSlots.Count; i++)
+        {
+            InventorySlot current = allSlots[i];
+            if (current == null || current == _first || current.IsOwner == false)
+            {
+                continue;
+            }
+            if (current.currentItem == _data && current.CurrentInstance != null)
+            {
+                targets.Add(current);
+            }
+        }
+
+        int nLeft = _nCount;
+        int nSold = 0;
+        for (int i = 0; i < targets.Count && nLeft > 0; i++)
+        {
+            ItemInstance instance = targets[i].CurrentInstance;
+            if (instance == null)
+            {
+                continue;
+            }
+            int nTake = Mathf.Min(nLeft, instance.StackCount);
+            instance.RemoveStack(nTake);
+            if (instance.IsEmpty == true)
+            {
+                InventorySystem.Instance.RemoveItemAtSlot(targets[i]);
+            }
+            else
+            {
+                targets[i].SetItem(instance);
+            }
+            nLeft = nLeft - nTake;
+            nSold = nSold + nTake;
+        }
+        return nSold;
+    }
+
+    // 인벤토리 모든 칸의 판매 표시(어둡게)를 지움 (12.08)
+    private void ClearAllSaleMarks()
+    {
+        if (InventorySystem.Instance == null)
+        {
+            return;
+        }
+        List<InventorySlot> allSlots = InventorySystem.Instance.slots;
+        for (int i = 0; i < allSlots.Count; i++)
+        {
+            if (allSlots[i] != null)
+            {
+                allSlots[i].SetSaleMarked(false);
+            }
+        }
     }
 
     // 인벤토리에서 같은 종류의 감정된 유물이 들어있는 칸 수를 센다 (유물 묶음 판매용)
@@ -1485,6 +1633,7 @@ public class ShopSystem : MonoBehaviour
             ReturnStagedToInventory(_stagedItems[i]);
         }
         _stagedItems.Clear();
+        ClearAllSaleMarks();
 
         RefreshSellStaging();
     }

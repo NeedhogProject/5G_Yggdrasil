@@ -24798,7 +24798,7 @@ GameObject:
   - component: {fileID: 438454927}
   - component: {fileID: 438454928}
   m_Layer: 0
-  m_Name: Stem_East
+  m_Name: Stem_North
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24816,7 +24816,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 2
+  direction: 0
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -33317,15 +33317,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 100.75567
+      value: 100.7
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -6.6292725
+      value: -7.1
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 8.35868
+      value: 8.5
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalRotation.w
@@ -33357,7 +33357,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8290799379874735164, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_Name
-      value: stem_South
+      value: Stem_North
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -33423,7 +33423,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 1
+  direction: 0
   stemMode: 2
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -33443,7 +33443,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC904\uAE30 \uC0AC\uC6A9"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects:
   - {fileID: 1858182872}
   outlineMaterial: {fileID: 0}
@@ -37760,15 +37760,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -35.047127
+      value: -34.8
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -6.6292725
+      value: -7.4
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -120.42653
+      value: -120.5
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalRotation.w
@@ -37800,7 +37800,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8290799379874735164, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_Name
-      value: stem_West
+      value: Stem_East
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -37866,7 +37866,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 3
+  direction: 2
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -37886,7 +37886,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC904\uAE30 \uC0AC\uC6A9"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects:
   - {fileID: 1828855535}
   outlineMaterial: {fileID: 0}
@@ -50806,15 +50806,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -166.2735
+      value: -166.24
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -6.6292725
+      value: -7.12
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 20.585094
+      value: 20.46
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalRotation.w
@@ -50846,7 +50846,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8290799379874735164, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_Name
-      value: stem_North
+      value: Stem_South
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -50912,7 +50912,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 0
+  direction: 1
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -50932,7 +50932,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC904\uAE30 \uC0AC\uC6A9"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects:
   - {fileID: 289886016}
   outlineMaterial: {fileID: 0}
@@ -62935,7 +62935,7 @@ GameObject:
   - component: {fileID: 1111969510}
   - component: {fileID: 1111969511}
   m_Layer: 0
-  m_Name: Stem_South
+  m_Name: Stem_East
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62953,7 +62953,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 1
+  direction: 2
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -69721,12 +69721,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1240396807}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -18.292942, y: 64.19059, z: -13.6870575}
-  m_LocalScale: {x: 1.4705882, y: 1.4705882, z: 1.4705882}
+  m_LocalRotation: {x: -0.8813008, y: 0.028660526, z: 0.053902637, w: -0.46859574}
+  m_LocalPosition: {x: 42.333134, y: -26.735237, z: -19.550379}
+  m_LocalScale: {x: 0.29956824, y: 0.23152545, z: 0.18178499}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1874892540}
+  m_Father: {fileID: 1751465619}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1241179205
 PrefabInstance:
@@ -80835,7 +80835,7 @@ GameObject:
   - component: {fileID: 1427161261}
   - component: {fileID: 1427161262}
   m_Layer: 0
-  m_Name: Stem_North
+  m_Name: Stem_West
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80853,7 +80853,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 0
+  direction: 3
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -89247,6 +89247,14 @@ MonoBehaviour:
   sanityScreenTintMinAlpha: 0.05
   sanityScreenTintBlinkSpeed: 0.6
   sanityScreenTintSpeed: 2.5
+  sanityWobbleStrength: 1
+  sanityWobbleSpeed: 1
+  sanityLensWobble: 1
+  sanityLensAmount: 0.35
+  sanityChromaAmount: 0.6
+  sanityTunnelAmount: 0.55
+  sanityTunnelPulse: 0.08
+  sanityTunnelColor: {r: 0.08, g: 0, b: 0.1, a: 1}
   setEffectSlots: []
   soulOffset: {x: 0, y: 6}
   soulFontSize: 22
@@ -91498,7 +91506,7 @@ GameObject:
   - component: {fileID: 1634212611}
   - component: {fileID: 1634212612}
   m_Layer: 0
-  m_Name: Stem_West
+  m_Name: Stem_South
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -91516,7 +91524,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 3
+  direction: 1
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -100064,7 +100072,8 @@ Transform:
   m_LocalPosition: {x: -255, y: -1, z: -253.2}
   m_LocalScale: {x: 4.8603396, y: 9.629791, z: 4.8603396}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1240396809}
   m_Father: {fileID: 1874892540}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!198 &1751465620
@@ -111413,7 +111422,6 @@ Transform:
   m_LocalScale: {x: 0.68, y: 0.68, z: 0.68}
   m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 1240396809}
   - {fileID: 1719789235}
   - {fileID: 1751465619}
   - {fileID: 1511710871}
@@ -125465,15 +125473,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 36.69288
+      value: 36.6
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -6.6292725
+      value: -7.3
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 128.20743
+      value: 128.3
       objectReference: {fileID: 0}
     - target: {fileID: 5260391090525259582, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_LocalRotation.w
@@ -125505,7 +125513,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8290799379874735164, guid: 41d8b8e0943c76146b91e3b49dd76240, type: 3}
       propertyPath: m_Name
-      value: stem_East
+      value: Stem_West
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -125571,7 +125579,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5df80a867016d7a45b7293bf91ac91c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StemConnector
-  direction: 2
+  direction: 3
   stemMode: 1
   interactRange: 4
   holeVFX: {fileID: 0}
@@ -125591,7 +125599,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC904\uAE30 \uC0AC\uC6A9"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects:
   - {fileID: 164491415}
   outlineMaterial: {fileID: 0}

@@ -61,6 +61,12 @@ public class HouseDoorInteractable : MonoBehaviour
             return;
         }
 
+        // 주울 수 있는 아이템이 가까이 있으면 줍기를 우선 (12.08)
+        if (DroppedItem.AnyInRange == true)
+        {
+            return;
+        }
+
         Teleport();
     }
 

@@ -3,7 +3,7 @@
  * 메뉴 Yggdrasil/무기별 플레이어 동작 연결
  * 정건희 요청: 걷기, 뛰기, 공격, 대기(아이들)는 무기별로, 피격과 죽음은 모두 같은 것
  * 동작은 에셋 Kevin Iglesias / Human Melee Animations FREE (남자 동작) 사용
- *   단검: 한손(1H) 공격, 한손 전투 대기
+ *   단검: 한손(1H) 공격, 양손 전투 대기 (12.08 대기만 양손으로 변경)
  *   장검: 양손(2H) 공격, 양손 전투 대기
  *   창  : 장병기(Polearm) 공격, 장병기 전투 대기
  *   뛰기: 에셋의 앞으로 달리기를 세 무기 모두 사용 (무료판에는 무기별 달리기가 없음)
@@ -27,7 +27,7 @@ public static class WeaponAnimLinker
     // 무기, 칸 이름, 동작 파일, 반복 여부
     private static readonly string[,] MAP =
     {
-        { "Dagger", "Idle", KI + "Combat/1H/HumanM@CombatIdle1H01.fbx", "loop" },
+        { "Dagger", "Idle", KI + "Combat/2H/HumanM@CombatIdle2H01.fbx", "loop" },
         { "Dagger", "Attack", KI + "Combat/1H/HumanM@Attack1H01_R.fbx", "once" },
         { "Dagger", "Run", RUN, "loop" },
         { "Sword", "Idle", KI + "Combat/2H/HumanM@CombatIdle2H01.fbx", "loop" },

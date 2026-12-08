@@ -170,6 +170,8 @@ public class StemManager : MonoBehaviour
         }
 
         Debug.Log($"[StemManager] {stem.Direction} 열쇠 삽입 성공 → 구멍 연출 시작");
+        // 쓴 열쇠 아이템은 인벤토리에서 없앰 (김보민 12.08)
+        PartyKeyRing.ConsumeKeyItem(requiredKey);
         stem.OnKeyInserted();
     }
 

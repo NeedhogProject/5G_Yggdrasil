@@ -445,6 +445,29 @@
 - (밤) 3층 몬스터가 생긴 직후 안 보이던 문제: 멀티 생성(Runner.Spawn)은 원점에서 먼저 만들어져 NavMeshAgent 가 원점에서 가장 가까운 NavMesh(3층은 맵 구석 약 53, 342)에 붙고 그쪽으로 끌려감. EnemySpawner 에서 생성 직후 agent.Warp(생성 자리) (정건희 파일, 김보민 12.07 표시)
 - (밤) 몬스터 체력바: 몬스터 루트 크기를 줄여도 체력바는 원래 크기(루트 1 기준) 유지. HealthBarBillboard 가 시작할 때 부모 크기만큼 되돌려 키움 (keepOriginalSize)
 - (밤) 3층 거미 아이템 안 떨어짐: 코드 문제 아님. Monster.json 의 Enemy_Normal(3_1) DropGroup 이 비었고 Drop.json 에 3층 그룹 없음. (달란은 정상 지급)
+- (밤) 줄기 동서남북이 화면과 엇갈리던 문제: 게임 카메라가 +X(회전 Y 90)를 봐서 월드 동쪽이 화면 위로 보임. StemDirectionFixer (줄기 동서남북을 화면 기준으로 맞추기 1, 2층) 로 화면 위 북, 아래 남, 오른쪽 동, 왼쪽 서로 direction 과 이름 변경
+
+### 12.08
+- 몬스터 위로 플레이어가 올라타 떠 있거나 끼던 문제: 크기를 줄인 몬스터 캡슐이 낮고 절반이 땅에 묻혀 둥근 윗면을 타고 오름. EnemyAI.FitBodyCollider 로 몸 충돌체를 땅부터 2.6m 세운 기둥으로 맞춤, PlayerController 는 몬스터(Tag Enemy)와 닿은 동안 위로 밀리는 속도 제거 (둘 다 정건희 파일, 김보민 12.08 표시)
+- PlayerAvatar_1 은 멀티용 분신(내 분신은 모델과 충돌체 꺼짐)이라 그대로 둠
+- 확인창 위로 인벤토리 수량 글자(정렬 35)가 비쳐 보이던 문제: UIPopupLayer.BringToFront 추가, 상점 구매/판매 확인창과 ConfirmDialogUI 를 열 때 자체 Canvas 정렬 60 (수량 35 위, 툴팁 80 아래)
+- 줄기 E 한 번에 줄기 위/아래 선택창과 포탈의 '마을로 돌아가시겠습니까?' 확인창이 같이 뜨던 문제: StemChoicePanelUI.IsOpen 추가, 선택창이 열리면 확인창을 닫고(ConfirmDialogUI.Cancel), 선택창이 떠 있는 동안 ConfirmDialogUI.Show 무시
+- 3층 줄기(올라가기 전용)에 윗층으로/마을로 선택창: StemConnector 가 UpOnly 에서도 선택창이 연결돼 있으면 선택창 표시, OnChooseTown 추가(확인 후 마을로, 멀티면 파티 이동). StemChoicePanelUI 가 3층 줄기면 버튼 글자를 윗층으로/마을로 로 바꾸고 아래 버튼을 마을로 연결. Floor3StemPanelAdder 로 2층 선택창을 3층 Canvas 에 복사해 연결 (StemConnector 는 정건희 파일, 김보민 12.08 표시)
+- 정신력 0 시야 좁아짐: 울렁임 Volume 에 Vignette 추가, 가장자리가 검붉은 보라로 조여 오고 숨 쉬듯 출렁임. 인스펙터 sanityTunnelAmount/Pulse/Color 로 조절 (HUDManager)
+- 창 깊이감: PanelDepthFX 추가 (뒤 배경 어둡게, 창 그림자, 페이드 인 등장, 제목 글자 붉은 번짐(글자는 고정), 버튼 그림자, 시간 멈춰도 동작). GameOverPanel 프리팹에 부착(제목 DeathText), ConfirmDialogUI 는 Awake 에서 자동 부착
+- 몬스터가 땅에서 떠 보이던 문제: 프리팹 NavMeshAgent baseOffset 이 모두 1. EnemyAI.GroundToVisual 로 모델 발밑을 재서 baseOffset 을 맞추고, 몸 기둥 아래끝도 발밑에 맞춤 (정건희 파일, 김보민 12.08 표시)
+- 사망 화면 테스트 메뉴: DebugGameOver (Yggdrasil/테스트/사망 화면만 띄우기, 닫기, 진짜 사망 처리 없이 창만 표시)
+- 쓴 열쇠 자동 소멸: 줄기를 열면 PartyKeyRing.ConsumeKeyItem 으로 인벤토리의 같은 열쇠 아이템 제거 (StemManager.TryInsertKey 에서 호출, 정건희 파일, 김보민 12.08 표시)
+- 창고 아이콘이 창 왼쪽 아래에 몰려 그려지던 문제: 꺼진 창에서 아이콘을 놓아 칸 위치가 0. StorageUI.OpenStorage 에서 창을 켠 뒤 레이아웃 즉시 계산하고 RefreshAllIconPositions 로 다시 맞춤
+- 학자 감정창 ESC 가 대화창으로 안 돌아가던 문제: InventoryUI 의 ESC 가 먼저 감정창을 닫아 복귀 연결이 지워짐. 감정창이 열려 있으면 InventoryUI 는 ESC 를 넘김
+- 판매창에 같은 아이템이 여러 줄로 뜨던 문제(유물, 여러 묶음 포션): StageForSale 에서 같은 아이템은 한 줄로 합쳐 수량만 늘리고, 판매 시 SellStacksByCount 로 여러 묶음에서 차감, 칸 우클릭 해제 시 수량 1 감소, 판매/취소 후 남은 어두운 표시 전부 해제 (ShopSystem)
+- 상점 구매가가 판매가보다 싸던 문제: 구매가를 표 기준 가격(nPrice) x buyPriceRatio(1) 로 자동 계산, 판매가(x0.3)보다 항상 비싸게 (ShopSystem.ApplyTableBuyPrices, useTableBuyPrice)
+- 상호작용 범위와 아이템 줍기 범위가 겹칠 때 아이템 우선: InteractionHint 가 문구를 'E - 줍기' 로 바꿔 표시, NPCInteractable 과 HouseDoorInteractable 도 DroppedItem.AnyInRange 면 E 를 양보 (줄기, 포탈은 원래 양보)
+- 주운 열쇠로도 줄기 열기: PartyKeyRing.Has 가 파티 열쇠 목록에 없으면 인벤토리의 같은 열쇠 아이템(에셋 이름 비교)도 인정, 열면 ConsumeKeyItem 으로 인벤토리 열쇠 제거 (정건희 파일, 김보민 12.08 표시)
+- 줄기 상호작용 범위 확대: StemConnector.Awake 에서 트리거가 반경 4.5m 보다 작으면 기존 트리거를 끄고 같은 자리에 4.5m 구 트리거 하나로 교체 (E 문구, 선택창 모두 이 트리거 공유, 정건희 파일, 김보민 12.08 표시)
+- 무기별 잡는 위치: WeaponGripOffset (무기 모델 프리팹 루트, 긴 방향으로 길이 비율만큼 미끄러뜨리기 + 추가 위치/회전, 플레이 중 값 바꾸면 바로 반영). WeaponGripSetup 메뉴로 단검/장검/창 프리팹에 부착, 창은 -0.3 (+ 는 창날 쪽으로 감)
+- 단검 대기는 양손(CombatIdle2H01), 공격은 한손 단검(Attack1H01_R) 유지 (Player_Dagger 오버라이드 직접 수정 + WeaponAnimLinker MAP 동일하게)
+- 창 잡는 위치 slideAlongLength 0.1 로 조정 (-0.3 은 자루 끝을 잡음)
 
 ### 2026-12-07 (정건희) 멀티 도착 위치 겹침과 검은 화면 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 2인 빌드 접속 확인: 방 코드 생성과 접속, 호스트가 던전이면 참가 거절과 "호스트가 마을에 있지 않음" 안내, 참가자 집 안 시작, 저장 없는 참가자 새 캐릭터 자동 저장, 참가자 나가기 시 저장과 호스트 계속 플레이, 호스트 종료 시 참가자 타이틀 복귀

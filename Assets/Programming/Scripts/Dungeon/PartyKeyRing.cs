@@ -43,7 +43,62 @@ public class PartyKeyRing : MonoBehaviour
     /// <summary>열쇠를 가지고 있는지 (StemManager 에서 줄기 열 때 확인)</summary>
     public static bool Has(FloorKeyData _key)
     {
-        return _key != null && keyIds.Contains(_key.name);
+        if (_key == null)
+        {
+            return false;
+        }
+        if (keyIds.Contains(_key.name) == true)
+        {
+            return true;
+        }
+        // 몬스터 드롭으로 주워 인벤토리에 들어온 열쇠 아이템도 인정 (김보민 12.08)
+        // 위험: Drop 표에 FloorKey 가 아이템으로 들어 있어, 주운 열쇠를 들고 있어도 줄기가 안 열리던 문제
+        return HasKeyItemInInventory(_key);
+    }
+
+    // 인벤토리에 같은 열쇠 아이템이 있는지 (에셋 이름으로 비교, 김보민 12.08)
+    private static bool HasKeyItemInInventory(FloorKeyData _key)
+    {
+        if (InventorySystem.Instance == null)
+        {
+            return false;
+        }
+        List<ItemInstance> items = InventorySystem.Instance.GetAllInstances();
+        if (items == null)
+        {
+            return false;
+        }
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (items[i] != null && items[i].Data != null && items[i].Data.name == _key.name)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>줄기를 연 뒤 인벤토리의 같은 열쇠 아이템을 모두 없앰 (파티 목록은 그대로, 김보민 12.08)</summary>
+    public static void ConsumeKeyItem(FloorKeyData _key)
+    {
+        if (_key == null || InventorySystem.Instance == null)
+        {
+            return;
+        }
+        List<ItemInstance> items = InventorySystem.Instance.GetAllInstances();
+        if (items == null)
+        {
+            return;
+        }
+        // 위험: 지우면서 목록이 줄어들므로 복사본을 돌며 지움
+        List<ItemInstance> copy = new List<ItemInstance>(items);
+        for (int i = 0; i < copy.Count; i++)
+        {
+            if (copy[i] != null && copy[i].Data != null && copy[i].Data.name == _key.name)
+            {
+                InventorySystem.Instance.RemoveItem(copy[i]);
+            }
+        }
     }
 
     /// <summary>열쇠 몬스터 처치 시 호출 (호스트 또는 싱글). 세션이면 모든 PC 에 알림</summary>

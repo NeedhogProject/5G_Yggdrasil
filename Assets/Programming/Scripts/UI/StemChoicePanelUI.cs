@@ -11,6 +11,7 @@ using System.Reflection;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using TMPro;
 
 public class StemChoicePanelUI : MonoBehaviour
 {
@@ -26,6 +27,35 @@ public class StemChoicePanelUI : MonoBehaviour
     // StemConnector 의 플레이어 범위 안 여부 (정건희 파일이라 읽기만 함)
     private static FieldInfo s_inRangeField = typeof(StemConnector).GetField("_playerInRange", BindingFlags.Instance | BindingFlags.NonPublic);
 
+    // 3층(올라가기 전용 줄기) 버튼 글자 (12.08)
+    private const string LABEL_UP_TOWN_MODE = "윗층으로";
+    private const string LABEL_DOWN_TOWN_MODE = "마을로";
+
+    // 원래 버튼 글자 (2층용, Awake 에서 기억)
+    private string _sUpLabel = "";
+    private string _sDownLabel = "";
+    // 지금 창이 3층용(윗층으로/마을로)인지
+    private bool _bTownMode = false;
+
+    // 줄기 선택창이 열려 있는지 (같은 E 로 포탈 확인창이 겹쳐 뜨지 않게 ConfirmDialogUI 가 확인, 12.08)
+    public static bool IsOpen { get; private set; }
+
+    private void OnEnable()
+    {
+        IsOpen = true;
+        RefreshLabels();
+        // 같은 프레임에 다른 상호작용(포탈 등)이 확인창을 먼저 띄웠으면 줄기 선택창을 우선
+        if (ConfirmDialogUI.Instance != null && ConfirmDialogUI.Instance.IsOpen == true)
+        {
+            ConfirmDialogUI.Instance.Cancel();
+        }
+    }
+
+    private void OnDisable()
+    {
+        IsOpen = false;
+    }
+
     private void Awake()
     {
         if (upButton != null)
@@ -39,6 +69,56 @@ public class StemChoicePanelUI : MonoBehaviour
         if (closeButton != null)
         {
             closeButton.onClick.AddListener(Close);
+        }
+
+        _sUpLabel = GetLabel(upButton);
+        _sDownLabel = GetLabel(downButton);
+    }
+
+    // 범위 안 줄기가 올라가기 전용(3층)이면 윗층으로/마을로, 아니면 원래 글자
+    private void RefreshLabels()
+    {
+        StemConnector stem = FindNearestStem();
+        _bTownMode = stem != null && stem.Mode == StemMode.UpOnly;
+
+        if (_bTownMode == true)
+        {
+            SetLabel(upButton, LABEL_UP_TOWN_MODE);
+            SetLabel(downButton, LABEL_DOWN_TOWN_MODE);
+        }
+        else
+        {
+            SetLabel(upButton, _sUpLabel);
+            SetLabel(downButton, _sDownLabel);
+        }
+    }
+
+    // 버튼 안 글자 읽기
+    private static string GetLabel(Button _button)
+    {
+        if (_button == null)
+        {
+            return "";
+        }
+        TMP_Text label = _button.GetComponentInChildren<TMP_Text>(true);
+        if (label == null)
+        {
+            return "";
+        }
+        return label.text;
+    }
+
+    // 버튼 안 글자 바꾸기 (빈 글자면 그대로 둠)
+    private static void SetLabel(Button _button, string _sText)
+    {
+        if (_button == null || string.IsNullOrEmpty(_sText) == true)
+        {
+            return;
+        }
+        TMP_Text label = _button.GetComponentInChildren<TMP_Text>(true);
+        if (label != null)
+        {
+            label.text = _sText;
         }
     }
 
@@ -81,7 +161,15 @@ public class StemChoicePanelUI : MonoBehaviour
         gameObject.SetActive(false);
         if (stem != null)
         {
-            stem.OnChooseDown();
+            // 3층은 아래 버튼이 마을로
+            if (_bTownMode == true)
+            {
+                stem.OnChooseTown();
+            }
+            else
+            {
+                stem.OnChooseDown();
+            }
         }
     }
 
