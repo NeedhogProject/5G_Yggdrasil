@@ -124,11 +124,12 @@ public class PlayerHitDeathAnimator : MonoBehaviour
             return false;
         }
 
-        if (_animator.GetCurrentAnimatorStateInfo(0).IsName(attackStateName) == true)
+        // 단검 2, 3타(Attack2, Attack3)는 같은 이름의 태그로 판정 (정건희 12.08)
+        if (_animator.GetCurrentAnimatorStateInfo(0).IsName(attackStateName) == true || _animator.GetCurrentAnimatorStateInfo(0).IsTag(attackStateName) == true)
         {
             return true;
         }
-        if (_animator.IsInTransition(0) == true && _animator.GetNextAnimatorStateInfo(0).IsName(attackStateName) == true)
+        if (_animator.IsInTransition(0) == true && (_animator.GetNextAnimatorStateInfo(0).IsName(attackStateName) == true || _animator.GetNextAnimatorStateInfo(0).IsTag(attackStateName) == true))
         {
             return true;
         }

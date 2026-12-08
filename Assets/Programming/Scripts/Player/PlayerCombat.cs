@@ -57,6 +57,24 @@ public class PlayerCombat : MonoBehaviour
     /// <summary>흡혈 비율 설정 (ArmorSetManager 에서 호출. 0.03 = 데미지의 3% 회복)</summary>
     public void SetLifeStealPercent(float percent) => _lifeStealPercent = percent;
 
+    // 공격 이펙트 (무기 종류별, 비우면 생성 안 함)
+
+    [Header("휘두르기 이펙트 (클릭 순간 생성)")]
+    [SerializeField] private GameObject prefabDaggerAttackVFX = null;
+    [SerializeField] private GameObject prefabSwordAttackVFX = null;
+    [SerializeField] private GameObject prefabSpearAttackVFX = null;
+    [Tooltip("휘두르기 이펙트 생성 위치와 방향. 비우면 플레이어 위치와 정면")]
+    [SerializeField] private Transform trAttackVFXPoint = null;
+
+    [Header("타격 이펙트 (적 적중 지점에 생성)")]
+    [SerializeField] private GameObject prefabDaggerHitVFX = null;
+    [SerializeField] private GameObject prefabSwordHitVFX = null;
+    [SerializeField] private GameObject prefabSpearHitVFX = null;
+
+    private const string DAGGER_COMBO_PARAM = "DaggerCombo"; // Player.controller 의 단검 3연타 Bool
+    private const float VFX_MIN_LIFETIME = 0.5f; // 파티클 없는 이펙트 삭제 시간
+    private const float VFX_MAX_LIFETIME = 10f;  // 반복 재생 이펙트 삭제 시간
+
     // ─────────────────────── 런타임 디버그 ───────────────────────
 
     [Header("런타임 디버그 (읽기 전용)")]
@@ -160,19 +178,19 @@ public class PlayerCombat : MonoBehaviour
 #endif
     }
 
-    // Attack 스테이트를 재생 중인지 (또는 그쪽으로 전환 중인지) 판정
+    // 공격 스테이트(Attack 태그, 단검 2, 3타 포함)를 재생 중인지 (또는 그쪽으로 전환 중인지) 판정
     private bool IsAttackStatePlaying()
     {
         if (_animator == null) return false;
 
-        if (_animator.GetCurrentAnimatorStateInfo(0).IsName("Attack") == true)
+        if (_animator.GetCurrentAnimatorStateInfo(0).IsTag("Attack") == true)
         {
             return true;
         }
 
         // Any State 에서 Attack 으로 전환되는 구간도 공격 중으로 판정
         if (_animator.IsInTransition(0) == true
-            && _animator.GetNextAnimatorStateInfo(0).IsName("Attack") == true)
+            && _animator.GetNextAnimatorStateInfo(0).IsTag("Attack") == true)
         {
             return true;
         }
@@ -220,6 +238,8 @@ public class PlayerCombat : MonoBehaviour
         // 공격 애니메이션 트리거 (무기별 모션은 PlayerWeaponAnimator 가 컨트롤러를 교체해 적용)
         if (_animator != null)
         {
+            // 단검은 R, L, R 3연타로 이어짐 (부활 시 애니메이터 초기화로 값이 지워져도 매 공격마다 다시 설정)
+            _animator.SetBool(DAGGER_COMBO_PARAM, CurrentWeapon.ResolvedWeaponType == WeaponType.Dagger);
             _animator.SetTrigger("Attack");
         }
 
@@ -232,8 +252,90 @@ public class PlayerCombat : MonoBehaviour
             _setEffect.OnBasicAttack();
         }
 
+        // 휘두르기 이펙트 (회전을 커서 방향으로 맞춘 뒤 생성)
+        SpawnAttackVFX();
+
         // 판정 실행 — onHit 콜백으로 피격 처리
         _hitbox.PerformAttack(CurrentWeapon, OnHit);
+    }
+
+    // 장착 무기 종류의 휘두르기 이펙트 생성
+    private void SpawnAttackVFX()
+    {
+        GameObject prefab = GetVFXPrefab(prefabDaggerAttackVFX, prefabSwordAttackVFX, prefabSpearAttackVFX);
+        if (prefab == null)
+        {
+            return;
+        }
+
+        Transform trPoint = trAttackVFXPoint != null ? trAttackVFXPoint : transform;
+        SpawnVFX(prefab, trPoint.position, trPoint.rotation);
+    }
+
+    // 적 적중 지점(플레이어 쪽 표면)에 타격 이펙트 생성
+    private void SpawnHitVFX(GameObject _target)
+    {
+        GameObject prefab = GetVFXPrefab(prefabDaggerHitVFX, prefabSwordHitVFX, prefabSpearHitVFX);
+        if (prefab == null)
+        {
+            return;
+        }
+
+        Vector3 vHit = _target.transform.position;
+        Collider colTarget = _target.GetComponent<Collider>();
+        if (colTarget != null)
+        {
+            Vector3 vFrom = new Vector3(transform.position.x, colTarget.bounds.center.y, transform.position.z);
+            vHit = colTarget.ClosestPoint(vFrom);
+        }
+
+        // 적에서 플레이어 쪽을 바라보게
+        Vector3 vDir = transform.position - vHit;
+        vDir.y = 0f;
+        Quaternion qRot = vDir.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(vDir) : transform.rotation;
+        SpawnVFX(prefab, vHit, qRot);
+    }
+
+    // 장착 무기 종류에 맞는 프리팹 선택
+    private GameObject GetVFXPrefab(GameObject _prefabDagger, GameObject _prefabSword, GameObject _prefabSpear)
+    {
+        if (CurrentWeapon == null)
+        {
+            return null;
+        }
+
+        switch (CurrentWeapon.ResolvedWeaponType)
+        {
+            case WeaponType.Dagger:
+                return _prefabDagger;
+            case WeaponType.Sword:
+                return _prefabSword;
+            case WeaponType.Spear:
+                return _prefabSpear;
+        }
+        return null;
+    }
+
+    // 이펙트 생성 후 파티클 재생이 끝나면 삭제
+    private void SpawnVFX(GameObject _prefab, Vector3 _vPos, Quaternion _qRot)
+    {
+        GameObject objVFX = Instantiate(_prefab, _vPos, _qRot);
+
+        float fLifetime = VFX_MIN_LIFETIME;
+        ParticleSystem[] arrPs = objVFX.GetComponentsInChildren<ParticleSystem>();
+        for (int i = 0; i < arrPs.Length; i++)
+        {
+            ParticleSystem.MainModule main = arrPs[i].main;
+            // 위험: 반복 재생 파티클은 끝나지 않으므로 최대 시간에 삭제
+            if (main.loop == true)
+            {
+                fLifetime = VFX_MAX_LIFETIME;
+                break;
+            }
+            float fEnd = main.startDelay.constantMax + main.duration + main.startLifetime.constantMax;
+            fLifetime = Mathf.Max(fLifetime, fEnd);
+        }
+        Destroy(objVFX, Mathf.Min(fLifetime, VFX_MAX_LIFETIME));
     }
 
     // 장착 무기의 경직 시간 (단검은 다단히트가 끝나기 전에 캔슬되지 않도록 최소 보장)
@@ -268,6 +370,9 @@ public class PlayerCombat : MonoBehaviour
             float damage = CalculateDamage(hitIndex);
             // 직접 공격 (일반 몬스터 경직 대상)
             enemy.TakeDirectHit(damage);
+
+            // 타격 이펙트 (단검은 히트마다)
+            SpawnHitVFX(target);
 
             // 세트 특수 효과 (점화/둔화/회복/영혼 등)
             if (_setEffect != null)

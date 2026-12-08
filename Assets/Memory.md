@@ -8,6 +8,8 @@
 ## 미해결 이슈 (2026-11-16 재검토, 해결되면 이 목록에서 삭제)
 
 ### 건희
+- [중간] 단검 3연타 프리팹 설정 필요 (12.08): Player 프리팹 HitboxSystem Dagger Hit Interval 0.08 에서 0.15 로, Player 와 PlayerAvatar 프리팹 LeftHand 아래 WeaponHolder_L 만들어 Weapon Holder Left 칸 연결. 공격 이펙트 프리팹 연결(타격 이펙트는 프리팹 받은 뒤)
+- [중간] QA 1번: 스테이지에서 죽지 않고 마을 복귀 시 인벤토리 아이템 아이콘이 안 보임 (12.08). 에디터에서 1층, 2층 복귀와 상점 인벤토리로는 재현 안 됨. 빌드/멀티/복귀 방법 등 재현 조건 확인 필요
 - [중간] 플레이어 Run, Attack 클립 교체 예정 (2026-11-16 결정)
   - Run: 골반이 평균 14도 틀어진 채(-32~0도) 뛰고 상체는 정면을 봐서, 사선으로 뛰고 상하체가 분리돼 보인다.
   - Attack: 휘두르는 동안 골반과 어깨가 반대로 돈다 (골반 -50도일 때 어깨 +31도).
@@ -323,6 +325,25 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-08 (정건희) 무기별 공격, 타격 이펙트와 단검 양손 3연타 (Programming/GamePlay 브랜치, Claude 작업)
+- PlayerCombat: 무기 종류별 휘두르기 이펙트(클릭 순간, Attack VFX Point 위치, 비우면 플레이어 위치와 정면)와 타격 이펙트(적 콜라이더의 플레이어 쪽 표면, 단검은 히트마다) 칸 추가. 파티클 재생이 끝나면 자동 삭제(반복 재생은 최대 10초). 멀티 상대 화면에는 보내지 않음
+- Player.controller: Attack2(HumanM@Attack1H01_L), Attack3(HumanM@Attack1H01_R) 상태 추가, Bool DaggerCombo 가 켜졌을 때만 Attack 에서 Attack2, Attack3 로 0.15초마다 이어짐(2.5배속, 세 번째 찌르기 약 0.45초). 세 상태에 Attack 태그
+- PlayerCombat 공격 중 판정을 상태 이름에서 Attack 태그로 변경, 공격마다 단검이면 DaggerCombo 설정(부활 Rebind 대비). PlayerHitDeathAnimator(김보민 파일)에 태그 판정 추가
+- PlayerEquipment, NetworkPlayerAvatar: Weapon Holder Left 칸 추가, 단검이면 같은 모델을 왼손에도 생성. 분신도 공격 시 DaggerCombo 설정
+- 확인: 컴파일 에러 0, 세 무기 휘두르기 이펙트 생성과 타격 이펙트 위치(적 표면), 재생 후 삭제
+- 미확인: 단검 R, L, R 재생과 판정 3회 시점, 장검과 창 영향 없음, 양손 모델 방향, 이펙트 실제 화면 모습
+
+### 2026-12-08 (정건희) QA 수정 요청 반영: 몬스터 방향, 스폰 자리, Floor_1/Floor_2 콜라이더와 NavMesh (Programming/GamePlay 브랜치, Claude 작업)
+- EnemyAI: 길찾기 자동 회전(updateRotation) 끄고 Chase, Patrol, Return 중 실제 이동 방향(velocity)을 봄 (MOVE_TURN_SPEED 10). 길찾기 회전이 초당 120도라 반대편 플레이어를 쫓을 때 뒷걸음질로 다가오던 문제
+- EnemySpawner: ClampToReachable 추가. 플레이어 위치에서 경로가 끊긴 스폰 자리는 끊긴 경로의 마지막 지점(갈 수 있는 가장 가까운 자리)으로 옮김
+- Floor_2: 나무 인스턴스 11개에 붙어 있던 NavMeshModifierVolume(나무 배율로 맵 전체를 덮어 다시 구우면 NavMesh 가 삼각형 15개로 망가짐) 삭제, brige_s2/brige2_s3 레이어 Ground(플레이어 낭떠러지 검사가 Ground 만 봐서 다리에서 막히던 문제)와 걷기 가능 표시, Map 걷기 불가, Terrain 걷기 가능 표시, NavMeshBaker 굽기 기준 PhysicsColliders
+- Floor_2: 장식 요소 콜라이더 끔 (rock_3, mushroom, mushroom2, Plane.056, Plane.054, Cylinder.056, Plane.029, Cylinder.057, tree4_2_s3 총 451개, 씬 오버라이드), 다시 굽기
+- Floor_1: 나무, 바위 67개의 BoxCollider(나뭇잎 전체 크기)를 모델 메시 MeshCollider(convex 끔)로 교체. 길은 있는데 콜라이더에 막히던 넓이 약 2000m2 에서 13m2
+- Enemy_Normal(1_1) 프리팹 캡슐 반지름 0.85 (정건희 직접 적용)
+- 확인: 컴파일 에러 0, Floor_2 다리와 스폰 지점 15개 모두 시작 지점과 경로 연결, 소품 윗면 NavMesh 0, 배회 몬스터 정면과 이동 방향 차이 5도, 마을 복귀 후 인벤토리 아이콘 정상(재현 안 됨)
+- 참고: Floor_2 절벽 가장자리 작은 틈은 지형 높이 격자(0.66m)와 경사 41.9도 제한 때문. Voxel 0.1 시험 시 빈 곳이 오히려 늘어 0.167 유지
+- 미확인: 반대편 플레이어 추적 시 몬스터 방향 전환 육안 확인, QA 1번(죽지 않고 복귀 시 인벤토리 아이콘 안 보임) 재현 조건
 
 ### 2026-12-07 (정건희) 멀티 참가자 갑옷 색 구분 (Programming/GamePlay 브랜치, Claude 작업)
 - 플레이어 모델 머티리얼 분리 완료 상태(갑옷 Player Armor, 나머지 Player)에서 참가자만 갑옷 색 변경, 호스트는 기본색

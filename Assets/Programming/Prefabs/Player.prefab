@@ -146,7 +146,7 @@ CapsuleCollider:
   m_Radius: 0.5
   m_Height: 2
   m_Direction: 1
-  m_Center: {x: 0, y: 1, z: 0}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &3867387607160576795
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -185,6 +185,13 @@ MonoBehaviour:
   _attackSpeedBonus: 0
   _attackDamageBonus: 0
   _lifeStealPercent: 0
+  prefabDaggerAttackVFX: {fileID: 4946865443862531367, guid: 43c563c1eea61fc40804fc154f3a9c97, type: 3}
+  prefabSwordAttackVFX: {fileID: 1477697387599195745, guid: 40ab26312d71c98488bfd757b8729359, type: 3}
+  prefabSpearAttackVFX: {fileID: 2531881718839371287, guid: 563cfe4e3e1798b4f96a86d7b25b625f, type: 3}
+  trAttackVFXPoint: {fileID: 0}
+  prefabDaggerHitVFX: {fileID: 0}
+  prefabSwordHitVFX: {fileID: 0}
+  prefabSpearHitVFX: {fileID: 0}
   _currentAttackInterval: 0
 --- !u!114 &6010569377580550517
 MonoBehaviour:
@@ -204,6 +211,7 @@ MonoBehaviour:
   inventorySystem: {fileID: 0}
   inscriptionColorHelper: {fileID: 0}
   weaponHolder: {fileID: 2656765494789381811}
+  weaponHolderLeft: {fileID: 1447289170038087195}
 --- !u!114 &3731365602666153022
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -310,6 +318,37 @@ MonoBehaviour:
   daggerOverride: {fileID: 22100000, guid: 702f8d6945893704bb7eaa0506840bd2, type: 2}
   swordOverride: {fileID: 22100000, guid: ced49e1a10512274087aea65897e907b, type: 2}
   spearOverride: {fileID: 22100000, guid: f33b82ae69990f443b0e3544355595bf, type: 2}
+--- !u!1 &3602569819572514799
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1447289170038087195}
+  m_Layer: 0
+  m_Name: WeaponHolder_L
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1447289170038087195
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3602569819572514799}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7035242394418710734}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4525919307855606178
 GameObject:
   m_ObjectHideFlags: 0
@@ -361,7 +400,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   daggerHitCount: 3
-  daggerHitInterval: 0.08
+  daggerHitInterval: 0.15
   daggerHitMultipliers:
   - 1
   - 0.8
@@ -446,6 +485,9 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -7102386470173463307, guid: 2567826fcf461cd488b224b256e8ccf7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1447289170038087195}
     - targetCorrespondingSourceObject: {fileID: 7768403347419884358, guid: 2567826fcf461cd488b224b256e8ccf7, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2656765494789381811}
@@ -457,6 +499,11 @@ PrefabInstance:
 --- !u!4 &1658339666005806973 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7768403347419884358, guid: 2567826fcf461cd488b224b256e8ccf7, type: 3}
+  m_PrefabInstance: {fileID: 8992969978158097467}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7035242394418710734 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7102386470173463307, guid: 2567826fcf461cd488b224b256e8ccf7, type: 3}
   m_PrefabInstance: {fileID: 8992969978158097467}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &8073858321365375338 stripped

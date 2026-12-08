@@ -77838,6 +77838,10 @@ PrefabInstance:
       propertyPath: sfxEntries.Array.size
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: bgmEntries.Array.data[0].track
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1110488984535103676, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
       propertyPath: monsterTableJson
       value: 

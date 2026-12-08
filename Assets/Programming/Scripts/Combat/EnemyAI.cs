@@ -54,6 +54,8 @@ public class EnemyAI : MonoBehaviour
     private const float RETURN_ARRIVE_DISTANCE = 0.5f;
     // 공격 대상 갱신 주기 (가장 가까운 플레이어 재탐색)
     private const float TARGET_REFRESH_INTERVAL = 0.5f;
+    // 이동 방향으로 도는 빠르기 (QA 12.08)
+    private const float MOVE_TURN_SPEED = 10f;
 
     // ─────────────────────── 내부 참조 ───────────────────────
 
@@ -97,6 +99,10 @@ public class EnemyAI : MonoBehaviour
         {
             body.isKinematic = true;
         }
+
+        // 몸 돌리기는 FaceMoveDirection 에서 직접 처리 (QA 12.08)
+        // 위험: 길찾기 회전(초당 120도)이 느려 반대편 플레이어를 쫓을 때 뒷걸음질로 다가옴
+        _agent.updateRotation = false;
 
         _base.OnDied += _ => TransitionTo(AIState.Dead);
         _base.OnDamaged += OnDamaged;
@@ -289,6 +295,11 @@ public class EnemyAI : MonoBehaviour
             case AIState.Return:
                 UpdateReturn();
                 break;
+        }
+
+        if (CurrentState == AIState.Chase || CurrentState == AIState.Patrol || CurrentState == AIState.Return)
+        {
+            FaceMoveDirection();
         }
     }
 
@@ -786,6 +797,22 @@ public class EnemyAI : MonoBehaviour
         {
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(vDir), 10f * Time.deltaTime);
         }
+    }
+
+    // 실제로 움직이는 방향을 바라봄 (QA 12.08)
+    private void FaceMoveDirection()
+    {
+        if (_agent.enabled == false || _agent.isOnNavMesh == false)
+        {
+            return;
+        }
+        Vector3 vDir = _agent.velocity;
+        vDir.y = 0f;
+        if (vDir.sqrMagnitude < 0.01f)
+        {
+            return;
+        }
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(vDir), MOVE_TURN_SPEED * Time.deltaTime);
     }
 
     private void SetRandomPatrolDestination()
