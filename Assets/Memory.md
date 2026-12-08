@@ -463,6 +463,11 @@
 - 판매창에 같은 아이템이 여러 줄로 뜨던 문제(유물, 여러 묶음 포션): StageForSale 에서 같은 아이템은 한 줄로 합쳐 수량만 늘리고, 판매 시 SellStacksByCount 로 여러 묶음에서 차감, 칸 우클릭 해제 시 수량 1 감소, 판매/취소 후 남은 어두운 표시 전부 해제 (ShopSystem)
 - 상점 구매가가 판매가보다 싸던 문제: 구매가를 표 기준 가격(nPrice) x buyPriceRatio(1) 로 자동 계산, 판매가(x0.3)보다 항상 비싸게 (ShopSystem.ApplyTableBuyPrices, useTableBuyPrice)
 - 상호작용 범위와 아이템 줍기 범위가 겹칠 때 아이템 우선: InteractionHint 가 문구를 'E - 줍기' 로 바꿔 표시, NPCInteractable 과 HouseDoorInteractable 도 DroppedItem.AnyInRange 면 E 를 양보 (줄기, 포탈은 원래 양보)
+- 주운 열쇠로도 줄기 열기: PartyKeyRing.Has 가 파티 열쇠 목록에 없으면 인벤토리의 같은 열쇠 아이템(에셋 이름 비교)도 인정, 열면 ConsumeKeyItem 으로 인벤토리 열쇠 제거 (정건희 파일, 김보민 12.08 표시)
+- 줄기 상호작용 범위 확대: StemConnector.Awake 에서 트리거가 반경 4.5m 보다 작으면 기존 트리거를 끄고 같은 자리에 4.5m 구 트리거 하나로 교체 (E 문구, 선택창 모두 이 트리거 공유, 정건희 파일, 김보민 12.08 표시)
+- 무기별 잡는 위치: WeaponGripOffset (무기 모델 프리팹 루트, 긴 방향으로 길이 비율만큼 미끄러뜨리기 + 추가 위치/회전, 플레이 중 값 바꾸면 바로 반영). WeaponGripSetup 메뉴로 단검/장검/창 프리팹에 부착, 창은 -0.3 (+ 는 창날 쪽으로 감)
+- 단검 대기는 양손(CombatIdle2H01), 공격은 한손 단검(Attack1H01_R) 유지 (Player_Dagger 오버라이드 직접 수정 + WeaponAnimLinker MAP 동일하게)
+- 창 잡는 위치 slideAlongLength 0.1 로 조정 (-0.3 은 자루 끝을 잡음)
 
 ### 2026-12-07 (정건희) 멀티 도착 위치 겹침과 검은 화면 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 2인 빌드 접속 확인: 방 코드 생성과 접속, 호스트가 던전이면 참가 거절과 "호스트가 마을에 있지 않음" 안내, 참가자 집 안 시작, 저장 없는 참가자 새 캐릭터 자동 저장, 참가자 나가기 시 저장과 호스트 계속 플레이, 호스트 종료 시 참가자 타이틀 복귀

@@ -33443,7 +33443,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC904\uAE30 \uC0AC\uC6A9"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects:
   - {fileID: 1858182872}
   outlineMaterial: {fileID: 0}
@@ -37886,7 +37886,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC904\uAE30 \uC0AC\uC6A9"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects:
   - {fileID: 1828855535}
   outlineMaterial: {fileID: 0}
@@ -50932,7 +50932,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC904\uAE30 \uC0AC\uC6A9"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects:
   - {fileID: 289886016}
   outlineMaterial: {fileID: 0}
@@ -125599,7 +125599,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC904\uAE30 \uC0AC\uC6A9"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects:
   - {fileID: 164491415}
   outlineMaterial: {fileID: 0}

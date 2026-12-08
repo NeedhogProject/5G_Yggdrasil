@@ -65,6 +65,61 @@ public class StemConnector : MonoBehaviour
     public StemDirection Direction => direction;
     public StemMode      Mode      => stemMode;
 
+    // ─────────────────────── 상호작용 범위 (김보민 12.08) ───────────────────────
+
+    // 줄기 앞에서 E 가 먹히는 최소 반경 (월드 m). 맵 크기를 줄인 층에서 트리거가 작아져 문구가 안 뜨던 문제
+    private const float MIN_TRIGGER_RADIUS = 4.5f;
+
+    private void Awake()
+    {
+        FitTriggerRange();
+    }
+
+    // 트리거가 너무 작으면 같은 자리에 반경 MIN_TRIGGER_RADIUS 의 구 트리거로 바꿈 (김보민 12.08)
+    // 위험: 트리거를 두 개 두면 하나에서 나갈 때 범위 밖으로 처리되므로 기존 트리거는 끄고 하나만 남김
+    private void FitTriggerRange()
+    {
+        Collider[] colliders = GetComponents<Collider>();
+        float fBiggest = 0f;
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            if (colliders[i].isTrigger == false || colliders[i].enabled == false)
+            {
+                continue;
+            }
+            Vector3 vExtents = colliders[i].bounds.extents;
+            float fHalf = Mathf.Min(vExtents.x, vExtents.z);
+            if (fHalf > fBiggest)
+            {
+                fBiggest = fHalf;
+            }
+        }
+        if (fBiggest >= MIN_TRIGGER_RADIUS)
+        {
+            return;
+        }
+
+        Vector3 vCenterWorld = transform.position;
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            if (colliders[i].isTrigger == true && colliders[i].enabled == true)
+            {
+                vCenterWorld = colliders[i].bounds.center;
+                colliders[i].enabled = false;
+            }
+        }
+
+        float fScale = Mathf.Max(transform.lossyScale.x, transform.lossyScale.z);
+        if (fScale <= 0.0001f)
+        {
+            fScale = 1f;
+        }
+        SphereCollider sphere = gameObject.AddComponent<SphereCollider>();
+        sphere.isTrigger = true;
+        sphere.center = transform.InverseTransformPoint(vCenterWorld);
+        sphere.radius = MIN_TRIGGER_RADIUS / fScale;
+    }
+
     // ─────────────────────── 트리거 감지 ───────────────────────
 
     private void OnTriggerEnter(Collider other)

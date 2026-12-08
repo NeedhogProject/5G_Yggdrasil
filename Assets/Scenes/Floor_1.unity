@@ -4104,7 +4104,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1 &127824729
@@ -15716,7 +15716,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uB9C8\uC744\uB85C \uB3CC\uC544\uAC00\uAE30"
+  interactHintText: "E - \uB9C8\uC744\uB85C"
   highlightObjects:
   - {fileID: 1956271282}
   outlineMaterial: {fileID: 0}
@@ -20151,7 +20151,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1001 &1062870528
@@ -26759,7 +26759,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1 &1248222175
@@ -28904,7 +28904,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InteractableHighlight
   showPrompt: 1
   promptHeightOffset: 2
-  interactHintText: "E - \uC544\uB798\uCE35\uC73C\uB85C"
+  interactHintText: "E - \uC5F4\uC1E0 \uC0BD\uC785"
   highlightObjects: []
   outlineMaterial: {fileID: 0}
 --- !u!1001 &1341615772
@@ -42012,6 +42012,9 @@ MonoBehaviour:
   sanityLensWobble: 1
   sanityLensAmount: 0.35
   sanityChromaAmount: 0.6
+  sanityTunnelAmount: 0.55
+  sanityTunnelPulse: 0.08
+  sanityTunnelColor: {r: 0.08, g: 0, b: 0.1, a: 1}
   setEffectSlots: []
   soulOffset: {x: 0, y: 6}
   soulFontSize: 22
