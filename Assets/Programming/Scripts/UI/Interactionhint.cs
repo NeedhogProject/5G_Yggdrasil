@@ -35,6 +35,8 @@ public class InteractionHint : MonoBehaviour
     private Dictionary<Transform, string> _messages = new Dictionary<Transform, string>();
 
     private Transform _currentTarget = null;
+    private bool _bShowingPickup = false;   // 아이템 줍기 문구로 바꿔 보여주는 중인지 (12.08)
+    private const string PICKUP_MESSAGE = "E - 줍기";
     private float _currentOffset = 2f;
     private Camera _mainCamera;
 
@@ -83,6 +85,34 @@ public class InteractionHint : MonoBehaviour
         {
             promptObject.SetActive(shouldShow);
         }
+
+        // 상호작용 범위와 아이템 줍기 범위가 겹치면 E 는 줍기가 먼저라 문구도 줍기로 보여줌 (12.08)
+        bool bPickup = _currentTarget != null && DroppedItem.AnyInRange == true;
+        if (bPickup != _bShowingPickup)
+        {
+            _bShowingPickup = bPickup;
+            ApplyMessage();
+        }
+    }
+
+    // 현재 대상 문구 또는 줍기 문구를 표시
+    private void ApplyMessage()
+    {
+        if (promptText == null)
+        {
+            return;
+        }
+        if (_bShowingPickup == true)
+        {
+            promptText.text = PICKUP_MESSAGE;
+            return;
+        }
+        string message = "";
+        if (_currentTarget != null && _messages.ContainsKey(_currentTarget) == true)
+        {
+            message = _messages[_currentTarget];
+        }
+        promptText.text = message;
     }
 
     // 상호작용 범위 진입 시 호출 (대상, 프롬프트 높이, 표시 문구)
@@ -165,16 +195,8 @@ public class InteractionHint : MonoBehaviour
             _currentOffset = 2f;
         }
 
-        // 현재 대상의 문구를 프롬프트에 표시
-        if (promptText != null)
-        {
-            string message = "";
-            if (_messages.ContainsKey(_currentTarget) == true)
-            {
-                message = _messages[_currentTarget];
-            }
-            promptText.text = message;
-        }
+        // 현재 대상의 문구를 프롬프트에 표시 (아이템이 겹쳐 있으면 줍기 문구)
+        ApplyMessage();
 
         if (promptObject != null)
         {

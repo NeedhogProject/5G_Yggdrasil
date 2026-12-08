@@ -79,6 +79,9 @@ public class KeyNoticeUI : MonoBehaviour
     // 안내 문구 받기 (duration 초 동안 유지)
     private void ShowTimed(string text, float duration)
     {
+        // 빌드에서 카드가 안 보이는 원인 확인용 기록 (12.08)
+        Debug.Log("[KeyNoticeUI] 표시 요청: " + text + " / 켜짐=" + gameObject.activeInHierarchy + " / 화면=" + Screen.width + "x" + Screen.height);
+
         float holdUntil = Time.unscaledTime + Mathf.Max(duration, 0.1f);
 
         // 같은 문구가 이미 떠 있으면 다시 나타나지 않고 유지 시간만 늘림

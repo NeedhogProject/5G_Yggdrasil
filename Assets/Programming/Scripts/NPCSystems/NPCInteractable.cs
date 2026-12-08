@@ -113,6 +113,12 @@ public class NPCInteractable : MonoBehaviour
             return;
         }
 
+        // 주울 수 있는 아이템이 가까이 있으면 줍기를 우선 (12.08)
+        if (DroppedItem.AnyInRange == true)
+        {
+            return;
+        }
+
         // 대화창이 이미 열려있으면 E키 무시 (대화 중 재시작 방지)
         NPCDialogue dialogue = ResolveDialogue();
         if (dialogue != null && dialogue.IsOpen == true)
