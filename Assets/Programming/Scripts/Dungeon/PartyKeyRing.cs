@@ -46,6 +46,29 @@ public class PartyKeyRing : MonoBehaviour
         return _key != null && keyIds.Contains(_key.name);
     }
 
+    /// <summary>줄기를 연 뒤 인벤토리의 같은 열쇠 아이템을 모두 없앰 (파티 목록은 그대로, 김보민 12.08)</summary>
+    public static void ConsumeKeyItem(FloorKeyData _key)
+    {
+        if (_key == null || InventorySystem.Instance == null)
+        {
+            return;
+        }
+        List<ItemInstance> items = InventorySystem.Instance.GetAllInstances();
+        if (items == null)
+        {
+            return;
+        }
+        // 위험: 지우면서 목록이 줄어들므로 복사본을 돌며 지움
+        List<ItemInstance> copy = new List<ItemInstance>(items);
+        for (int i = 0; i < copy.Count; i++)
+        {
+            if (copy[i] != null && copy[i].Data != null && copy[i].Data.name == _key.name)
+            {
+                InventorySystem.Instance.RemoveItem(copy[i]);
+            }
+        }
+    }
+
     /// <summary>열쇠 몬스터 처치 시 호출 (호스트 또는 싱글). 세션이면 모든 PC 에 알림</summary>
     public static void AddFromKill(FloorKeyData _key)
     {

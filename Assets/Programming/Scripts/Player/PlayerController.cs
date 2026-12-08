@@ -352,6 +352,11 @@ public class PlayerController : MonoBehaviour
             vStart = startHit.position;
         }
 
+        // 플레이 중 다시 컴파일되어 경로 객체가 비었으면 새로 만듦 (김보민 12.08)
+        if (_navPath == null)
+        {
+            _navPath = new NavMeshPath();
+        }
         if (NavMesh.CalculatePath(vStart, _vDestination, NavMesh.AllAreas, _navPath) == false
             || _navPath.status == NavMeshPathStatus.PathInvalid)
         {
@@ -397,6 +402,13 @@ public class PlayerController : MonoBehaviour
     {
         if (_bHasPath == false)
         {
+            return;
+        }
+        // 플레이 중 스크립트가 다시 컴파일되면 경로 객체가 비어 오류가 나므로 경로를 버림 (김보민 12.08)
+        if (_navPath == null)
+        {
+            _navPath = new NavMeshPath();
+            ClearPath();
             return;
         }
 

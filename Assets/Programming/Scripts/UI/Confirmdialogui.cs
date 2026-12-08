@@ -57,6 +57,13 @@ public class ConfirmDialogUI : MonoBehaviour
         if (panelRoot != null)
         {
             panelRoot.SetActive(false);
+
+            // 깊이감 연출 (뒤 배경 어둡게, 창 그림자, 튕기듯 등장, 12.08)
+            if (panelRoot.GetComponent<PanelDepthFX>() == null)
+            {
+                PanelDepthFX fx = panelRoot.AddComponent<PanelDepthFX>();
+                fx.Configure("", new Color(0f, 0f, 0f, 0.45f));
+            }
         }
 
         _isOpen = false;

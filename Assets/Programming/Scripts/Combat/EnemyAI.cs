@@ -101,7 +101,58 @@ public class EnemyAI : MonoBehaviour
         _base.OnDied += _ => TransitionTo(AIState.Dead);
         _base.OnDamaged += OnDamaged;
 
+        GroundToVisual();
         FitBodyCollider();
+    }
+
+    // 모델 발밑과 몸 기준점 사이 높이 (기준점보다 아래면 음수, 월드 단위)
+    private float _fVisualBottom = 0f;
+
+    // 모델 발이 바닥에 닿도록 길찾기 높이(baseOffset)를 맞춤 (김보민 12.08)
+    // 위험: 프리팹 baseOffset 이 모두 1 이라, 발밑이 기준점에 있는 모델(크기 줄인 몬스터 포함)은 땅에서 떠 보임
+    private void GroundToVisual()
+    {
+        float fScaleY = transform.lossyScale.y;
+        if (_agent == null || fScaleY <= 0.0001f)
+        {
+            return;
+        }
+
+        bool bFound = false;
+        float fMinY = 0f;
+        Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            Renderer r = renderers[i];
+            // 모델만 봄 (체력바, 이펙트, 파티클 제외)
+            if (r is SkinnedMeshRenderer == false && r is MeshRenderer == false)
+            {
+                continue;
+            }
+            if (r.gameObject == gameObject || r.GetComponentInParent<Canvas>(true) != null)
+            {
+                continue;
+            }
+            if (r.gameObject.name.StartsWith("VFX") == true)
+            {
+                continue;
+            }
+            float fBottom = r.bounds.min.y;
+            if (bFound == false || fBottom < fMinY)
+            {
+                fMinY = fBottom;
+                bFound = true;
+            }
+        }
+        if (bFound == false)
+        {
+            return;
+        }
+
+        _fVisualBottom = fMinY - transform.position.y;
+        // 기준점이 바닥에서 이만큼 떠야 발이 바닥에 닿음
+        float fOffset = -_fVisualBottom / fScaleY;
+        _agent.baseOffset = Mathf.Max(0f, fOffset);
     }
 
     // 몸 충돌체를 땅에서부터 세운 높은 기둥으로 맞춤 (김보민 12.08)
@@ -127,7 +178,9 @@ public class EnemyAI : MonoBehaviour
             fHeight = capsule.radius * 2f;
         }
         capsule.height = fHeight;
-        capsule.center = new Vector3(capsule.center.x, fHeight * 0.5f, capsule.center.z);
+        // 기둥 아래끝을 모델 발밑에 맞춤
+        float fBottomLocal = Mathf.Min(0f, _fVisualBottom / fScaleY);
+        capsule.center = new Vector3(capsule.center.x, fBottomLocal + fHeight * 0.5f, capsule.center.z);
     }
 
     private void Start()
