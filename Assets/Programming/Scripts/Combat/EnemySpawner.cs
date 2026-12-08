@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 using System.Collections.Generic;
 
 /// <summary>
@@ -47,6 +48,11 @@ public class EnemySpawner : MonoBehaviour
     // ─────────────────────── 내부 상태 ───────────────────────
 
     private Transform _player;
+
+    // 스폰 판정 최소 거리 (김보민 12.07, 3층 포인트가 6m 라 옆을 지나가도 안 걸리던 문제)
+    private const float MIN_ACTIVATION_RANGE = 12f;
+    // 스폰 자리를 NavMesh 바닥으로 내리는 탐색 반경 (포인트가 공중이나 바위 위에 있어도 바닥에 생성)
+    private const float SPAWN_NAVMESH_RADIUS = 25f;
     private float     _checkTimer = 0f;
 
     /// <summary>열쇠를 부여할 스폰 포인트 인덱스 목록</summary>
@@ -135,9 +141,15 @@ public class EnemySpawner : MonoBehaviour
             }
             _player = trNearest;
 
-            float fDist = Vector3.Distance(_player.position, sp.transform.position);
-            if (fDist <= sp.ActivationRange)
+            // 높이 차이는 빼고 바닥 거리로 판정 (김보민 12.07)
+            // 위험: 3층 포인트 일부가 바닥보다 10m 이상 높게 놓여 3D 거리로는 절대 안 걸림
+            Vector3 vDiff = _player.position - sp.transform.position;
+            vDiff.y = 0f;
+            float fRange = Mathf.Max(sp.ActivationRange, MIN_ACTIVATION_RANGE);
+            if (vDiff.magnitude <= fRange)
+            {
                 SpawnEnemy(sp);
+            }
         }
     }
 
@@ -167,6 +179,14 @@ public class EnemySpawner : MonoBehaviour
         {
             enemyBase.ApplyDifficultyScale(healthMultiplier, attackMultiplier);
             enemyBase.OnDied += OnEnemyDied;
+        }
+
+        // 길찾기 몸체를 생성 자리로 순간이동 (김보민 12.07)
+        // 위험: 멀티 생성은 원점에서 먼저 만들어져 길찾기 몸체가 원점에서 가장 가까운 바닥(3층은 맵 구석)에 붙고, 이후 자리를 옮겨도 그 구석으로 끌려감
+        NavMeshAgent agent = enemy.GetComponent<NavMeshAgent>();
+        if (agent != null && agent.enabled == true)
+        {
+            agent.Warp(vSpawnPos);
         }
 
         _sp.MarkSpawned(enemy);
@@ -208,6 +228,13 @@ public class EnemySpawner : MonoBehaviour
                 vCandidate   = _player.position + vPushDir * minPlayerDistance;
                 vCandidate.y = _sp.transform.position.y;   // 지면 높이 유지
             }
+        }
+
+        // 공중이나 지형 속이면 가장 가까운 NavMesh 바닥으로 옮김 (김보민 12.07)
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(vCandidate, out hit, SPAWN_NAVMESH_RADIUS, NavMesh.AllAreas) == true)
+        {
+            vCandidate = hit.position;
         }
 
         return vCandidate;

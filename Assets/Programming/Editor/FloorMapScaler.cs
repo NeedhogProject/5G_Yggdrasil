@@ -32,7 +32,8 @@ public class FloorMapScaler : EditorWindow
     };
 
     // 자식 하나하나를 옮길 루트 (루트 크기가 들어 있어 자식 기준으로 옮김)
-    private static readonly string[] MOVE_CHILDREN_ROOTS = { "SpawnPoint", "Stem" };
+    // StemManager_Object 는 줄기 상호작용(StemConnector)들이 자식으로 들어 있음 (12.07 빠져 있던 것 추가)
+    private static readonly string[] MOVE_CHILDREN_ROOTS = { "SpawnPoint", "Stem", "StemManager_Object" };
 
     [MenuItem("Yggdrasil/층 맵 크기 조절 (창)")]
     private static void Open()
@@ -99,11 +100,17 @@ public class FloorMapScaler : EditorWindow
         for (int i = 0; i < roots.Length; i++)
         {
             GameObject go = roots[i];
-            if (go == map || go == start || IsSkipped(go.name) == true)
+            if (go == map || go == start)
             {
                 continue;
             }
-            if (System.Array.IndexOf(MOVE_CHILDREN_ROOTS, go.name) >= 0)
+            // 자식 단위 루트를 먼저 봄 (StemManager_Object 가 StemManager 이름 건너뛰기에 걸리지 않게)
+            bool moveChildren = System.Array.IndexOf(MOVE_CHILDREN_ROOTS, go.name) >= 0;
+            if (moveChildren == false && IsSkipped(go.name) == true)
+            {
+                continue;
+            }
+            if (moveChildren == true)
             {
                 for (int c = 0; c < go.transform.childCount; c++)
                 {
@@ -168,6 +175,100 @@ public class FloorMapScaler : EditorWindow
         data.size = before * factor;
         EditorUtility.SetDirty(data);
         report.Add(terrain.name + " 지형 크기 " + before.ToString("F0") + " 에서 " + data.size.ToString("F0") + " 로");
+    }
+
+    // 이미 줄인 층에서 줄기 상호작용(StemConnector)만 예전 자리에 남아 있을 때 맞춰 옮김
+    // 배율은 Map 크기(원래 1), 기준점은 Spawn_DungeonStart. 줄기 모델에 더 가까워질 때만 옮겨서 두 번 눌러도 안전
+    [MenuItem("Yggdrasil/줄기 상호작용 위치를 줄인 맵에 맞추기")]
+    private static void FixStemConnectors()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        GameObject map = FindRootObject(scene, "Map");
+        GameObject start = FindRootObject(scene, "Spawn_DungeonStart");
+        if (map == null || start == null)
+        {
+            Debug.LogError("[줄기위치] Map 또는 Spawn_DungeonStart 를 못 찾음");
+            return;
+        }
+        float factor = map.transform.localScale.x;
+        Vector3 pivot = start.transform.position;
+        StemConnector[] connectors = Object.FindObjectsByType<StemConnector>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        string msg = "[줄기위치] 배율 " + factor.ToString("0.00");
+        int moved = 0;
+        for (int i = 0; i < connectors.Length; i++)
+        {
+            Transform t = connectors[i].transform;
+            Vector3 candidate = pivot + (t.position - pivot) * factor;
+            Transform model = NearestStemModel(scene, candidate);
+            if (model == null)
+            {
+                msg += "\n- " + t.name + ": 줄기 모델(stem_) 못 찾음";
+                continue;
+            }
+            float now = FlatDistance(t.position, model.position);
+            float after = FlatDistance(candidate, model.position);
+            if (after >= now)
+            {
+                msg += "\n- " + t.name + ": 이미 맞음 (모델까지 " + now.ToString("0.0") + "m)";
+                continue;
+            }
+            Undo.RecordObject(t, UNDO_NAME);
+            t.position = candidate;
+            moved++;
+            msg += "\n- " + t.name + ": 모델까지 " + now.ToString("0.0") + "m 에서 " + after.ToString("0.0") + "m 로 옮김";
+        }
+        if (moved > 0)
+        {
+            EditorSceneManager.MarkSceneDirty(scene);
+        }
+        Debug.Log(msg + "\n확인 후 Ctrl+S");
+    }
+
+    private static GameObject FindRootObject(Scene scene, string name)
+    {
+        GameObject[] roots = scene.GetRootGameObjects();
+        for (int i = 0; i < roots.Length; i++)
+        {
+            if (roots[i].name == name)
+            {
+                return roots[i];
+            }
+        }
+        return null;
+    }
+
+    // 이름이 stem_ 으로 시작하는 줄기 모델 중 가장 가까운 것
+    private static Transform NearestStemModel(Scene scene, Vector3 pos)
+    {
+        GameObject stemRoot = FindRootObject(scene, "Stem");
+        if (stemRoot == null)
+        {
+            return null;
+        }
+        Transform best = null;
+        float bestDist = float.MaxValue;
+        for (int i = 0; i < stemRoot.transform.childCount; i++)
+        {
+            Transform c = stemRoot.transform.GetChild(i);
+            if (c.name.StartsWith("stem_") == false)
+            {
+                continue;
+            }
+            float d = FlatDistance(pos, c.position);
+            if (d < bestDist)
+            {
+                bestDist = d;
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    private static float FlatDistance(Vector3 a, Vector3 b)
+    {
+        a.y = 0f;
+        b.y = 0f;
+        return Vector3.Distance(a, b);
     }
 
     private static void MoveAbout(Transform t, Vector3 pivot, float factor)

@@ -12,6 +12,7 @@ using UnityEngine;
 /// - 동료가 있는 동안에는 시간을 멈추지 않는다. 죽으면 살아 있는 동료를 관전하고, 파티가 마을로 돌아오면 집에서 부활한다
 /// - G키로 버린 아이템은 모든 PC 에 생성하고, 줍기는 호스트가 먼저 온 요청만 승인한다
 /// - 보스: 공격 결정과 체력 계산은 호스트가 하고, 공격/체력/사망을 모든 PC 에 전달한다 (BossHead 가 호출)
+/// - 참가자 캐릭터는 갑옷 색을 바꿔 구분한다 (호스트 PC 는 참가자 분신, 참가자 PC 는 자기 씬 Player, 호스트는 기본색)
 ///
 /// [설정]
 /// 1. Player 프리팹 변형에서 게임플레이 컴포넌트를 제거한 프리팹(PlayerAvatar)에 부착
@@ -80,6 +81,11 @@ public class NetworkPlayerAvatar : NetworkBehaviour
     private PlayerEquipment _localEquipment;
     private string _sSentWeaponId = null;
 
+    // 참가자 갑옷 색 (호스트는 기본색)
+    private static readonly Color CLIENT_ARMOR_COLOR = new Color(0.44f, 0.11f, 0.17f);
+    // 참가자 PC: 내 씬 Player 에 갑옷 색을 적용했는지
+    private static bool _bLocalArmorTinted = false;
+
     // 입력 수집용 (씬 Player 기준, 내 PC 에 하나)
     private static PlayerController _player;
     private static PlayerCombat _combat;
@@ -108,6 +114,12 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         {
             _remotes.Add(this);
             RefreshWeaponModel();
+
+            // 호스트 PC 에서 상대 분신은 참가자이므로 갑옷 색 적용
+            if (Runner.IsServer == true)
+            {
+                PlayerArmorTint.Apply(gameObject, CLIENT_ARMOR_COLOR);
+            }
         }
 
         gameObject.name = "PlayerAvatar_" + Object.InputAuthority.PlayerId;
@@ -843,6 +855,14 @@ public class NetworkPlayerAvatar : NetworkBehaviour
             _playerDeath = player.GetComponent<PlayerDeath>();
             _playerAnimator = player.GetComponentInChildren<Animator>();
             _bWasAttacking = false;
+            _bLocalArmorTinted = false;
+        }
+
+        // 참가자 PC: 내 씬 Player 갑옷 색 적용 (한 번만)
+        if (_bLocalArmorTinted == false && IsSessionClient == true)
+        {
+            PlayerArmorTint.Apply(player.gameObject, CLIENT_ARMOR_COLOR);
+            _bLocalArmorTinted = true;
         }
 
         // 공격 시작 순간마다 횟수 증가 (상대 화면에서 공격 모션 재생용)
