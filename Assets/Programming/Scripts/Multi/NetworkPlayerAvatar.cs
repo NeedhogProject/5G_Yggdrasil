@@ -24,6 +24,9 @@ public class NetworkPlayerAvatar : NetworkBehaviour
     [Tooltip("무기 모델을 붙일 위치 (오른손 WeaponHolder)")]
     [SerializeField] private Transform weaponHolder;
 
+    [Tooltip("단검 왼손 모델을 붙일 위치 (왼손 아래 빈 오브젝트, 비우면 오른손만)")]
+    [SerializeField] private Transform weaponHolderLeft;
+
     [Networked] public byte MoveState { get; set; }               // 0 정지, 1 걷기, 2 달리기
     [Networked] public byte AttackCount { get; set; }             // 공격할 때마다 1 증가
     [Networked] public NetworkString<_64> WeaponId { get; set; }  // 장착 무기 아이템 ID (없으면 빈 문자열)
@@ -43,6 +46,8 @@ public class NetworkPlayerAvatar : NetworkBehaviour
     private CapsuleCollider _collider;      // 상대 플레이어와 겹치지 않게 막는 충돌체
     private ChangeDetector _changes;
     private GameObject _objWeaponModel;
+    private GameObject _objWeaponModelLeft; // 단검 왼손 모델
+    private bool _bDaggerCombo = false; // 단검 R, L, R 3연타
     private bool _bModelVisible = true;
     private byte _nPendingFloor = 0;
     private bool _bPartyDeath = false;      // 내 분신: 동료가 있는 상태에서 죽어 관전/귀환 처리 중인지
@@ -202,6 +207,7 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         {
             if (sChange == nameof(AttackCount) && _bModelVisible == true)
             {
+                _animator.SetBool("DaggerCombo", _bDaggerCombo);
                 _animator.SetTrigger("Attack");
             }
             else if (sChange == nameof(WeaponId))
@@ -265,6 +271,12 @@ public class NetworkPlayerAvatar : NetworkBehaviour
             Destroy(_objWeaponModel);
             _objWeaponModel = null;
         }
+        if (_objWeaponModelLeft != null)
+        {
+            Destroy(_objWeaponModelLeft);
+            _objWeaponModelLeft = null;
+        }
+        _bDaggerCombo = false;
 
         string sWeaponId = WeaponId.ToString();
         if (string.IsNullOrEmpty(sWeaponId) == true || weaponHolder == null || ItemDataRegistry.Instance == null)
@@ -273,6 +285,7 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         }
 
         WeaponData weaponData = ItemDataRegistry.Instance.FindById(sWeaponId) as WeaponData;
+        _bDaggerCombo = weaponData != null && weaponData.WeaponType == WeaponType.Dagger;
 
         // 무기 종류별 자세, 공격 모션 (PlayerWeaponAnimator)
         PlayerWeaponAnimator weaponAnimator = GetComponent<PlayerWeaponAnimator>();
@@ -289,6 +302,14 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         _objWeaponModel = Instantiate(weaponData.WeaponModelPrefab, weaponHolder);
         _objWeaponModel.transform.localPosition = Vector3.zero;
         _objWeaponModel.transform.localRotation = Quaternion.identity;
+
+        // 단검은 왼손에도 같은 모델
+        if (weaponData.WeaponType == WeaponType.Dagger && weaponHolderLeft != null)
+        {
+            _objWeaponModelLeft = Instantiate(weaponData.WeaponModelPrefab, weaponHolderLeft);
+            _objWeaponModelLeft.transform.localPosition = Vector3.zero;
+            _objWeaponModelLeft.transform.localRotation = Quaternion.identity;
+        }
     }
 
     // ─────────────────────── 파티 층 이동 ───────────────────────

@@ -29,8 +29,10 @@ public class PlayerEquipment : MonoBehaviour
 
     [Header("무기 모델")]
     [SerializeField] private Transform weaponHolder;   // 오른손 본 아래 빈 오브젝트(WeaponHolder)
+    [SerializeField] private Transform weaponHolderLeft;   // 왼손 본 아래 빈 오브젝트 (단검 양손용, 비우면 오른손만)
 
     private GameObject _objWeaponModel;   // 현재 손에 부착된 무기 모델 인스턴스
+    private GameObject _objWeaponModelLeft;   // 왼손 무기 모델 (단검일 때만)
 
     // ─────────────────────── 장비 슬롯 ───────────────────────
 
@@ -156,6 +158,14 @@ public class PlayerEquipment : MonoBehaviour
         _objWeaponModel = Instantiate(prefab, weaponHolder);
         _objWeaponModel.transform.localPosition = Vector3.zero;
         _objWeaponModel.transform.localRotation = Quaternion.identity;
+
+        // 단검은 왼손에도 같은 모델
+        if (weapon.ResolvedWeaponType == WeaponType.Dagger && weaponHolderLeft != null)
+        {
+            _objWeaponModelLeft = Instantiate(prefab, weaponHolderLeft);
+            _objWeaponModelLeft.transform.localPosition = Vector3.zero;
+            _objWeaponModelLeft.transform.localRotation = Quaternion.identity;
+        }
     }
 
     /// <summary>부착된 무기 모델 제거</summary>
@@ -165,6 +175,11 @@ public class PlayerEquipment : MonoBehaviour
         {
             Destroy(_objWeaponModel);
             _objWeaponModel = null;
+        }
+        if (_objWeaponModelLeft != null)
+        {
+            Destroy(_objWeaponModelLeft);
+            _objWeaponModelLeft = null;
         }
     }
 

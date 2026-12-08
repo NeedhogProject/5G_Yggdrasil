@@ -8,6 +8,7 @@
 ## 미해결 이슈 (2026-11-16 재검토, 해결되면 이 목록에서 삭제)
 
 ### 건희
+- [중간] 단검 3연타 프리팹 설정 필요 (12.08): Player 프리팹 HitboxSystem Dagger Hit Interval 0.08 에서 0.15 로, Player 와 PlayerAvatar 프리팹 LeftHand 아래 WeaponHolder_L 만들어 Weapon Holder Left 칸 연결. 공격 이펙트 프리팹 연결(타격 이펙트는 프리팹 받은 뒤)
 - [중간] QA 1번: 스테이지에서 죽지 않고 마을 복귀 시 인벤토리 아이템 아이콘이 안 보임 (12.08). 에디터에서 1층, 2층 복귀와 상점 인벤토리로는 재현 안 됨. 빌드/멀티/복귀 방법 등 재현 조건 확인 필요
 - [중간] 플레이어 Run, Attack 클립 교체 예정 (2026-11-16 결정)
   - Run: 골반이 평균 14도 틀어진 채(-32~0도) 뛰고 상체는 정면을 봐서, 사선으로 뛰고 상하체가 분리돼 보인다.
@@ -324,6 +325,14 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-08 (정건희) 무기별 공격, 타격 이펙트와 단검 양손 3연타 (Programming/GamePlay 브랜치, Claude 작업)
+- PlayerCombat: 무기 종류별 휘두르기 이펙트(클릭 순간, Attack VFX Point 위치, 비우면 플레이어 위치와 정면)와 타격 이펙트(적 콜라이더의 플레이어 쪽 표면, 단검은 히트마다) 칸 추가. 파티클 재생이 끝나면 자동 삭제(반복 재생은 최대 10초). 멀티 상대 화면에는 보내지 않음
+- Player.controller: Attack2(HumanM@Attack1H01_L), Attack3(HumanM@Attack1H01_R) 상태 추가, Bool DaggerCombo 가 켜졌을 때만 Attack 에서 Attack2, Attack3 로 0.15초마다 이어짐(2.5배속, 세 번째 찌르기 약 0.45초). 세 상태에 Attack 태그
+- PlayerCombat 공격 중 판정을 상태 이름에서 Attack 태그로 변경, 공격마다 단검이면 DaggerCombo 설정(부활 Rebind 대비). PlayerHitDeathAnimator(김보민 파일)에 태그 판정 추가
+- PlayerEquipment, NetworkPlayerAvatar: Weapon Holder Left 칸 추가, 단검이면 같은 모델을 왼손에도 생성. 분신도 공격 시 DaggerCombo 설정
+- 확인: 컴파일 에러 0, 세 무기 휘두르기 이펙트 생성과 타격 이펙트 위치(적 표면), 재생 후 삭제
+- 미확인: 단검 R, L, R 재생과 판정 3회 시점, 장검과 창 영향 없음, 양손 모델 방향, 이펙트 실제 화면 모습
 
 ### 2026-12-08 (정건희) QA 수정 요청 반영: 몬스터 방향, 스폰 자리, Floor_1/Floor_2 콜라이더와 NavMesh (Programming/GamePlay 브랜치, Claude 작업)
 - EnemyAI: 길찾기 자동 회전(updateRotation) 끄고 Chase, Patrol, Return 중 실제 이동 방향(velocity)을 봄 (MOVE_TURN_SPEED 10). 길찾기 회전이 초당 120도라 반대편 플레이어를 쫓을 때 뒷걸음질로 다가오던 문제
