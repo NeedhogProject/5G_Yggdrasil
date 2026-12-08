@@ -95,6 +95,12 @@ public class HUDManager : MonoBehaviour
     [SerializeField][Range(0f, 0.8f)] private float sanityLensAmount = 0.35f;
     // 가장자리 색 번짐 최대 세기
     [SerializeField][Range(0f, 1f)] private float sanityChromaAmount = 0.6f;
+    // 시야 좁아짐: 화면 가장자리가 어두워지는 최대 세기 (12.08)
+    [SerializeField][Range(0f, 1f)] private float sanityTunnelAmount = 0.55f;
+    // 시야 좁아짐이 숨 쉬듯 출렁이는 폭
+    [SerializeField][Range(0f, 0.3f)] private float sanityTunnelPulse = 0.08f;
+    // 시야 가장자리 색 (검붉은 보라)
+    [SerializeField] private Color sanityTunnelColor = new Color(0.08f, 0f, 0.1f, 1f);
 
     // ── 세트 효과 ─────────────────────────────────
     [Header("세트 효과")]
@@ -119,6 +125,7 @@ public class HUDManager : MonoBehaviour
     private Volume _sanityVolume;             // 실행 중 만드는 화면 효과
     private LensDistortion _lensDistortion;
     private ChromaticAberration _chromatic;
+    private Vignette _tunnel;                 // 시야 좁아짐 (화면 가장자리 어둡게)
     private VolumeProfile _sanityProfile;
     private Vector3 _vVignetteBaseScale = Vector3.one;
     private bool _bVignetteBaseSaved = false;
@@ -459,6 +466,11 @@ public class HUDManager : MonoBehaviour
         _lensDistortion.yMultiplier.value = 0.75f + Mathf.Cos(t * 0.7f + 1.3f) * 0.25f;
         _lensDistortion.center.value = new Vector2(0.5f + Mathf.Sin(t * 0.5f) * 0.04f, 0.5f + Mathf.Cos(t * 0.6f) * 0.04f);
         _chromatic.intensity.value = sanityChromaAmount * (0.5f + SanityWave(1.4f) * 0.5f);
+
+        // 시야 좁아짐: 가장자리가 어둡게 조여 오고, 숨 쉬듯 살짝 넓어졌다 좁아짐 (12.08)
+        float fTunnel = sanityTunnelAmount + (SanityWave(0.6f) - 0.5f) * 2f * sanityTunnelPulse;
+        _tunnel.intensity.value = Mathf.Clamp01(fTunnel);
+        _tunnel.center.value = _lensDistortion.center.value;
     }
 
     // 화면 효과(Volume)를 처음 필요할 때 한 번 만든다
@@ -483,6 +495,10 @@ public class HUDManager : MonoBehaviour
         _lensDistortion = _sanityProfile.Add<LensDistortion>(true);
         _lensDistortion.scale.value = 1.05f; // 일그러질 때 가장자리 빈틈 가리기
         _chromatic = _sanityProfile.Add<ChromaticAberration>(true);
+        _tunnel = _sanityProfile.Add<Vignette>(true);
+        _tunnel.color.value = sanityTunnelColor;
+        _tunnel.smoothness.value = 0.45f;   // 가장자리 번지는 정도
+        _tunnel.rounded.value = true;       // 화면 비율과 상관없이 둥글게
         _sanityVolume.sharedProfile = _sanityProfile;
     }
 

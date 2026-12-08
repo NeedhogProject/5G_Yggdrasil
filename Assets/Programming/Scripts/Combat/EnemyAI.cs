@@ -43,6 +43,8 @@ public class EnemyAI : MonoBehaviour
     // 기절 종료 후 경직 면역 (초)
     private const float STUN_END_HIT_IMMUNE = 2f;
     private const float SNAP_RADIUS = 6f; // NavMesh 찾는 반경(m)
+    // 몸 충돌체를 이 높이(m)의 세운 기둥으로 맞춤 (김보민 12.08)
+    private const float BODY_WALL_HEIGHT = 2.6f;
     private bool _bOffMeshWarned = false; // NavMesh 밖 경고를 한 번만
     // 복귀 시작 후 플레이어 인식 불가 (초)
     private const float RETURN_IGNORE_TIME = 2f;
@@ -52,6 +54,8 @@ public class EnemyAI : MonoBehaviour
     private const float RETURN_ARRIVE_DISTANCE = 0.5f;
     // 공격 대상 갱신 주기 (가장 가까운 플레이어 재탐색)
     private const float TARGET_REFRESH_INTERVAL = 0.5f;
+    // 이동 방향으로 도는 빠르기 (QA 12.08)
+    private const float MOVE_TURN_SPEED = 10f;
 
     // ─────────────────────── 내부 참조 ───────────────────────
 
@@ -96,8 +100,93 @@ public class EnemyAI : MonoBehaviour
             body.isKinematic = true;
         }
 
+        // 몸 돌리기는 FaceMoveDirection 에서 직접 처리 (QA 12.08)
+        // 위험: 길찾기 회전(초당 120도)이 느려 반대편 플레이어를 쫓을 때 뒷걸음질로 다가옴
+        _agent.updateRotation = false;
+
         _base.OnDied += _ => TransitionTo(AIState.Dead);
         _base.OnDamaged += OnDamaged;
+
+        GroundToVisual();
+        FitBodyCollider();
+    }
+
+    // 모델 발밑과 몸 기준점 사이 높이 (기준점보다 아래면 음수, 월드 단위)
+    private float _fVisualBottom = 0f;
+
+    // 모델 발이 바닥에 닿도록 길찾기 높이(baseOffset)를 맞춤 (김보민 12.08)
+    // 위험: 프리팹 baseOffset 이 모두 1 이라, 발밑이 기준점에 있는 모델(크기 줄인 몬스터 포함)은 땅에서 떠 보임
+    private void GroundToVisual()
+    {
+        float fScaleY = transform.lossyScale.y;
+        if (_agent == null || fScaleY <= 0.0001f)
+        {
+            return;
+        }
+
+        bool bFound = false;
+        float fMinY = 0f;
+        Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            Renderer r = renderers[i];
+            // 모델만 봄 (체력바, 이펙트, 파티클 제외)
+            if (r is SkinnedMeshRenderer == false && r is MeshRenderer == false)
+            {
+                continue;
+            }
+            if (r.gameObject == gameObject || r.GetComponentInParent<Canvas>(true) != null)
+            {
+                continue;
+            }
+            if (r.gameObject.name.StartsWith("VFX") == true)
+            {
+                continue;
+            }
+            float fBottom = r.bounds.min.y;
+            if (bFound == false || fBottom < fMinY)
+            {
+                fMinY = fBottom;
+                bFound = true;
+            }
+        }
+        if (bFound == false)
+        {
+            return;
+        }
+
+        _fVisualBottom = fMinY - transform.position.y;
+        // 기준점이 바닥에서 이만큼 떠야 발이 바닥에 닿음
+        float fOffset = -_fVisualBottom / fScaleY;
+        _agent.baseOffset = Mathf.Max(0f, fOffset);
+    }
+
+    // 몸 충돌체를 땅에서부터 세운 높은 기둥으로 맞춤 (김보민 12.08)
+    // 위험: 크기를 줄인 몬스터는 캡슐이 낮고 절반이 땅에 묻혀, 둥근 윗면을 플레이어가 타고 올라가 떠 있거나 끼어서 못 움직임
+    private void FitBodyCollider()
+    {
+        CapsuleCollider capsule = GetComponent<CapsuleCollider>();
+        if (capsule == null || capsule.isTrigger == true || capsule.direction != 1)
+        {
+            return;
+        }
+
+        float fScaleY = transform.lossyScale.y;
+        if (fScaleY <= 0.0001f)
+        {
+            return;
+        }
+
+        float fHeight = BODY_WALL_HEIGHT / fScaleY;
+        // 캡슐 높이는 지름보다 작을 수 없음
+        if (fHeight < capsule.radius * 2f)
+        {
+            fHeight = capsule.radius * 2f;
+        }
+        capsule.height = fHeight;
+        // 기둥 아래끝을 모델 발밑에 맞춤
+        float fBottomLocal = Mathf.Min(0f, _fVisualBottom / fScaleY);
+        capsule.center = new Vector3(capsule.center.x, fBottomLocal + fHeight * 0.5f, capsule.center.z);
     }
 
     private void Start()
@@ -206,6 +295,11 @@ public class EnemyAI : MonoBehaviour
             case AIState.Return:
                 UpdateReturn();
                 break;
+        }
+
+        if (CurrentState == AIState.Chase || CurrentState == AIState.Patrol || CurrentState == AIState.Return)
+        {
+            FaceMoveDirection();
         }
     }
 
@@ -703,6 +797,22 @@ public class EnemyAI : MonoBehaviour
         {
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(vDir), 10f * Time.deltaTime);
         }
+    }
+
+    // 실제로 움직이는 방향을 바라봄 (QA 12.08)
+    private void FaceMoveDirection()
+    {
+        if (_agent.enabled == false || _agent.isOnNavMesh == false)
+        {
+            return;
+        }
+        Vector3 vDir = _agent.velocity;
+        vDir.y = 0f;
+        if (vDir.sqrMagnitude < 0.01f)
+        {
+            return;
+        }
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(vDir), MOVE_TURN_SPEED * Time.deltaTime);
     }
 
     private void SetRandomPatrolDestination()

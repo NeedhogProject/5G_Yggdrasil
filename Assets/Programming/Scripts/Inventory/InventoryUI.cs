@@ -89,6 +89,13 @@ public class InventoryUI : MonoBehaviour
                 return;
             }
 
+            // 학자 감정창과 같이 열린 상태면 ESC 는 ScholarSystem 이 전담 (대화창으로 돌아가기, 12.08)
+            // 위험: 여기서 먼저 닫으면 감정창의 대화 복귀 연결이 지워져 대화창으로 안 돌아감
+            if (ScholarSystem.Instance != null && ScholarSystem.Instance.IsOpen == true)
+            {
+                return;
+            }
+
             CloseInventory();
         }
 

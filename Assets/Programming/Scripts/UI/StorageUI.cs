@@ -187,6 +187,10 @@ public class StorageUI : MonoBehaviour
         }
         _isOpen = true;
 
+        // 창이 켜진 뒤 칸 위치가 정해지므로 아이콘을 다시 맞춤 (12.08)
+        // 위험: 꺼진 창에서 아이콘을 놓으면 칸 위치가 0 이라 아이콘이 창 왼쪽 아래 구석에 몰려 그려짐
+        RefreshAllIconPositions();
+
         Time.timeScale = 0f;
         AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);
 
@@ -510,6 +514,28 @@ public class StorageUI : MonoBehaviour
         OccupyCellsOnly(ownerSlot, instance);
         AudioManager.Instance?.PlaySFX(SFXClip.UIError);
         return false;
+    }
+
+    // 칸 배치를 즉시 계산한 뒤 모든 아이템 아이콘 위치를 다시 맞춤 (12.08)
+    private void RefreshAllIconPositions()
+    {
+        RectTransform container = slotContainer as RectTransform;
+        if (container == null)
+        {
+            return;
+        }
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(container);
+
+        for (int i = 0; i < _slots.Count; i++)
+        {
+            InventorySlot slot = _slots[i];
+            if (slot == null || slot.IsOwner == false || slot.CurrentInstance == null)
+            {
+                continue;
+            }
+            ResizeItemIcon(slot, slot.CurrentInstance.EffectiveSize);
+        }
     }
 
     // 주인 슬롯 아이콘을 아이템 크기에 맞게 확장 (멀티셀이면 여러 칸에 걸쳐 표시, 회전 시 90도 회전)

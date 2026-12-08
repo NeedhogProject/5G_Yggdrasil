@@ -8,6 +8,8 @@
 ## 미해결 이슈 (2026-11-16 재검토, 해결되면 이 목록에서 삭제)
 
 ### 건희
+- [중간] 단검 3연타 프리팹 설정 필요 (12.08): Player 프리팹 HitboxSystem Dagger Hit Interval 0.08 에서 0.15 로, Player 와 PlayerAvatar 프리팹 LeftHand 아래 WeaponHolder_L 만들어 Weapon Holder Left 칸 연결. 공격 이펙트 프리팹 연결(타격 이펙트는 프리팹 받은 뒤)
+- [중간] QA 1번: 스테이지에서 죽지 않고 마을 복귀 시 인벤토리 아이템 아이콘이 안 보임 (12.08). 에디터에서 1층, 2층 복귀와 상점 인벤토리로는 재현 안 됨. 빌드/멀티/복귀 방법 등 재현 조건 확인 필요
 - [중간] 플레이어 Run, Attack 클립 교체 예정 (2026-11-16 결정)
   - Run: 골반이 평균 14도 틀어진 채(-32~0도) 뛰고 상체는 정면을 봐서, 사선으로 뛰고 상하체가 분리돼 보인다.
   - Attack: 휘두르는 동안 골반과 어깨가 반대로 돈다 (골반 -50도일 때 어깨 +31도).
@@ -29,6 +31,7 @@
 - [중간] 12.03 드롭 테이블 전환 확인 필요: 컴파일, Tools/테이블 변환 실행 시 오류 없음, 1_1 처치 시 아이템과 달란, 자원 몬스터 처치 시 자원 1~2개, 보스 머리 처치 시 오류 로그 없음
 - [낮음] EnemyFacePlayer 의 faceWhileAttacking 이 켜져 있으면 Attack 중 몸이 플레이어를 따라 돈다. 판정은 공격 준비 때 고정한 방향이라 끄는 것이 문서와 맞다 (김보민 확인).
 - [중간] 무기별 클립(Idle, Walk, Run, Attack)을 Unity 에 넣은 뒤 Player_Dagger, Player_Sword, Player_Spear 의 해당 칸에 지정 필요 (12.01).
+- [높음] GameCore 프리팹 ItemDataRegistry 의 Boss Table Json 칸에 Assets/Planning/Boss.json 연결 필요 (12.07). 비어 있으면 빌드에서 보스가 테이블 대신 인스펙터 값을 쓴다 (에디터는 파일에서 직접 읽음).
 - [중간] 보스 가운데 머리 Die 상태에 클립이 없고 머리 animator 칸도 비어 있어 BossHeadDeathEffect Start Delay 는 0 (12.01). Die 클립이 들어오면 그 길이로 설정, endingDelay(5초)도 다시 확인.
 - [중간] 보스 가운데 머리 석화: 기본 MT_Petrification 의 Stone Texture 가 아직 비어 있고(돌 부분이 흰색), 만들어 둔 MT_Petrification_Main_Crown, Main_Tongue 이 BossTest 가운데 머리의 petrifyMaterialOverrides 에 연결되지 않았다. 좌우 머리는 MT_Petrification _Sub 로 정상 (배정우 전달, 12.01)
 - [낮음] Enemy_Earth 프리팹에 VFX_Head 소켓이 없다 (기절 이펙트가 루트 위치에 붙음, VFX 담당 전달)
@@ -152,7 +155,7 @@
 - BossZoneBGM: 3층 보스 구역 트리거에 들어가면 보스 BGM, 나오면 층 BGM 으로 바꾼다.
 
 ### 4. 보스 (3층 보스 구역, 머리 3개)
-- BossNidhogg 는 전투 단계와 모든 보스전 수치를 관리한다.
+- BossNidhogg 는 전투 단계와 모든 보스전 수치를 관리한다. 수치는 Boss 테이블(Tables/Boss.xlsx, Id/설명/값 형식)을 Awake 에서 적용하고, 행이 없으면 인스펙터 값을 쓴다. 비율은 % 로 입력하고 피해량, 체력은 3층 배율 적용 전 값이다.
   - 단계: 전투 시작, 한쪽 머리 파괴, 그로기, 중앙 최종전, 사망, 엔딩
 - BossHead 는 머리마다 BossPlayerZone(트리거)에 플레이어가 있을 때 공격한다.
   - 공격 간격은 AttackReady 시작 간 최소 간격(왼 6초, 오 8초, 가운데 5초, 최종전 3초)이고, 후딜레이(Recovery)가 끝나야 다음 공격을 한다.
@@ -323,6 +326,44 @@
 
 ## 작업 기록 (최신순)
 
+### 2026-12-08 (정건희) 무기별 공격, 타격 이펙트와 단검 양손 3연타 (Programming/GamePlay 브랜치, Claude 작업)
+- PlayerCombat: 무기 종류별 휘두르기 이펙트(클릭 순간, Attack VFX Point 위치, 비우면 플레이어 위치와 정면)와 타격 이펙트(적 콜라이더의 플레이어 쪽 표면, 단검은 히트마다) 칸 추가. 파티클 재생이 끝나면 자동 삭제(반복 재생은 최대 10초). 멀티 상대 화면에는 보내지 않음
+- Player.controller: Attack2(HumanM@Attack1H01_L), Attack3(HumanM@Attack1H01_R) 상태 추가, Bool DaggerCombo 가 켜졌을 때만 Attack 에서 Attack2, Attack3 로 0.15초마다 이어짐(2.5배속, 세 번째 찌르기 약 0.45초). 세 상태에 Attack 태그
+- PlayerCombat 공격 중 판정을 상태 이름에서 Attack 태그로 변경, 공격마다 단검이면 DaggerCombo 설정(부활 Rebind 대비). PlayerHitDeathAnimator(김보민 파일)에 태그 판정 추가
+- PlayerEquipment, NetworkPlayerAvatar: Weapon Holder Left 칸 추가, 단검이면 같은 모델을 왼손에도 생성. 분신도 공격 시 DaggerCombo 설정
+- 확인: 컴파일 에러 0, 세 무기 휘두르기 이펙트 생성과 타격 이펙트 위치(적 표면), 재생 후 삭제
+- 미확인: 단검 R, L, R 재생과 판정 3회 시점, 장검과 창 영향 없음, 양손 모델 방향, 이펙트 실제 화면 모습
+
+### 2026-12-08 (정건희) QA 수정 요청 반영: 몬스터 방향, 스폰 자리, Floor_1/Floor_2 콜라이더와 NavMesh (Programming/GamePlay 브랜치, Claude 작업)
+- EnemyAI: 길찾기 자동 회전(updateRotation) 끄고 Chase, Patrol, Return 중 실제 이동 방향(velocity)을 봄 (MOVE_TURN_SPEED 10). 길찾기 회전이 초당 120도라 반대편 플레이어를 쫓을 때 뒷걸음질로 다가오던 문제
+- EnemySpawner: ClampToReachable 추가. 플레이어 위치에서 경로가 끊긴 스폰 자리는 끊긴 경로의 마지막 지점(갈 수 있는 가장 가까운 자리)으로 옮김
+- Floor_2: 나무 인스턴스 11개에 붙어 있던 NavMeshModifierVolume(나무 배율로 맵 전체를 덮어 다시 구우면 NavMesh 가 삼각형 15개로 망가짐) 삭제, brige_s2/brige2_s3 레이어 Ground(플레이어 낭떠러지 검사가 Ground 만 봐서 다리에서 막히던 문제)와 걷기 가능 표시, Map 걷기 불가, Terrain 걷기 가능 표시, NavMeshBaker 굽기 기준 PhysicsColliders
+- Floor_2: 장식 요소 콜라이더 끔 (rock_3, mushroom, mushroom2, Plane.056, Plane.054, Cylinder.056, Plane.029, Cylinder.057, tree4_2_s3 총 451개, 씬 오버라이드), 다시 굽기
+- Floor_1: 나무, 바위 67개의 BoxCollider(나뭇잎 전체 크기)를 모델 메시 MeshCollider(convex 끔)로 교체. 길은 있는데 콜라이더에 막히던 넓이 약 2000m2 에서 13m2
+- Enemy_Normal(1_1) 프리팹 캡슐 반지름 0.85 (정건희 직접 적용)
+- 확인: 컴파일 에러 0, Floor_2 다리와 스폰 지점 15개 모두 시작 지점과 경로 연결, 소품 윗면 NavMesh 0, 배회 몬스터 정면과 이동 방향 차이 5도, 마을 복귀 후 인벤토리 아이콘 정상(재현 안 됨)
+- 참고: Floor_2 절벽 가장자리 작은 틈은 지형 높이 격자(0.66m)와 경사 41.9도 제한 때문. Voxel 0.1 시험 시 빈 곳이 오히려 늘어 0.167 유지
+- 미확인: 반대편 플레이어 추적 시 몬스터 방향 전환 육안 확인, QA 1번(죽지 않고 복귀 시 인벤토리 아이콘 안 보임) 재현 조건
+
+### 2026-12-07 (정건희) 멀티 참가자 갑옷 색 구분 (Programming/GamePlay 브랜치, Claude 작업)
+- 플레이어 모델 머티리얼 분리 완료 상태(갑옷 Player Armor, 나머지 Player)에서 참가자만 갑옷 색 변경, 호스트는 기본색
+- PlayerArmorTint (새 파일, Multi): 이름이 "Player Armor" 인 머티리얼 칸에만 MaterialPropertyBlock 으로 _BaseColor 적용. 머티리얼 파일은 바꾸지 않음. 머티리얼 이름을 바꾸면 ARMOR_MATERIAL_NAME 도 같이 바꿀 것
+- NetworkPlayerAvatar: 참가자 색 CLIENT_ARMOR_COLOR (0.44, 0.11, 0.17) 코드 고정. 호스트 PC 는 상대 분신 생성(Spawned) 시, 참가자 PC 는 내 씬 Player 를 처음 연결할 때(FillInput) 한 번 적용
+- 프리팹 수정 없음
+- 확인: 컴파일 에러 0, BossTest 에서 Player 에 적용 시 갑옷 29칸만 색 변경(화면 캡처), Player Armor.mat 색은 흰색 그대로
+- 미확인: 2인 플레이(양쪽 화면 참가자만 색 변경), 사망 디졸브 중과 부활 후 색 유지
+
+### 2026-12-07 (정건희) 보스 테이블 전환 (Programming/GamePlay 브랜치, Claude 작업)
+- Tables/Boss.xlsx 새로 작성 (Player 와 같은 Id/Description/fValue 형식, 40행, 현재 BossTest 값), 변환 결과 Assets/Planning/Boss.json
+- 데이터: BossRow, BossTable (TableRows), BOSS_JSON_PATH, LoadBoss, GetBossValue(Id, 기본값) (GameTables). 에디터는 GameCore 연결이 없어도 파일에서 읽음. 행이 없으면 기본값(인스펙터)과 오류 로그 1회
+- 변환: TableConverterMenu 에 Boss 등록. ItemDataRegistry 에 bossTableJson 칸 추가 (GameCore 프리팹 연결은 작업자 직접)
+- 적용: BossNidhogg.ApplyBossTable 이 Awake 에서 체력, 그로기, 머리별 간격과 후딜레이, 투사체, 장판, 가운데 호 수치와 머리 공격력(LeftDamage, CenterDamage, RightProjectileDamage)을 넣음. % 항목은 100 으로 나눔, RightProjectileHit 는 0/1
+- 오른쪽 직접 적중 피해를 머리 공격력으로 넣어 3층 공격 배율이 같이 적용되게 함 (BossHead.SetAttackPower 추가)
+- 순서 수정: 머리 체력 초기화를 BossNidhogg.Start 에서 Awake 로 옮김. 3층 배율(DungeonDifficultyScaler.Start)이 항상 그 뒤에 적용되어 배율 체력이 기본값으로 덮이지 않음. 3층 배율도 Boss 테이블(BossHealthMult, BossAttackMult) 우선
+- 확인: 컴파일 에러 0, 변환 함수로 전체 테이블 검사 오류 0(확인 창 없이 Boss.json 만 기록), Boss.json 값 변경(그로기 7, 왼쪽 피해 77) 플레이 반영, % 변환(0.25, 0.4), 3층 배율 두 번 호출 시 한 번만 적용(체력 1500 에서 5250, 피해 77 에서 192.5), 확인 후 값 원복
+- 참고: 왼쪽 위험 지대 초당 피해는 머리 공격력이 아니라 3층 공격 배율이 적용되지 않음 (기존과 같음)
+- 미확인: 빌드에서 GameCore 연결 후 테이블 적용, 2인 플레이
+
 ### 2026-12-07 (정건희) 보스 가운데 머리 호를 콜라이더에 붙임 (Programming/GamePlay 브랜치, Claude 작업)
 - 호 모양(안쪽 반지름 b, 바깥 반지름 a, 각도 30도)은 이전과 같고, 원의 중심을 공격 방향의 콜라이더 바깥면에서 b 만큼 뒤(GetArcCenter)로 옮겨 안쪽 호가 콜라이더에 닿게 함
 - 판정, 예고 메시, 대상 선정 모두 이 원의 중심 기준. 정면 기준 맞는 길이는 a - b
@@ -426,6 +467,28 @@
 - (밤) 몬스터 체력바: 몬스터 루트 크기를 줄여도 체력바는 원래 크기(루트 1 기준) 유지. HealthBarBillboard 가 시작할 때 부모 크기만큼 되돌려 키움 (keepOriginalSize)
 - (밤) 3층 거미 아이템 안 떨어짐: 코드 문제 아님. Monster.json 의 Enemy_Normal(3_1) DropGroup 이 비었고 Drop.json 에 3층 그룹 없음. (달란은 정상 지급)
 - (밤) 줄기 동서남북이 화면과 엇갈리던 문제: 게임 카메라가 +X(회전 Y 90)를 봐서 월드 동쪽이 화면 위로 보임. StemDirectionFixer (줄기 동서남북을 화면 기준으로 맞추기 1, 2층) 로 화면 위 북, 아래 남, 오른쪽 동, 왼쪽 서로 direction 과 이름 변경
+
+### 12.08
+- 몬스터 위로 플레이어가 올라타 떠 있거나 끼던 문제: 크기를 줄인 몬스터 캡슐이 낮고 절반이 땅에 묻혀 둥근 윗면을 타고 오름. EnemyAI.FitBodyCollider 로 몸 충돌체를 땅부터 2.6m 세운 기둥으로 맞춤, PlayerController 는 몬스터(Tag Enemy)와 닿은 동안 위로 밀리는 속도 제거 (둘 다 정건희 파일, 김보민 12.08 표시)
+- PlayerAvatar_1 은 멀티용 분신(내 분신은 모델과 충돌체 꺼짐)이라 그대로 둠
+- 확인창 위로 인벤토리 수량 글자(정렬 35)가 비쳐 보이던 문제: UIPopupLayer.BringToFront 추가, 상점 구매/판매 확인창과 ConfirmDialogUI 를 열 때 자체 Canvas 정렬 60 (수량 35 위, 툴팁 80 아래)
+- 줄기 E 한 번에 줄기 위/아래 선택창과 포탈의 '마을로 돌아가시겠습니까?' 확인창이 같이 뜨던 문제: StemChoicePanelUI.IsOpen 추가, 선택창이 열리면 확인창을 닫고(ConfirmDialogUI.Cancel), 선택창이 떠 있는 동안 ConfirmDialogUI.Show 무시
+- 3층 줄기(올라가기 전용)에 윗층으로/마을로 선택창: StemConnector 가 UpOnly 에서도 선택창이 연결돼 있으면 선택창 표시, OnChooseTown 추가(확인 후 마을로, 멀티면 파티 이동). StemChoicePanelUI 가 3층 줄기면 버튼 글자를 윗층으로/마을로 로 바꾸고 아래 버튼을 마을로 연결. Floor3StemPanelAdder 로 2층 선택창을 3층 Canvas 에 복사해 연결 (StemConnector 는 정건희 파일, 김보민 12.08 표시)
+- 정신력 0 시야 좁아짐: 울렁임 Volume 에 Vignette 추가, 가장자리가 검붉은 보라로 조여 오고 숨 쉬듯 출렁임. 인스펙터 sanityTunnelAmount/Pulse/Color 로 조절 (HUDManager)
+- 창 깊이감: PanelDepthFX 추가 (뒤 배경 어둡게, 창 그림자, 페이드 인 등장, 제목 글자 붉은 번짐(글자는 고정), 버튼 그림자, 시간 멈춰도 동작). GameOverPanel 프리팹에 부착(제목 DeathText), ConfirmDialogUI 는 Awake 에서 자동 부착
+- 몬스터가 땅에서 떠 보이던 문제: 프리팹 NavMeshAgent baseOffset 이 모두 1. EnemyAI.GroundToVisual 로 모델 발밑을 재서 baseOffset 을 맞추고, 몸 기둥 아래끝도 발밑에 맞춤 (정건희 파일, 김보민 12.08 표시)
+- 사망 화면 테스트 메뉴: DebugGameOver (Yggdrasil/테스트/사망 화면만 띄우기, 닫기, 진짜 사망 처리 없이 창만 표시)
+- 쓴 열쇠 자동 소멸: 줄기를 열면 PartyKeyRing.ConsumeKeyItem 으로 인벤토리의 같은 열쇠 아이템 제거 (StemManager.TryInsertKey 에서 호출, 정건희 파일, 김보민 12.08 표시)
+- 창고 아이콘이 창 왼쪽 아래에 몰려 그려지던 문제: 꺼진 창에서 아이콘을 놓아 칸 위치가 0. StorageUI.OpenStorage 에서 창을 켠 뒤 레이아웃 즉시 계산하고 RefreshAllIconPositions 로 다시 맞춤
+- 학자 감정창 ESC 가 대화창으로 안 돌아가던 문제: InventoryUI 의 ESC 가 먼저 감정창을 닫아 복귀 연결이 지워짐. 감정창이 열려 있으면 InventoryUI 는 ESC 를 넘김
+- 판매창에 같은 아이템이 여러 줄로 뜨던 문제(유물, 여러 묶음 포션): StageForSale 에서 같은 아이템은 한 줄로 합쳐 수량만 늘리고, 판매 시 SellStacksByCount 로 여러 묶음에서 차감, 칸 우클릭 해제 시 수량 1 감소, 판매/취소 후 남은 어두운 표시 전부 해제 (ShopSystem)
+- 상점 구매가가 판매가보다 싸던 문제: 구매가를 표 기준 가격(nPrice) x buyPriceRatio(1) 로 자동 계산, 판매가(x0.3)보다 항상 비싸게 (ShopSystem.ApplyTableBuyPrices, useTableBuyPrice)
+- 상호작용 범위와 아이템 줍기 범위가 겹칠 때 아이템 우선: InteractionHint 가 문구를 'E - 줍기' 로 바꿔 표시, NPCInteractable 과 HouseDoorInteractable 도 DroppedItem.AnyInRange 면 E 를 양보 (줄기, 포탈은 원래 양보)
+- 주운 열쇠로도 줄기 열기: PartyKeyRing.Has 가 파티 열쇠 목록에 없으면 인벤토리의 같은 열쇠 아이템(에셋 이름 비교)도 인정, 열면 ConsumeKeyItem 으로 인벤토리 열쇠 제거 (정건희 파일, 김보민 12.08 표시)
+- 줄기 상호작용 범위 확대: StemConnector.Awake 에서 트리거가 반경 4.5m 보다 작으면 기존 트리거를 끄고 같은 자리에 4.5m 구 트리거 하나로 교체 (E 문구, 선택창 모두 이 트리거 공유, 정건희 파일, 김보민 12.08 표시)
+- 무기별 잡는 위치: WeaponGripOffset (무기 모델 프리팹 루트, 긴 방향으로 길이 비율만큼 미끄러뜨리기 + 추가 위치/회전, 플레이 중 값 바꾸면 바로 반영). WeaponGripSetup 메뉴로 단검/장검/창 프리팹에 부착, 창은 -0.3 (+ 는 창날 쪽으로 감)
+- 단검 대기는 양손(CombatIdle2H01), 공격은 한손 단검(Attack1H01_R) 유지 (Player_Dagger 오버라이드 직접 수정 + WeaponAnimLinker MAP 동일하게)
+- 창 잡는 위치 slideAlongLength 0.1 로 조정 (-0.3 은 자루 끝을 잡음)
 
 ### 2026-12-07 (정건희) 멀티 도착 위치 겹침과 검은 화면 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 2인 빌드 접속 확인: 방 코드 생성과 접속, 호스트가 던전이면 참가 거절과 "호스트가 마을에 있지 않음" 안내, 참가자 집 안 시작, 저장 없는 참가자 새 캐릭터 자동 저장, 참가자 나가기 시 저장과 호스트 계속 플레이, 호스트 종료 시 참가자 타이틀 복귀

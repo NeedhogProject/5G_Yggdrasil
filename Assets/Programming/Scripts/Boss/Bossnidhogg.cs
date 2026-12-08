@@ -135,6 +135,12 @@ public class BossNidhogg : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+
+        // 테이블 적용과 체력 초기화는 3층 배율(DungeonDifficultyScaler.Start)보다 먼저 해야 배율이 덮이지 않음
+        ApplyBossTable();
+        SetupHead(leftHead, leftHeadHealth);
+        SetupHead(rightHead, rightHeadHealth);
+        SetupHead(centerHead, centerHeadHealth);
     }
 
     private void OnDestroy()
@@ -147,15 +153,71 @@ public class BossNidhogg : MonoBehaviour
 
     private void Start()
     {
-        SetupHead(leftHead, leftHeadHealth);
-        SetupHead(rightHead, rightHeadHealth);
-        SetupHead(centerHead, centerHeadHealth);
-
         // 가운데 머리는 좌우 머리가 모두 죽기 전까지 무적
         if (centerHead != null)
         {
             centerHead.SetVulnerable(false);
         }
+    }
+
+    // Boss 테이블 값 적용 (행이 없으면 인스펙터 값 유지, 비율은 % 를 소수로 바꿈)
+    private void ApplyBossTable()
+    {
+        leftHeadHealth = GameTables.GetBossValue("LeftHeadHealth", leftHeadHealth);
+        rightHeadHealth = GameTables.GetBossValue("RightHeadHealth", rightHeadHealth);
+        centerHeadHealth = GameTables.GetBossValue("CenterHeadHealth", centerHeadHealth);
+        headDamageBonus = GameTables.GetBossValue("HeadDamageBonus", headDamageBonus * 100f) / 100f;
+        groggyTime = GameTables.GetBossValue("GroggyTime", groggyTime);
+        groggyDamageBonus = GameTables.GetBossValue("GroggyDamageBonus", groggyDamageBonus * 100f) / 100f;
+
+        // 왼쪽
+        if (leftHead != null)
+        {
+            leftHead.SetAttackPower(GameTables.GetBossValue("LeftDamage", leftHead.AttackPower));
+        }
+        fLeftAttackInterval = GameTables.GetBossValue("LeftAttackInterval", fLeftAttackInterval);
+        fLeftRecoveryTime = GameTables.GetBossValue("LeftRecovery", fLeftRecoveryTime);
+        projectileSpeed = GameTables.GetBossValue("ProjectileSpeed", projectileSpeed);
+        projectileImpactRadius = GameTables.GetBossValue("LeftImpactRadius", projectileImpactRadius);
+        extraShotChance = GameTables.GetBossValue("ExtraShotChance", extraShotChance);
+        extraShotSpread = GameTables.GetBossValue("ExtraShotSpread", extraShotSpread);
+        fExtraShotTelegraphTime = GameTables.GetBossValue("ExtraShotTelegraph", fExtraShotTelegraphTime);
+        hazardDuration = GameTables.GetBossValue("HazardDuration", hazardDuration);
+        hazardDamagePerSecond = GameTables.GetBossValue("HazardDamagePerSecond", hazardDamagePerSecond);
+
+        // 오른쪽
+        fRightAttackInterval = GameTables.GetBossValue("RightAttackInterval", fRightAttackInterval);
+        fRightTelegraphTime = GameTables.GetBossValue("RightTelegraph", fRightTelegraphTime);
+        fRightRecoveryTime = GameTables.GetBossValue("RightRecovery", fRightRecoveryTime);
+        nMaxMoveFieldCount = Mathf.RoundToInt(GameTables.GetBossValue("MoveFieldMax", nMaxMoveFieldCount));
+        nMaxAttackFieldCount = Mathf.RoundToInt(GameTables.GetBossValue("AttackFieldMax", nMaxAttackFieldCount));
+        fMoveFieldDuration = GameTables.GetBossValue("MoveFieldDuration", fMoveFieldDuration);
+        fAttackFieldDuration = GameTables.GetBossValue("AttackFieldDuration", fAttackFieldDuration);
+        moveSlowPercent = GameTables.GetBossValue("MoveSlowPercent", moveSlowPercent * 100f) / 100f;
+        attackSlowPercent = GameTables.GetBossValue("AttackSlowPercent", attackSlowPercent * 100f) / 100f;
+        fieldRadius = GameTables.GetBossValue("FieldRadius", fieldRadius);
+        fieldDistance = GameTables.GetBossValue("FieldDistance", fieldDistance);
+        bRightProjectileHit = GameTables.GetBossValue("RightProjectileHit", bRightProjectileHit == true ? 1f : 0f) != 0f;
+        fRightProjectileDamage = GameTables.GetBossValue("RightProjectileDamage", fRightProjectileDamage);
+        // 오른쪽 직접 적중 피해는 머리 공격력으로 넣어 3층 배율이 같이 적용되게 함
+        if (rightHead != null)
+        {
+            rightHead.SetAttackPower(fRightProjectileDamage);
+        }
+
+        // 가운데
+        if (centerHead != null)
+        {
+            centerHead.SetAttackPower(GameTables.GetBossValue("CenterDamage", centerHead.AttackPower));
+        }
+        attackDelay = GameTables.GetBossValue("CenterAttackInterval", attackDelay);
+        finalAttackDelay = GameTables.GetBossValue("CenterFinalInterval", finalAttackDelay);
+        meleeTelegraphTime = GameTables.GetBossValue("CenterTelegraph", meleeTelegraphTime);
+        finalMeleeTelegraphTime = GameTables.GetBossValue("CenterFinalTelegraph", finalMeleeTelegraphTime);
+        fCenterRecoveryTime = GameTables.GetBossValue("CenterRecovery", fCenterRecoveryTime);
+        fCenterSectorRadius = GameTables.GetBossValue("CenterRange", fCenterSectorRadius);
+        fCenterArcExclude = GameTables.GetBossValue("CenterExclude", fCenterArcExclude);
+        fCenterSectorAngle = GameTables.GetBossValue("CenterAngle", fCenterSectorAngle);
     }
 
     // 머리 체력 설정 및 사망 이벤트 구독

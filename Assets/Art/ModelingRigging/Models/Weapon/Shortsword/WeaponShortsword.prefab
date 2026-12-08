@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6367848565834273443}
+  - component: {fileID: 643636600515993804}
   m_Layer: 0
   m_Name: WeaponShortsword
   m_TagString: Untagged
@@ -32,6 +33,21 @@ Transform:
   - {fileID: 5839711206336422062}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &643636600515993804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2876920675173450792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7201d9b5ed96294d9d27a9f6c201651, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponGripOffset
+  slideAlongLength: 0
+  extraPosition: {x: 0, y: 0, z: 0}
+  extraRotation: {x: 0, y: 0, z: 0}
 --- !u!1001 &7517491869375179015
 PrefabInstance:
   m_ObjectHideFlags: 0

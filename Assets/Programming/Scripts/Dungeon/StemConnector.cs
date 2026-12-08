@@ -56,6 +56,7 @@ public class StemConnector : MonoBehaviour
 
     private const string MESSAGE_GO_UP   = "위층으로 올라가시겠습니까?";
     private const string MESSAGE_GO_DOWN = "아래층으로 내려가시겠습니까?";
+    private const string MESSAGE_GO_TOWN = "마을로 돌아가시겠습니까?";   // 3층 선택창 마을로 (김보민 12.08)
 
     public bool IsUnlocked { get; private set; } = false;
     private bool _playerInRange = false;
@@ -63,6 +64,61 @@ public class StemConnector : MonoBehaviour
 
     public StemDirection Direction => direction;
     public StemMode      Mode      => stemMode;
+
+    // ─────────────────────── 상호작용 범위 (김보민 12.08) ───────────────────────
+
+    // 줄기 앞에서 E 가 먹히는 최소 반경 (월드 m). 맵 크기를 줄인 층에서 트리거가 작아져 문구가 안 뜨던 문제
+    private const float MIN_TRIGGER_RADIUS = 4.5f;
+
+    private void Awake()
+    {
+        FitTriggerRange();
+    }
+
+    // 트리거가 너무 작으면 같은 자리에 반경 MIN_TRIGGER_RADIUS 의 구 트리거로 바꿈 (김보민 12.08)
+    // 위험: 트리거를 두 개 두면 하나에서 나갈 때 범위 밖으로 처리되므로 기존 트리거는 끄고 하나만 남김
+    private void FitTriggerRange()
+    {
+        Collider[] colliders = GetComponents<Collider>();
+        float fBiggest = 0f;
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            if (colliders[i].isTrigger == false || colliders[i].enabled == false)
+            {
+                continue;
+            }
+            Vector3 vExtents = colliders[i].bounds.extents;
+            float fHalf = Mathf.Min(vExtents.x, vExtents.z);
+            if (fHalf > fBiggest)
+            {
+                fBiggest = fHalf;
+            }
+        }
+        if (fBiggest >= MIN_TRIGGER_RADIUS)
+        {
+            return;
+        }
+
+        Vector3 vCenterWorld = transform.position;
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            if (colliders[i].isTrigger == true && colliders[i].enabled == true)
+            {
+                vCenterWorld = colliders[i].bounds.center;
+                colliders[i].enabled = false;
+            }
+        }
+
+        float fScale = Mathf.Max(transform.lossyScale.x, transform.lossyScale.z);
+        if (fScale <= 0.0001f)
+        {
+            fScale = 1f;
+        }
+        SphereCollider sphere = gameObject.AddComponent<SphereCollider>();
+        sphere.isTrigger = true;
+        sphere.center = transform.InverseTransformPoint(vCenterWorld);
+        sphere.radius = MIN_TRIGGER_RADIUS / fScale;
+    }
 
     // ─────────────────────── 트리거 감지 ───────────────────────
 
@@ -106,6 +162,12 @@ public class StemConnector : MonoBehaviour
         // 올라가기 전용 줄기는 위층에서 이미 연 줄기로 돌아가는 것이라 열쇠 없이 확인 후 이동
         if (stemMode == StemMode.UpOnly)
         {
+            // 선택창이 연결돼 있으면 윗층으로/마을로 선택창부터 (김보민 12.08)
+            if (directionChoicePanel != null)
+            {
+                ShowDirectionChoice();
+                return;
+            }
             ConfirmMove(MESSAGE_GO_UP, OnKeyInserted);
             return;
         }
@@ -217,7 +279,36 @@ public class StemConnector : MonoBehaviour
         ConfirmMove(MESSAGE_GO_DOWN, InsertKey);
     }
 
+    /// <summary>마을로 버튼 (3층 선택창, 김보민 12.08)</summary>
+    public void OnChooseTown()
+    {
+        if (IsUnlocked == true) return;
+
+        HideDirectionChoice();
+        ConfirmMove(MESSAGE_GO_TOWN, StartGoTown);
+    }
+
+    // 마을로 이동 연출 시작 (김보민 12.08)
+    private void StartGoTown()
+    {
+        if (IsUnlocked == true) return;
+
+        IsUnlocked = true;
+        PlayHoleVFX();
+        Invoke(nameof(GoTown), transitionDelay);
+    }
+
     // ─────────────────────── 실제 이동 ───────────────────────
+
+    // 마을로 (멀티 세션이면 파티 전원 이동, 김보민 12.08)
+    private void GoTown()
+    {
+        Debug.Log($"[StemConnector] {direction} 줄기 → 마을로");
+        if (NetworkPlayerAvatar.RequestPartyMove(0) == false)
+        {
+            GameManager.Instance?.ReturnToTown();
+        }
+    }
 
     private void GoDown()
     {

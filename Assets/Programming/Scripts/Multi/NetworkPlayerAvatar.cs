@@ -12,6 +12,7 @@ using UnityEngine;
 /// - 동료가 있는 동안에는 시간을 멈추지 않는다. 죽으면 살아 있는 동료를 관전하고, 파티가 마을로 돌아오면 집에서 부활한다
 /// - G키로 버린 아이템은 모든 PC 에 생성하고, 줍기는 호스트가 먼저 온 요청만 승인한다
 /// - 보스: 공격 결정과 체력 계산은 호스트가 하고, 공격/체력/사망을 모든 PC 에 전달한다 (BossHead 가 호출)
+/// - 참가자 캐릭터는 갑옷 색을 바꿔 구분한다 (호스트 PC 는 참가자 분신, 참가자 PC 는 자기 씬 Player, 호스트는 기본색)
 ///
 /// [설정]
 /// 1. Player 프리팹 변형에서 게임플레이 컴포넌트를 제거한 프리팹(PlayerAvatar)에 부착
@@ -22,6 +23,9 @@ public class NetworkPlayerAvatar : NetworkBehaviour
 {
     [Tooltip("무기 모델을 붙일 위치 (오른손 WeaponHolder)")]
     [SerializeField] private Transform weaponHolder;
+
+    [Tooltip("단검 왼손 모델을 붙일 위치 (왼손 아래 빈 오브젝트, 비우면 오른손만)")]
+    [SerializeField] private Transform weaponHolderLeft;
 
     [Networked] public byte MoveState { get; set; }               // 0 정지, 1 걷기, 2 달리기
     [Networked] public byte AttackCount { get; set; }             // 공격할 때마다 1 증가
@@ -42,6 +46,8 @@ public class NetworkPlayerAvatar : NetworkBehaviour
     private CapsuleCollider _collider;      // 상대 플레이어와 겹치지 않게 막는 충돌체
     private ChangeDetector _changes;
     private GameObject _objWeaponModel;
+    private GameObject _objWeaponModelLeft; // 단검 왼손 모델
+    private bool _bDaggerCombo = false; // 단검 R, L, R 3연타
     private bool _bModelVisible = true;
     private byte _nPendingFloor = 0;
     private bool _bPartyDeath = false;      // 내 분신: 동료가 있는 상태에서 죽어 관전/귀환 처리 중인지
@@ -80,6 +86,11 @@ public class NetworkPlayerAvatar : NetworkBehaviour
     private PlayerEquipment _localEquipment;
     private string _sSentWeaponId = null;
 
+    // 참가자 갑옷 색 (호스트는 기본색)
+    private static readonly Color CLIENT_ARMOR_COLOR = new Color(0.44f, 0.11f, 0.17f);
+    // 참가자 PC: 내 씬 Player 에 갑옷 색을 적용했는지
+    private static bool _bLocalArmorTinted = false;
+
     // 입력 수집용 (씬 Player 기준, 내 PC 에 하나)
     private static PlayerController _player;
     private static PlayerCombat _combat;
@@ -108,6 +119,12 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         {
             _remotes.Add(this);
             RefreshWeaponModel();
+
+            // 호스트 PC 에서 상대 분신은 참가자이므로 갑옷 색 적용
+            if (Runner.IsServer == true)
+            {
+                PlayerArmorTint.Apply(gameObject, CLIENT_ARMOR_COLOR);
+            }
         }
 
         gameObject.name = "PlayerAvatar_" + Object.InputAuthority.PlayerId;
@@ -190,6 +207,7 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         {
             if (sChange == nameof(AttackCount) && _bModelVisible == true)
             {
+                _animator.SetBool("DaggerCombo", _bDaggerCombo);
                 _animator.SetTrigger("Attack");
             }
             else if (sChange == nameof(WeaponId))
@@ -253,6 +271,12 @@ public class NetworkPlayerAvatar : NetworkBehaviour
             Destroy(_objWeaponModel);
             _objWeaponModel = null;
         }
+        if (_objWeaponModelLeft != null)
+        {
+            Destroy(_objWeaponModelLeft);
+            _objWeaponModelLeft = null;
+        }
+        _bDaggerCombo = false;
 
         string sWeaponId = WeaponId.ToString();
         if (string.IsNullOrEmpty(sWeaponId) == true || weaponHolder == null || ItemDataRegistry.Instance == null)
@@ -261,6 +285,7 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         }
 
         WeaponData weaponData = ItemDataRegistry.Instance.FindById(sWeaponId) as WeaponData;
+        _bDaggerCombo = weaponData != null && weaponData.WeaponType == WeaponType.Dagger;
 
         // 무기 종류별 자세, 공격 모션 (PlayerWeaponAnimator)
         PlayerWeaponAnimator weaponAnimator = GetComponent<PlayerWeaponAnimator>();
@@ -277,6 +302,14 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         _objWeaponModel = Instantiate(weaponData.WeaponModelPrefab, weaponHolder);
         _objWeaponModel.transform.localPosition = Vector3.zero;
         _objWeaponModel.transform.localRotation = Quaternion.identity;
+
+        // 단검은 왼손에도 같은 모델
+        if (weaponData.WeaponType == WeaponType.Dagger && weaponHolderLeft != null)
+        {
+            _objWeaponModelLeft = Instantiate(weaponData.WeaponModelPrefab, weaponHolderLeft);
+            _objWeaponModelLeft.transform.localPosition = Vector3.zero;
+            _objWeaponModelLeft.transform.localRotation = Quaternion.identity;
+        }
     }
 
     // ─────────────────────── 파티 층 이동 ───────────────────────
@@ -843,6 +876,14 @@ public class NetworkPlayerAvatar : NetworkBehaviour
             _playerDeath = player.GetComponent<PlayerDeath>();
             _playerAnimator = player.GetComponentInChildren<Animator>();
             _bWasAttacking = false;
+            _bLocalArmorTinted = false;
+        }
+
+        // 참가자 PC: 내 씬 Player 갑옷 색 적용 (한 번만)
+        if (_bLocalArmorTinted == false && IsSessionClient == true)
+        {
+            PlayerArmorTint.Apply(player.gameObject, CLIENT_ARMOR_COLOR);
+            _bLocalArmorTinted = true;
         }
 
         // 공격 시작 순간마다 횟수 증가 (상대 화면에서 공격 모션 재생용)

@@ -966,7 +966,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 7e11170d71c19b945ba2635c93cdf974, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c28c7525946ff1940b7a862676ce544f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1377,7 +1377,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b9625f7741f9148428b28ac8ec52d229, type: 3}
+  m_Sprite: {fileID: 775803251, guid: fbb1c8a344e268c46a65afeff89c617f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1841,7 +1841,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b9625f7741f9148428b28ac8ec52d229, type: 3}
+  m_Sprite: {fileID: 775803251, guid: fbb1c8a344e268c46a65afeff89c617f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2470,11 +2470,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossHeadDeathEffect
   petrifyMaterial: {fileID: 2100000, guid: 94859c1bdf14c1d40af3ae3097f5f9c2, type: 2}
   petrifyMaterialOverrides: []
-  dissolveMaterial: {fileID: 2100000, guid: ea429010c02632c4e9669cbf01671e46, type: 2}
+  dissolveMaterial: {fileID: 2100000, guid: f33f3cd57081c7249a200e674627bfa0, type: 2}
   startDelay: 0
   petrifyDuration: 3
   holdDuration: 0.5
-  dissolveDuration: 1.5
+  dissolveDuration: 3
 --- !u!4 &541909473 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d4e0bd30277b9764397450ad313954d6, type: 3}
@@ -2702,7 +2702,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b9625f7741f9148428b28ac8ec52d229, type: 3}
+  m_Sprite: {fileID: 775803251, guid: fbb1c8a344e268c46a65afeff89c617f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3292,7 +3292,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b9625f7741f9148428b28ac8ec52d229, type: 3}
+  m_Sprite: {fileID: 775803251, guid: fbb1c8a344e268c46a65afeff89c617f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3739,7 +3739,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b9625f7741f9148428b28ac8ec52d229, type: 3}
+  m_Sprite: {fileID: 775803251, guid: fbb1c8a344e268c46a65afeff89c617f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -5647,7 +5647,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b9625f7741f9148428b28ac8ec52d229, type: 3}
+  m_Sprite: {fileID: 775803251, guid: fbb1c8a344e268c46a65afeff89c617f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -5723,7 +5723,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b9625f7741f9148428b28ac8ec52d229, type: 3}
+  m_Sprite: {fileID: 775803251, guid: fbb1c8a344e268c46a65afeff89c617f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6571,7 +6571,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b9625f7741f9148428b28ac8ec52d229, type: 3}
+  m_Sprite: {fileID: 775803251, guid: fbb1c8a344e268c46a65afeff89c617f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6951,7 +6951,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b9625f7741f9148428b28ac8ec52d229, type: 3}
+  m_Sprite: {fileID: 775803251, guid: fbb1c8a344e268c46a65afeff89c617f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -8427,7 +8427,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossHeadDeathEffect
   petrifyMaterial: {fileID: 2100000, guid: 953cab1fb639fbb42aed4ddc3ff7ff13, type: 2}
   petrifyMaterialOverrides: []
-  dissolveMaterial: {fileID: 2100000, guid: ea429010c02632c4e9669cbf01671e46, type: 2}
+  dissolveMaterial: {fileID: 2100000, guid: 119ec65bf37499c4297687a3a8c629ea, type: 2}
   startDelay: 0
   petrifyDuration: 3
   holdDuration: 0.5
@@ -8522,14 +8522,14 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2096865654}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 93a5d1ce152c4c2bbe2f2c81fc3da347, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHeadDeathEffect
   petrifyMaterial: {fileID: 2100000, guid: 94859c1bdf14c1d40af3ae3097f5f9c2, type: 2}
   petrifyMaterialOverrides: []
-  dissolveMaterial: {fileID: 2100000, guid: ea429010c02632c4e9669cbf01671e46, type: 2}
+  dissolveMaterial: {fileID: 2100000, guid: f33f3cd57081c7249a200e674627bfa0, type: 2}
   startDelay: 0
   petrifyDuration: 1.5
   holdDuration: 0.5

@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5440857197990268986}
+  - component: {fileID: 5534837772573922760}
   m_Layer: 0
   m_Name: WeaponSword
   m_TagString: Untagged
@@ -32,6 +33,21 @@ Transform:
   - {fileID: 389277004384219496}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5534837772573922760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988220813982816162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7201d9b5ed96294d9d27a9f6c201651, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponGripOffset
+  slideAlongLength: 0
+  extraPosition: {x: 0, y: 0, z: 0}
+  extraRotation: {x: 0, y: 0, z: 0}
 --- !u!1001 &210618195452745347
 PrefabInstance:
   m_ObjectHideFlags: 0

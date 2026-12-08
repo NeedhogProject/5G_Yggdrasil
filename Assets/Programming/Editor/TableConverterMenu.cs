@@ -52,6 +52,7 @@ public static class TableConverterMenu
         new TableDef { Name = "Player", RowType = typeof(PlayerRow), KeyField = "Id", JsonPath = GameTables.PLAYER_JSON_PATH, AssetType = null },
         new TableDef { Name = MONSTER_TABLE, RowType = typeof(MonsterRow), KeyField = "Id", JsonPath = GameTables.MONSTER_JSON_PATH, AssetType = null },
         new TableDef { Name = DROP_TABLE, RowType = typeof(DropRow), KeyField = "Id", JsonPath = GameTables.DROP_JSON_PATH, AssetType = null },
+        new TableDef { Name = "Boss", RowType = typeof(BossRow), KeyField = "Id", JsonPath = GameTables.BOSS_JSON_PATH, AssetType = null },
         new TableDef { Name = LOCALIZATION_TABLE, RowType = typeof(LocalizationRow), KeyField = "Id", JsonPath = GameTables.LOCALIZATION_JSON_PATH, AssetType = null },
     };
 
