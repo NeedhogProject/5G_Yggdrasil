@@ -21,7 +21,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_Dagger_Thrust_Wind
-  m_Shader: {fileID: -6465566751694194690, guid: 219452fe1421b9c43a10fd59e8a234ac, type: 3}
+  m_Shader: {fileID: -6465566751694194690, guid: 9ee5c8bb46fd6e74598c5212668ab0e5, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -124,7 +124,7 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _HDRBrightness: 1.83
+    - _HDRBrightness: 1
     - _Intensity: 1
     - _Metallic: 0
     - _OcclusionStrength: 1
