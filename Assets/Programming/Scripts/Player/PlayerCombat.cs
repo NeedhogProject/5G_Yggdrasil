@@ -366,6 +366,22 @@ public class PlayerCombat : MonoBehaviour
         Vector3 vDir = transform.position - vHit;
         vDir.y = 0f;
         Quaternion qRot = vDir.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(vDir) : transform.rotation;
+        Camera hitCamera = Camera.main;
+        if (hitCamera != null && colTarget != null)
+        {
+            Vector3 screenHit = hitCamera.WorldToScreenPoint(vHit);
+            if (screenHit.z > hitCamera.nearClipPlane)
+            {
+                Ray viewRay = hitCamera.ScreenPointToRay(screenHit);
+                float hitDistance = Vector3.Dot(vHit - viewRay.origin, viewRay.direction);
+                const float surfaceOffset = 0.06f;
+
+                // Keep the impact at the same screen position, just outside the struck collider.
+                if (hitDistance > 0f && colTarget.Raycast(viewRay, out RaycastHit visibleSurface, hitDistance + surfaceOffset))
+                    vHit = viewRay.GetPoint(Mathf.Max(0f, visibleSurface.distance - surfaceOffset));
+            }
+        }
+
         SpawnVFX(prefab, vHit, qRot);
     }
 

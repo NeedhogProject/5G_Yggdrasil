@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7406428922872063689}
   - component: {fileID: 8608101891283650047}
   - component: {fileID: 6729239498209913696}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 03 Hot Core
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4959,7 +4959,7 @@ GameObject:
   - component: {fileID: 8546083541789804335}
   - component: {fileID: 6667691521819170664}
   - component: {fileID: 974682110961070679}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: VFX_Fireburst
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9857,7 +9857,7 @@ GameObject:
   - component: {fileID: 238274167789997731}
   - component: {fileID: 2700958639690698242}
   - component: {fileID: 8671686380621098543}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 01 Ground Ignition
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14760,7 +14760,7 @@ GameObject:
   - component: {fileID: 1578227068194196397}
   - component: {fileID: 1245263130680092226}
   - component: {fileID: 2215299693273604428}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 02 Flame Pillar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19708,7 +19708,7 @@ GameObject:
   - component: {fileID: 8171169201002821951}
   - component: {fileID: 8738276260785541433}
   - component: {fileID: 7420586491220123320}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 04 Airborne Embers
   m_TagString: Untagged
   m_Icon: {fileID: 0}

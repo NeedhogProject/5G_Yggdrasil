@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5573101957286290805}
   - component: {fileID: 8752362414390131384}
   - component: {fileID: 2235562051639361423}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Copper Ground Arcs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4905,7 +4905,7 @@ GameObject:
   - component: {fileID: 5700062073914796099}
   - component: {fileID: 8254902237740977397}
   - component: {fileID: 5378113827919807279}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Earth Dust
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9741,7 +9741,7 @@ GameObject:
   - component: {fileID: 8169342588268646813}
   - component: {fileID: 7232649499440583305}
   - component: {fileID: 5542478254966412130}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Ochre Ground Arcs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14635,7 +14635,7 @@ GameObject:
   - component: {fileID: 8699112444284606664}
   - component: {fileID: 1948087284480944039}
   - component: {fileID: 6067675100991814908}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: VFX_EarthShieldOrbit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19533,7 +19533,7 @@ GameObject:
   - component: {fileID: 5571467444605398997}
   - component: {fileID: 8467271951553393711}
   - component: {fileID: 4270861615412544440}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Amber Inlay
   m_TagString: Untagged
   m_Icon: {fileID: 0}

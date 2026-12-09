@@ -1354,6 +1354,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -1818,6 +1821,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -2679,6 +2685,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 1789869080}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -3269,6 +3278,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -3318,6 +3330,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1803725478684613465, guid: d14914346e2eb374d80dba349d793387, type: 3}
+      propertyPath: prefabReviveVFX
+      value: 
+      objectReference: {fileID: 5475332188618714597, guid: b2a455a5b74e3b946aa5fb1200e69989, type: 3}
     - target: {fileID: 2889540291284251319, guid: d14914346e2eb374d80dba349d793387, type: 3}
       propertyPath: m_Height
       value: 2
@@ -3326,6 +3342,18 @@ PrefabInstance:
       propertyPath: m_Center.y
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3521086081576361220, guid: d14914346e2eb374d80dba349d793387, type: 3}
+      propertyPath: prefabSpearHitVFX
+      value: 
+      objectReference: {fileID: 34681080548823226, guid: f1b341b7cd363ec4784cf44ed92d6b4f, type: 3}
+    - target: {fileID: 3521086081576361220, guid: d14914346e2eb374d80dba349d793387, type: 3}
+      propertyPath: prefabSwordHitVFX
+      value: 
+      objectReference: {fileID: 34681080548823226, guid: f1b341b7cd363ec4784cf44ed92d6b4f, type: 3}
+    - target: {fileID: 3521086081576361220, guid: d14914346e2eb374d80dba349d793387, type: 3}
+      propertyPath: prefabDaggerHitVFX
+      value: 
+      objectReference: {fileID: 34681080548823226, guid: f1b341b7cd363ec4784cf44ed92d6b4f, type: 3}
     - target: {fileID: 3523993642365406597, guid: d14914346e2eb374d80dba349d793387, type: 3}
       propertyPath: m_Name
       value: Player
@@ -3716,6 +3744,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -6548,6 +6579,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -6669,6 +6703,7 @@ MonoBehaviour:
   cardOverlayColor: {r: 0, g: 0, b: 0, a: 0.5}
   iconRarityAlpha: 0.3
   cardRarityTint: 0.75
+  coverRarityTint: 0.45
 --- !u!114 &1694009869
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6791,6 +6826,14 @@ MonoBehaviour:
   sanityScreenTintMinAlpha: 0.05
   sanityScreenTintBlinkSpeed: 0.6
   sanityScreenTintSpeed: 2.5
+  sanityWobbleStrength: 1
+  sanityWobbleSpeed: 1
+  sanityLensWobble: 1
+  sanityLensAmount: 0.35
+  sanityChromaAmount: 0.6
+  sanityTunnelAmount: 0.55
+  sanityTunnelPulse: 0.08
+  sanityTunnelColor: {r: 0.08, g: 0, b: 0.1, a: 1}
   setEffectSlots: []
   soulOffset: {x: 0, y: 6}
   soulFontSize: 22
@@ -6928,6 +6971,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}

@@ -12822,6 +12822,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1803725478684613465, guid: d14914346e2eb374d80dba349d793387, type: 3}
+      propertyPath: prefabReviveVFX
+      value: 
+      objectReference: {fileID: 5475332188618714597, guid: b2a455a5b74e3b946aa5fb1200e69989, type: 3}
     - target: {fileID: 2889540291284251319, guid: d14914346e2eb374d80dba349d793387, type: 3}
       propertyPath: m_Radius
       value: 0.5
@@ -12830,6 +12834,18 @@ PrefabInstance:
       propertyPath: m_Center.y
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3521086081576361220, guid: d14914346e2eb374d80dba349d793387, type: 3}
+      propertyPath: prefabSpearHitVFX
+      value: 
+      objectReference: {fileID: 34681080548823226, guid: f1b341b7cd363ec4784cf44ed92d6b4f, type: 3}
+    - target: {fileID: 3521086081576361220, guid: d14914346e2eb374d80dba349d793387, type: 3}
+      propertyPath: prefabSwordHitVFX
+      value: 
+      objectReference: {fileID: 34681080548823226, guid: f1b341b7cd363ec4784cf44ed92d6b4f, type: 3}
+    - target: {fileID: 3521086081576361220, guid: d14914346e2eb374d80dba349d793387, type: 3}
+      propertyPath: prefabDaggerHitVFX
+      value: 
+      objectReference: {fileID: 34681080548823226, guid: f1b341b7cd363ec4784cf44ed92d6b4f, type: 3}
     - target: {fileID: 3523993642365406597, guid: d14914346e2eb374d80dba349d793387, type: 3}
       propertyPath: m_Name
       value: Player
