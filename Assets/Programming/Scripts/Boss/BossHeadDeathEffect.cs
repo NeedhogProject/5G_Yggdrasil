@@ -12,7 +12,7 @@
 // 1. 각 BossHead 와 같은 오브젝트에 부착
 // 2. petrifyMaterial 에 MT_Petrification, dissolveMaterial 에 Shader Graphs_Dissolve_Nomarl 연결
 // 3. 원본 머티리얼별 돌 텍스처가 다르면 petrifyMaterialOverrides 에 원본과 석화 머티리얼을 짝지어 넣기
-// 4. 가운데 머리는 startDelay 에 Die 애니메이션 길이 입력, BossNidhogg 의 endingDelay 는 전체 연출 시간보다 길게
+// 4. startDelay 는 0 (Die 모션 없음, 12.09), BossNidhogg 의 endingDelay 는 전체 연출 시간보다 길게
 
 using System.Collections.Generic;
 using UnityEngine;

@@ -202,12 +202,7 @@ public class BossHead : EnemyBase
         // 발사 전 공격만 취소 (이미 발사된 투사체와 설치된 장판은 지속 시간까지 유지)
         CancelAttack();
 
-        if (animator != null)
-        {
-            animator.SetTrigger("Die");
-        }
-
-        // 세 머리 모두 석화 후 디졸브 (가운데는 BossHeadDeathEffect.startDelay 로 Die 애니메이션 대기)
+        // 세 머리 모두 Die 모션 없이 바로 석화 후 디졸브 (정건희 12.09)
         BossHeadDeathEffect deathEffect = GetComponent<BossHeadDeathEffect>();
         if (deathEffect != null)
         {
@@ -219,7 +214,7 @@ public class BossHead : EnemyBase
         }
     }
 
-    // 보스 사망 시 모든 공격 중단 (BossNidhogg 에서 호출, Die 애니메이션은 계속 재생)
+    // 보스 사망 시 모든 공격 중단 (BossNidhogg 에서 호출)
     public void StopAll()
     {
         _bStopped = true;

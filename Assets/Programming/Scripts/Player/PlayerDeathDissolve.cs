@@ -40,6 +40,10 @@ public class PlayerDeathDissolve : MonoBehaviour
     private float _fEndY = 0f;
     private float _fElapsed = 0f;
     private bool _bPlaying = false;
+    private bool _bReverse = false;   // 아래에서 위로 다시 나타나는 중 (어둠 4세트 부활)
+
+    /// <summary>사라지거나 나타나는 데 걸리는 시간</summary>
+    public float Duration => duration;
 
     private void OnDestroy()
     {
@@ -104,8 +108,23 @@ public class PlayerDeathDissolve : MonoBehaviour
         _fEndY = bounds.min.y - fMargin;
         _fElapsed = 0f;
         _bPlaying = true;
+        _bReverse = false;
 
         SetCutoff(_fStartY);
+    }
+
+    /// <summary>Play 로 사라진 뒤 호출. 아래에서 위로 다시 나타나고 끝나면 원래 머티리얼로 되돌림 (어둠 4세트 부활, 정건희 12.09)</summary>
+    public void PlayReverse()
+    {
+        if (_renderers.Count == 0)
+        {
+            return;
+        }
+        _fElapsed = 0f;
+        _bPlaying = true;
+        _bReverse = true;
+
+        SetCutoff(_fEndY);
     }
 
     /// <summary>부활 시 호출. 원래 머티리얼로 되돌림</summary>
@@ -122,6 +141,7 @@ public class PlayerDeathDissolve : MonoBehaviour
         _renderers.Clear();
         _originals.Clear();
         _bPlaying = false;
+        _bReverse = false;
 
         DestroyInstances();
     }
@@ -162,11 +182,24 @@ public class PlayerDeathDissolve : MonoBehaviour
 
         _fElapsed += Time.unscaledDeltaTime;
         float fT = Mathf.Clamp01(_fElapsed / Mathf.Max(0.01f, duration));
-        SetCutoff(Mathf.Lerp(_fStartY, _fEndY, fT));
+        if (_bReverse == true)
+        {
+            SetCutoff(Mathf.Lerp(_fEndY, _fStartY, fT));
+        }
+        else
+        {
+            SetCutoff(Mathf.Lerp(_fStartY, _fEndY, fT));
+        }
 
         if (fT >= 1f)
         {
             _bPlaying = false;
+            // 다 나타나면 원래 머티리얼로 복구
+            if (_bReverse == true)
+            {
+                _bReverse = false;
+                Restore();
+            }
         }
     }
 
