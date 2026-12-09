@@ -82,7 +82,8 @@ public enum SFXClip
     HitDagger,      // 단검으로 몬스터를 맞혔을 때
     HitSword,       // 장검으로 몬스터를 맞혔을 때
     HitSpear,       // 창으로 몬스터를 맞혔을 때
-    ItemPlace,      // 인벤토리, 창고 안에서 아이템 옮겨 놓기 (찹찹)
+    ItemPlace,      // 인벤토리, 창고 안에서 아이템 옮겨 놓기
+    UIButton,       // UI 버튼 누를 때 (타이핑 소리를 짧게 자른 것)
 }
 
 // ───────────────────────────────────────────
@@ -565,7 +566,7 @@ public class AudioManager : MonoBehaviour
         {
             return;
         }
-        PlaySFX(SFXClip.UIClick);
+        PlaySFX(SFXClip.UIButton);
     }
 
     private void Update()

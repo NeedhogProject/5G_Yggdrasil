@@ -422,6 +422,6 @@ public class ScholarSystem : MonoBehaviour
         UpdateIdentificationUI();
 
         // 감정하기 소리는 UI 버튼 소리로 고정 (12.09)
-        AudioManager.Instance?.PlaySFX(SFXClip.UIClick);
+        AudioManager.Instance?.PlaySFX(SFXClip.UIButton);
     }
 }

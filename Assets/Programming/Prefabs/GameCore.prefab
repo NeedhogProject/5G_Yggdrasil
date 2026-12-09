@@ -365,6 +365,11 @@ MonoBehaviour:
     volume: 1
     pitchMin: 0.95
     pitchMax: 1.05
+  - sfx: 30
+    clip: {fileID: 8300000, guid: eaeaa9ebadb345d8952d456586230962, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
   sfxPoolSize: 10
   defaultBGMVolume: 0.7
   defaultSFXVolume: 0.9
