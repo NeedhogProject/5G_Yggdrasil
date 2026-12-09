@@ -58,13 +58,13 @@ Material:
     - _SrcBlend: 5
     - _SrcBlendAlpha: 1
     - _Surface: 1
-    - _VolonoiSpeed: 5
+    - _VolonoiSpeed: 3
     - _VoronoiScale: 10
     - _ZTest: 4
     - _ZWrite: 0
     - _ZWriteControl: 2
     m_Colors:
-    - _SlashColor: {r: 772.8305, g: 120.49353, b: 113.29452, a: 1}
+    - _SlashColor: {r: 68.37879, g: 50.883873, b: 8.708619, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &5951132801436894869

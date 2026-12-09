@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8481050892442380731}
   - component: {fileID: 3035814459354923051}
   - component: {fileID: 8465773496072618817}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 04_Rear_Sparks
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4934,7 +4934,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4999,7 +4999,7 @@ GameObject:
   - component: {fileID: 5713152735414619061}
   - component: {fileID: 2575749423120065761}
   - component: {fileID: 1523321377164587146}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 01_Short_Thrust
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9909,7 +9909,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0081dfbc5e1e77446a412a8018bec4d6, type: 2}
+  - {fileID: 2100000, guid: 6f202617effa14841bb6b3736d9e1d6d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -9974,7 +9974,7 @@ GameObject:
   - component: {fileID: 8480726570222718233}
   - component: {fileID: 8855185158693111472}
   - component: {fileID: 6179310635449135788}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 02_Bright_Edge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14884,7 +14884,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f19a4616ff4bf27479cb0c242a5fe678, type: 2}
+  - {fileID: 2100000, guid: f0476a8617dbe5f4c813d2be530a0005, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -14949,7 +14949,7 @@ GameObject:
   - component: {fileID: 635932347810559509}
   - component: {fileID: 159582640120655612}
   - component: {fileID: 4772951880434201918}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 06_Thrust_Glow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19982,7 +19982,7 @@ GameObject:
   - component: {fileID: 5848254137250136320}
   - component: {fileID: 5993399788284263635}
   - component: {fileID: 8774679837715212843}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 10_Fragment_Glow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -24945,7 +24945,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25010,7 +25010,7 @@ GameObject:
   - component: {fileID: 6147238902502588598}
   - component: {fileID: 1741887232957271578}
   - component: {fileID: 3556799289368627254}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 01_Short_Thrust
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -29920,7 +29920,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0081dfbc5e1e77446a412a8018bec4d6, type: 2}
+  - {fileID: 2100000, guid: 6f202617effa14841bb6b3736d9e1d6d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -29985,7 +29985,7 @@ GameObject:
   - component: {fileID: 5127080371483492674}
   - component: {fileID: 4463953446311770083}
   - component: {fileID: 6552749930830622101}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 03_Twist_Of_Air
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -30419,7 +30419,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationX:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -30472,7 +30472,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationY:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -34917,7 +34917,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -34980,7 +34980,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2025009118398328100}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 03_Thrust_High
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -34996,8 +34996,8 @@ Transform:
   m_GameObject: {fileID: 3084734752716489680}
   serializedVersion: 2
   m_LocalRotation: {x: -0.053814743, y: 0.005583434, z: 0.0003009118, w: 0.9985353}
-  m_LocalPosition: {x: 0, y: 0.132, z: -0.012}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -0.37533, y: 0.396, z: -0.8671}
+  m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6147238902502588598}
@@ -35010,7 +35010,7 @@ Transform:
   - {fileID: 1589636159447986421}
   - {fileID: 5403764200371265821}
   - {fileID: 7395812181331595928}
-  m_Father: {fileID: 4653489752080818822}
+  m_Father: {fileID: 2334243862736241658}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3454805923914647951
 GameObject:
@@ -35023,7 +35023,7 @@ GameObject:
   - component: {fileID: 1388625606156444997}
   - component: {fileID: 890415211011413663}
   - component: {fileID: 725276400333496897}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 07_Wind_Pressure
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -35457,7 +35457,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationX:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -35510,7 +35510,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationY:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -40105,7 +40105,7 @@ GameObject:
   - component: {fileID: 3689405005007974824}
   - component: {fileID: 8826905971915564282}
   - component: {fileID: 4711942354037282350}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 02_Bright_Edge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -45015,7 +45015,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f19a4616ff4bf27479cb0c242a5fe678, type: 2}
+  - {fileID: 2100000, guid: f0476a8617dbe5f4c813d2be530a0005, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -45080,7 +45080,7 @@ GameObject:
   - component: {fileID: 1945746682571754492}
   - component: {fileID: 21440233124183024}
   - component: {fileID: 6460430819708351800}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 04_Rear_Sparks
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -45408,7 +45408,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startSizeY:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 1
       minScalar: 1
       maxCurve:
@@ -45461,7 +45461,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startSizeZ:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 1
       minScalar: 1
       maxCurve:
@@ -50003,7 +50003,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -50068,7 +50068,7 @@ GameObject:
   - component: {fileID: 8044605223950530229}
   - component: {fileID: 1342109756833602815}
   - component: {fileID: 5162051592738454477}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 10_Fragment_Glow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -55031,7 +55031,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -55096,7 +55096,7 @@ GameObject:
   - component: {fileID: 9151164009342462715}
   - component: {fileID: 1677919565170592138}
   - component: {fileID: 6838860992385146690}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 05_Hand_Flash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -59934,7 +59934,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -59999,7 +59999,7 @@ GameObject:
   - component: {fileID: 7395812181331595928}
   - component: {fileID: 1786840936605404443}
   - component: {fileID: 2251305212446735684}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 10_Fragment_Glow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -64962,7 +64962,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -65025,7 +65025,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4653489752080818822}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: VFX_Dagger_TripleThrust
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -65042,12 +65042,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 3, y: 3, z: 3}
+  m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 6588004750571627539}
-  - {fileID: 7042041243991499523}
-  - {fileID: 2025009118398328100}
+  - {fileID: 2334243862736241658}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4952233607021153919
@@ -65059,7 +65057,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6588004750571627539}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 01_Thrust_Left
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -65075,8 +65073,8 @@ Transform:
   m_GameObject: {fileID: 4952233607021153919}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0073639383, y: -0.029021522, z: -0.00021380854, w: 0.99955165}
-  m_LocalPosition: {x: -0.068, y: 0.015, z: 0.018}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -0.57933, y: 0.044999998, z: -0.77709997}
+  m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 442727304370017800}
@@ -65089,7 +65087,7 @@ Transform:
   - {fileID: 273007885664773370}
   - {fileID: 8033168370934298962}
   - {fileID: 5848254137250136320}
-  m_Father: {fileID: 4653489752080818822}
+  m_Father: {fileID: 2334243862736241658}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5079042933994068016
 GameObject:
@@ -65102,7 +65100,7 @@ GameObject:
   - component: {fileID: 8033168370934298962}
   - component: {fileID: 5169330578411178778}
   - component: {fileID: 7452145170062723226}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 09_Mesh_Shadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -65536,7 +65534,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationX:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -65589,7 +65587,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationY:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -70047,7 +70045,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0081dfbc5e1e77446a412a8018bec4d6, type: 2}
+  - {fileID: 2100000, guid: 6f202617effa14841bb6b3736d9e1d6d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -70112,7 +70110,7 @@ GameObject:
   - component: {fileID: 2024386444727103430}
   - component: {fileID: 6336761391640094797}
   - component: {fileID: 2548855904514948162}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 07_Wind_Pressure
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -75194,7 +75192,7 @@ GameObject:
   - component: {fileID: 8856023578124742526}
   - component: {fileID: 7328879078543046575}
   - component: {fileID: 6027720807570026806}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 05_Hand_Flash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -80032,7 +80030,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -80097,7 +80095,7 @@ GameObject:
   - component: {fileID: 6744721498834251231}
   - component: {fileID: 3991019310905031669}
   - component: {fileID: 8332598207671079954}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 07_Wind_Pressure
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -85179,7 +85177,7 @@ GameObject:
   - component: {fileID: 8339569181174851040}
   - component: {fileID: 4593905242926541092}
   - component: {fileID: 797260483148059464}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 06_Thrust_Glow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -90212,7 +90210,7 @@ GameObject:
   - component: {fileID: 6283990031752348188}
   - component: {fileID: 9101028733666068421}
   - component: {fileID: 449444416484879529}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 08_Mesh_Light
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -95099,7 +95097,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0081dfbc5e1e77446a412a8018bec4d6, type: 2}
+  - {fileID: 2100000, guid: 6f202617effa14841bb6b3736d9e1d6d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -95164,7 +95162,7 @@ GameObject:
   - component: {fileID: 8993924248398334330}
   - component: {fileID: 436359767595932559}
   - component: {fileID: 8595936863511246146}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 04_Rear_Sparks
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -100087,7 +100085,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -100152,7 +100150,7 @@ GameObject:
   - component: {fileID: 1852831592274283391}
   - component: {fileID: 1862776392588908282}
   - component: {fileID: 6161346287586749617}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 09_Mesh_Shadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -100586,7 +100584,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationX:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -100639,7 +100637,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationY:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -105097,7 +105095,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0081dfbc5e1e77446a412a8018bec4d6, type: 2}
+  - {fileID: 2100000, guid: 6f202617effa14841bb6b3736d9e1d6d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -105162,7 +105160,7 @@ GameObject:
   - component: {fileID: 273007885664773370}
   - component: {fileID: 3324644294106245967}
   - component: {fileID: 2803425909552398096}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 08_Mesh_Light
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -105596,7 +105594,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationX:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -105649,7 +105647,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationY:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -110049,7 +110047,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0081dfbc5e1e77446a412a8018bec4d6, type: 2}
+  - {fileID: 2100000, guid: 6f202617effa14841bb6b3736d9e1d6d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -110114,7 +110112,7 @@ GameObject:
   - component: {fileID: 6593734982785805525}
   - component: {fileID: 3511206209882010920}
   - component: {fileID: 1100832013232804059}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 03_Twist_Of_Air
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -110548,7 +110546,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationX:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -110601,7 +110599,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationY:
       serializedVersion: 2
-      minMaxState: 0
+      minMaxState: 3
       scalar: 0
       minScalar: 0
       maxCurve:
@@ -115046,7 +115044,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -115111,7 +115109,7 @@ GameObject:
   - component: {fileID: 5403764200371265821}
   - component: {fileID: 2107540957355696365}
   - component: {fileID: 1924861522167243737}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 09_Mesh_Shadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -120056,7 +120054,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0081dfbc5e1e77446a412a8018bec4d6, type: 2}
+  - {fileID: 2100000, guid: 6f202617effa14841bb6b3736d9e1d6d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -120121,7 +120119,7 @@ GameObject:
   - component: {fileID: 1734641363291914121}
   - component: {fileID: 194903416444631440}
   - component: {fileID: 7770936693988215236}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 02_Bright_Edge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -125031,7 +125029,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: f19a4616ff4bf27479cb0c242a5fe678, type: 2}
+  - {fileID: 2100000, guid: f0476a8617dbe5f4c813d2be530a0005, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -125096,7 +125094,7 @@ GameObject:
   - component: {fileID: 1329707766007951144}
   - component: {fileID: 7780079719025918318}
   - component: {fileID: 1879543759390885202}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 05_Hand_Flash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -129934,7 +129932,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -129997,7 +129995,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7042041243991499523}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 02_Thrust_Right
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -130013,8 +130011,8 @@ Transform:
   m_GameObject: {fileID: 7940192447614050287}
   serializedVersion: 2
   m_LocalRotation: {x: -0.033299353, y: 0.029194249, z: 0.0009731047, w: 0.9990185}
-  m_LocalPosition: {x: 0.068, y: 0.053, z: 0.025}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -0.17132999, y: 0.159, z: -0.75609994}
+  m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5713152735414619061}
@@ -130027,6 +130025,40 @@ Transform:
   - {fileID: 6283990031752348188}
   - {fileID: 1852831592274283391}
   - {fileID: 8044605223950530229}
+  m_Father: {fileID: 2334243862736241658}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8038030344412665472
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2334243862736241658}
+  m_Layer: 12
+  m_Name: Visual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2334243862736241658
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8038030344412665472}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.12511, y: 0, z: -0.02}
+  m_LocalScale: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6588004750571627539}
+  - {fileID: 7042041243991499523}
+  - {fileID: 2025009118398328100}
   m_Father: {fileID: 4653489752080818822}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8226437330838477222
@@ -130040,7 +130072,7 @@ GameObject:
   - component: {fileID: 442727304370017800}
   - component: {fileID: 2177332046000614268}
   - component: {fileID: 1649498730241773977}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 01_Short_Thrust
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -134950,7 +134982,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0081dfbc5e1e77446a412a8018bec4d6, type: 2}
+  - {fileID: 2100000, guid: 6f202617effa14841bb6b3736d9e1d6d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -135015,7 +135047,7 @@ GameObject:
   - component: {fileID: 3914090385542400067}
   - component: {fileID: 2236312198543785143}
   - component: {fileID: 2475363505946083622}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 03_Twist_Of_Air
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -139947,7 +139979,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b973c692715b7924aacaff3ed0bd8893, type: 2}
+  - {fileID: 2100000, guid: 1c27dfe2e7d493148931a34400d28445, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -140012,7 +140044,7 @@ GameObject:
   - component: {fileID: 1589636159447986421}
   - component: {fileID: 8384530220921971660}
   - component: {fileID: 8672832141487068615}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 08_Mesh_Light
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -144899,7 +144931,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 0081dfbc5e1e77446a412a8018bec4d6, type: 2}
+  - {fileID: 2100000, guid: 6f202617effa14841bb6b3736d9e1d6d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -144964,7 +144996,7 @@ GameObject:
   - component: {fileID: 5106654587173096587}
   - component: {fileID: 3405497480121641565}
   - component: {fileID: 8616034215274033429}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 06_Thrust_Glow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
