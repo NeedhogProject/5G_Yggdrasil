@@ -60,10 +60,14 @@ public class UIItemTooltip : MonoBehaviour
     [Tooltip("툴팁 바탕에 등급 색이 섞이는 정도 (0 이면 기본 바탕색 그대로)")]
     [SerializeField] [Range(0f, 1f)] private float cardRarityTint = 0.75f;
 
+    [Tooltip("위 어두운 덮개에도 등급 색이 섞이는 정도 (12.09, 0 이면 검정 그대로)")]
+    [SerializeField] [Range(0f, 1f)] private float coverRarityTint = 0.45f;
+
     // 아이콘 칸 안쪽 등급 색 바탕
     private Image _iconRarityBg;
     // 툴팁 아래 바탕 (배경 그림)
     private Image _backImage;
+    private Image _coverImage;   // 위 어두운 덮개 (등급 색 섞기용, 12.09)
 
     // 아이콘 칸 그림 (인벤토리 칸과 같은 어두운 칸)
     private const string ICON_FRAME_PATH = "UI/TooltipIconFrame";
@@ -373,6 +377,15 @@ public class UIItemTooltip : MonoBehaviour
             cardColor.a = backColor.a;
             _backImage.color = cardColor;
         }
+
+        // 위 덮개도 등급 색으로 물들여 바탕 색 차이가 잘 보이게 (12.09)
+        if (_coverImage != null)
+        {
+            Color darkRarity = rarityColor * 0.45f;
+            Color coverColor = Color.Lerp(cardOverlayColor, darkRarity, coverRarityTint);
+            coverColor.a = cardOverlayColor.a;
+            _coverImage.color = coverColor;
+        }
     }
 
     // 미감정 유물은 희귀도 색과 설명(옵션이 드러남)을 숨김
@@ -519,6 +532,7 @@ public class UIItemTooltip : MonoBehaviour
             back.color = backColor;
         }
         _backImage = back;
+        _coverImage = cover;
         if (cover != null)
         {
             cover.sprite = null;

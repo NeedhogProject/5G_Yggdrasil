@@ -763,7 +763,7 @@ public class ShopSystem : MonoBehaviour
         SetDialogue(GetRandomLine(buyLines));
 
         UpdateGoldDisplay();
-        AudioManager.Instance?.PlaySFX(SFXClip.ItemPickup);
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);   // 사고 팔 때 찹찹 소리 (12.09, 원래 파일 없는 ItemPickup)
     }
 
     private void UpdateGoldDisplay()
@@ -996,7 +996,7 @@ public class ShopSystem : MonoBehaviour
         SetDialogue(GetRandomLine(buyLines));
 
         UpdateGoldDisplay();
-        AudioManager.Instance?.PlaySFX(SFXClip.ItemPickup);
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);   // 사고 팔 때 찹찹 소리 (12.09, 원래 파일 없는 ItemPickup)
     }
 
     // 아이템 판매가 (구매가 × 비율)
@@ -1097,6 +1097,8 @@ public class ShopSystem : MonoBehaviour
                 {
                     _stagedItems[i].quantity = _stagedItems[i].quantity + 1;
                     RefreshSellStaging();
+                    // 판매창에 담거나 뺄 때 찹찹 소리 (12.09)
+                    AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
                 }
                 else
                 {
@@ -1120,6 +1122,8 @@ public class ShopSystem : MonoBehaviour
                 _stagedItems[i].quantity = _stagedItems[i].quantity + 1;
                 slot.SetSaleMarked(true);
                 RefreshSellStaging();
+                // 판매창에 담거나 뺄 때 찹찹 소리 (12.09)
+                AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
             }
             else
             {
@@ -1140,6 +1144,10 @@ public class ShopSystem : MonoBehaviour
         _stagedItems.Add(entry);
 
         RefreshSellStaging();
+
+        // 판매창에 담거나 뺄 때 찹찹 소리 (12.09)
+
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
     }
 
     // 인벤 슬롯 우클릭으로 담기 취소 (어둡게 마킹된 슬롯을 다시 누름)
@@ -1177,6 +1185,8 @@ public class ShopSystem : MonoBehaviour
                     _stagedItems.RemoveAt(i);
                 }
                 RefreshSellStaging();
+                // 판매창에 담거나 뺄 때 찹찹 소리 (12.09)
+                AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
                 return;
             }
             return;
@@ -1200,6 +1210,10 @@ public class ShopSystem : MonoBehaviour
         }
 
         RefreshSellStaging();
+
+        // 판매창에 담거나 뺄 때 찹찹 소리 (12.09)
+
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
     }
 
     // 판매창 카드 우클릭으로 빼기 (마킹 해제, 인벤은 원래 그대로라 복원 불필요)
@@ -1311,7 +1325,7 @@ public class ShopSystem : MonoBehaviour
 
         UpdateGoldDisplay();
         RefreshSellStaging();
-        AudioManager.Instance?.PlaySFX(SFXClip.ItemPickup);
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);   // 사고 팔 때 찹찹 소리 (12.09, 원래 파일 없는 ItemPickup)
     }
 
     // 인벤 아이템을 우클릭하면 그 물건 하나만 파는 판매 확인 팝업을 연다 (InventorySlot 에서 호출)
@@ -1772,6 +1786,13 @@ public class ShopSystem : MonoBehaviour
         while (i < length)
         {
             dialogueText.text = dialogueText.text + text[i];
+
+            // 타이핑 사운드 (NPCDialogue 와 같게 공백 빼고 글자마다, 12.09)
+            if (text[i] != ' ' && AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlaySFX(SFXClip.UIClick);
+            }
+
             i = i + 1;
             yield return new WaitForSecondsRealtime(dialogueTextSpeed);
         }

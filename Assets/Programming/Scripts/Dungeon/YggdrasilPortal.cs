@@ -135,6 +135,7 @@ public class YggdrasilPortal : MonoBehaviour
             msg = "윗층으로 올라가시겠습니까?";
         }
 
+        // 확인창 소리는 ConfirmDialogUI.Show 에서 냄 (김보민 12.09)
         if (ConfirmDialogUI.Instance != null)
             ConfirmDialogUI.Instance.Show(msg, OnConfirmEnter, null);
         else

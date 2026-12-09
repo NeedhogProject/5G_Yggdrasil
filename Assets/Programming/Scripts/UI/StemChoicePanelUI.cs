@@ -147,6 +147,8 @@ public class StemChoicePanelUI : MonoBehaviour
 
     private void OnUpClicked()
     {
+        // 고르면 던전 입장 팝업 소리 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.DungeonPopup);
         StemConnector stem = FindNearestStem();
         gameObject.SetActive(false);
         if (stem != null)
@@ -157,6 +159,8 @@ public class StemChoicePanelUI : MonoBehaviour
 
     private void OnDownClicked()
     {
+        // 고르면 던전 입장 팝업 소리 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.DungeonPopup);
         StemConnector stem = FindNearestStem();
         gameObject.SetActive(false);
         if (stem != null)

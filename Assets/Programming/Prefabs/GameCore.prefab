@@ -256,8 +256,120 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c70c19230553d5429f88b48b4ce0696, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
-  bgmEntries: []
-  sfxEntries: []
+  bgmEntries:
+  - track: 1
+    clip: {fileID: 8300000, guid: 40f421fc0ba95ae4eae4f89901bb748b, type: 3}
+  sfxEntries:
+  - sfx: 0
+    clip: {fileID: 8300000, guid: bdbc7ead7e2a83b459ed06b9194f27bf, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 1
+    clip: {fileID: 8300000, guid: 7350f6f7633892b4eb43b79a9ad59a23, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 2
+    clip: {fileID: 8300000, guid: 80d88eb9cb364d241ae348e5d5c38ca6, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 3
+    clip: {fileID: 8300000, guid: ff108015f4ef4eb4b9d3ba77dec67b54, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 4
+    clip: {fileID: 8300000, guid: 04592b9bf406b2c44aa27bb2e657d884, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 7
+    clip: {fileID: 8300000, guid: 51fa304622f7d884f8d94a99dac26e8f, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 8
+    clip: {fileID: 8300000, guid: 34940e1383583c74e9af85422b17702a, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 9
+    clip: {fileID: 8300000, guid: 448ab42a95aed834693e0adcf7280abb, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 10
+    clip: {fileID: 8300000, guid: 5b3446080b6dce14fa0d2519c77d5ac9, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 15
+    clip: {fileID: 8300000, guid: 7c2729f8ad553b84894884dc7ce34148, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 17
+    clip: {fileID: 8300000, guid: 485e9b2d1761fe94290bf57702f6a502, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 21
+    clip: {fileID: 8300000, guid: 8f2a9881a5a6d0a479c2501e779b5dcb, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 22
+    clip: {fileID: 8300000, guid: b21bc8f8c356c5c4bb198ea870b24743, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 23
+    clip: {fileID: 8300000, guid: 36d50c575412b6d428c5202ed9646b3f, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 24
+    clip: {fileID: 8300000, guid: 6088b567c0053994683cb05e97068917, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 25
+    clip: {fileID: 8300000, guid: de7ce68ce94dd81499a6318c6c2b0f11, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 26
+    clip: {fileID: 8300000, guid: 3881960e81c7d344f96f7cd2e15b3285, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 27
+    clip: {fileID: 8300000, guid: 2ea45533d63d7ad4b8a38f85242b11cf, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 28
+    clip: {fileID: 8300000, guid: 837b956b93492354181077189d955393, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
+  - sfx: 6
+    clip: {fileID: 8300000, guid: 030d7bd5d5a04d45bd19b7535b44f886, type: 3}
+    volume: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+  - sfx: 29
+    clip: {fileID: 8300000, guid: bc8cdd09ca6b4c85813f195bdc72097d, type: 3}
+    volume: 1
+    pitchMin: 0.95
+    pitchMax: 1.05
+  - sfx: 30
+    clip: {fileID: 8300000, guid: eaeaa9ebadb345d8952d456586230962, type: 3}
+    volume: 1
+    pitchMin: 1
+    pitchMax: 1
   sfxPoolSize: 10
   defaultBGMVolume: 0.7
   defaultSFXVolume: 0.9

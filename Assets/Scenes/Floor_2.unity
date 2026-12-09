@@ -24302,6 +24302,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -51205,6 +51208,7 @@ MonoBehaviour:
   cardOverlayColor: {r: 0, g: 0, b: 0, a: 0.5}
   iconRarityAlpha: 0.3
   cardRarityTint: 0.75
+  coverRarityTint: 0.45
 --- !u!114 &914685730
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -52823,6 +52827,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 676383513}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -57918,6 +57925,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -68311,6 +68321,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -85438,6 +85451,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -91863,6 +91879,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -126606,6 +126625,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}

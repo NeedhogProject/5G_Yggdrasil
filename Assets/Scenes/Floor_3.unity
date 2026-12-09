@@ -38551,6 +38551,7 @@ MonoBehaviour:
   cardOverlayColor: {r: 0, g: 0, b: 0, a: 0.5}
   iconRarityAlpha: 0.3
   cardRarityTint: 0.75
+  coverRarityTint: 0.45
 --- !u!114 &914685730
 MonoBehaviour:
   m_ObjectHideFlags: 0

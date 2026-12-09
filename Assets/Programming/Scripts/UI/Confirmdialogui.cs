@@ -108,6 +108,9 @@ public class ConfirmDialogUI : MonoBehaviour
     // 예 클릭
     private void OnYesClicked()
     {
+        // 예를 누르면 던전 입장 팝업 소리 (포탈, 줄기 확인창, 12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.DungeonPopup);
+
         Action callback = _onYes;
         Close();
 

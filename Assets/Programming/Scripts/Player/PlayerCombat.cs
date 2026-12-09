@@ -220,6 +220,54 @@ public class PlayerCombat : MonoBehaviour
         return false;
     }
 
+    private int _nLastHitSoundFrame = -1;   // 같은 순간 여러 마리를 맞혀도 타격음은 한 번만
+    private int _nLastHitSoundIndex = -1;
+
+    // 무기 종류에 맞는 타격음 (김보민 12.09)
+    private void PlayHitSound(int hitIndex)
+    {
+        if (AudioManager.Instance == null || CurrentWeapon == null)
+        {
+            return;
+        }
+        if (_nLastHitSoundFrame == Time.frameCount && _nLastHitSoundIndex == hitIndex)
+        {
+            return;
+        }
+        _nLastHitSoundFrame = Time.frameCount;
+        _nLastHitSoundIndex = hitIndex;
+
+        SFXClip clip = SFXClip.HitSword;
+        if (CurrentWeapon.ResolvedWeaponType == WeaponType.Dagger)
+        {
+            clip = SFXClip.HitDagger;
+        }
+        else if (CurrentWeapon.ResolvedWeaponType == WeaponType.Spear)
+        {
+            clip = SFXClip.HitSpear;
+        }
+        AudioManager.Instance.PlaySFX(clip);
+    }
+
+    // 무기 종류에 맞는 휘두르는 소리 (김보민 12.09)
+    private void PlayAttackSound()
+    {
+        if (AudioManager.Instance == null || CurrentWeapon == null)
+        {
+            return;
+        }
+        SFXClip clip = SFXClip.AttackSword;
+        if (CurrentWeapon.ResolvedWeaponType == WeaponType.Dagger)
+        {
+            clip = SFXClip.AttackDagger;
+        }
+        else if (CurrentWeapon.ResolvedWeaponType == WeaponType.Spear)
+        {
+            clip = SFXClip.AttackSpear;
+        }
+        AudioManager.Instance.PlaySFX(clip);
+    }
+
     private void TryAttackChecked()
     {
         if (CanAttack == false)
@@ -256,6 +304,9 @@ public class PlayerCombat : MonoBehaviour
         }
 
         _attackCooldownTimer = AttackInterval;
+
+        // 무기별 휘두르는 소리 (김보민 12.09)
+        PlayAttackSound();
 
         // 공격 애니메이션 트리거 (무기별 모션은 PlayerWeaponAnimator 가 컨트롤러를 교체해 적용)
         if (_animator != null)
@@ -392,6 +443,9 @@ public class PlayerCombat : MonoBehaviour
             float damage = CalculateDamage(hitIndex);
             // 직접 공격 (일반 몬스터 경직 대상)
             enemy.TakeDirectHit(damage);
+
+            // 몬스터를 맞혔을 때만 철퍽 타격음 (김보민 12.09)
+            PlayHitSound(hitIndex);
 
             // 타격 이펙트 (단검은 히트마다)
             SpawnHitVFX(target);

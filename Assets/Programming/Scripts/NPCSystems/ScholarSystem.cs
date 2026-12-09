@@ -27,6 +27,19 @@ public class ScholarSystem : MonoBehaviour
     [Header("감정 설정")]
     public int identifyCost = 50;
 
+    [Header("상세 정보 (툴팁처럼 이름 아래에 표시, 12.09)")]
+    [SerializeField] private Vector2 detailSize = new Vector2(540f, 120f);   // 상세 정보 상자 크기 (세로는 글 길이에 맞춰 늘어남)
+    [SerializeField] private float detailGap = 6f;                            // 이름 글자와 상자 사이
+    [SerializeField] private float detailFontSize = 18f;                      // 상세 정보 글자 크기
+    [SerializeField] private float detailLineSpacing = 22f;                   // 상세 정보 줄 간격 (TMP 줄 간격 값)
+    [SerializeField] private Vector2 detailPadding = new Vector2(22f, 14f);  // 상자 안 여백 (가로, 세로)
+    [SerializeField] private float detailBottomGap = 12f;                     // 상자와 아래 감정 비용 글 사이
+    [SerializeField] private Color detailBoxColor = new Color(0f, 0f, 0f, 0.45f);   // 상자 바탕
+    [SerializeField] [Range(0f, 1f)] private float detailRarityTint = 0.35f;        // 상자 바탕에 섞을 등급 색
+
+    private Image _detailBox;
+    private TMP_Text _detailText;
+
     // 감정창에서 ESC 로 닫을 때 돌아갈 NPC 대화 메뉴 콜백 (NPCInteractable 가 설정)
     public System.Action onBackToMenu = null;
 
@@ -105,6 +118,10 @@ public class ScholarSystem : MonoBehaviour
 
         dialogueText.text = "유물 감정이 필요하신가요? 인벤토리에서 유물을 우클릭해 보여주세요.";
         relicInfoText.text = "";
+        if (_detailBox != null)
+        {
+            _detailBox.gameObject.SetActive(false);
+        }
         identifyCostText.text = $"감정 비용: {identifyCost} 달란";
         identifyButton.interactable = false;
         SetRelicIcon(null);
@@ -120,6 +137,7 @@ public class ScholarSystem : MonoBehaviour
         scholarPanel.SetActive(false);
         isOpen = false;
 
+        UnmarkSlot();
         selectedRelic = null;
         onBackToMenu = null;
         SetRelicIcon(null);
@@ -140,12 +158,73 @@ public class ScholarSystem : MonoBehaviour
             return;
         }
 
+        // 이미 감정창에 올린 유물을 다시 우클릭하면 감정창에서 뺌 (12.09)
+        if (relic == selectedRelic)
+        {
+            ClearSelectedRelic();
+            dialogueText.text = "유물을 감정창에서 내렸어요. 다른 유물을 우클릭해 보여주세요.";
+            AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
+            return;
+        }
+
+        UnmarkSlot();
         selectedRelic = relic;
 
         // 선택한 유물의 이미지 표시
         SetRelicIcon(relic.RelicData != null ? relic.RelicData.itemIcon : null);
 
+        // 인벤토리 칸을 어둡게 해 감정창에 올라간 유물임을 표시 (12.09)
+        MarkSlot(relic);
+        // 감정창에 올릴 때 찹찹 소리 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
+
         UpdateIdentificationUI();
+    }
+
+    private InventorySlot _markedSlot = null;   // 감정창에 올라간 유물의 인벤토리 칸
+
+    // 감정창에 올린 유물 칸 어둡게
+    private void MarkSlot(RelicInstance _relic)
+    {
+        if (InventorySystem.Instance == null)
+        {
+            return;
+        }
+        for (int i = 0; i < InventorySystem.Instance.slots.Count; i++)
+        {
+            InventorySlot slot = InventorySystem.Instance.slots[i];
+            if (slot != null && slot.IsOwner == true && slot.CurrentInstance == _relic)
+            {
+                slot.SetSaleMarked(true);
+                _markedSlot = slot;
+                return;
+            }
+        }
+    }
+
+    // 어둡게 한 칸 되돌리기
+    private void UnmarkSlot()
+    {
+        if (_markedSlot != null)
+        {
+            _markedSlot.SetSaleMarked(false);
+        }
+        _markedSlot = null;
+    }
+
+    // 감정창 비우기 (처음 연 상태로, 12.09)
+    private void ClearSelectedRelic()
+    {
+        UnmarkSlot();
+        selectedRelic = null;
+        SetRelicIcon(null);
+        relicInfoText.text = "";
+        if (_detailBox != null)
+        {
+            _detailBox.gameObject.SetActive(false);
+        }
+        identifyCostText.text = $"감정 비용: {identifyCost} 달란";
+        identifyButton.interactable = false;
     }
 
     // 감정창에 선택한 유물의 이미지를 표시 (없으면 숨김)
@@ -174,18 +253,143 @@ public class ScholarSystem : MonoBehaviour
             return;
         }
 
+        EnsureDetailBox();
+
         if (selectedRelic.IsIdentified == true)
         {
-            relicInfoText.text             = $"{selectedRelic.RelicData.itemName}\n{selectedRelic.RelicData.relicEffect}";
+            // 이름만 크게, 효과와 설명은 아래 상세 상자에 (툴팁과 같은 방식, 12.09)
+            RelicData data = selectedRelic.RelicData;
+            Color rarityColor = UIItemTooltip.GetRarityColor(data.rarity);
+            relicInfoText.text             = data.itemName;
+            relicInfoText.color            = rarityColor;
+            SetDetail(BuildDetailText(data), rarityColor);
             identifyCostText.text          = "이미 감정된 유물입니다.";
             identifyButton.interactable    = false;
         }
         else
         {
-            relicInfoText.text             = "미감정 유물\n감정이 필요합니다.";
+            relicInfoText.text             = "미감정 유물";
+            relicInfoText.color            = Color.white;
+            SetDetail("감정하면 효과와 설명을 알 수 있습니다.", Color.gray);
             identifyCostText.text          = $"감정 비용: {identifyCost} 달란";
             identifyButton.interactable    = PlayerStats.Instance.gold >= identifyCost;
         }
+    }
+
+    // 상세 정보 글: 효과, 판매가, 설명 (12.09)
+    private string BuildDetailText(RelicData _data)
+    {
+        string effect = _data.relicEffect;
+        string result = "효과: " + effect;
+        result += "\n판매가: " + _data.SellPrice + " 달란";
+        if (string.IsNullOrEmpty(_data.itemDescription) == false)
+        {
+            result += "\n\n" + _data.itemDescription;
+        }
+        return result;
+    }
+
+    // 이름 글자 아래에 상세 정보 상자를 한 번 만들어 둠 (12.09)
+    private void EnsureDetailBox()
+    {
+        if (_detailBox != null || relicInfoText == null)
+        {
+            return;
+        }
+
+        // 이름은 한 줄만 쓰므로 위쪽 정렬
+        relicInfoText.alignment = TextAlignmentOptions.Top;
+
+        RectTransform nameRect = relicInfoText.rectTransform;
+        GameObject boxObj = new GameObject("RelicDetailBox", typeof(RectTransform));
+        boxObj.transform.SetParent(nameRect.parent, false);
+        boxObj.transform.SetSiblingIndex(nameRect.GetSiblingIndex() + 1);
+
+        RectTransform boxRect = boxObj.GetComponent<RectTransform>();
+        boxRect.anchorMin = nameRect.anchorMin;
+        boxRect.anchorMax = nameRect.anchorMin;
+        boxRect.pivot = new Vector2(0.5f, 1f);
+        boxRect.sizeDelta = detailSize;
+        // 이름 글자 칸 위쪽에서 한 줄 내려온 자리부터 시작
+        float fNameTop = nameRect.anchoredPosition.y + nameRect.rect.height * (1f - nameRect.pivot.y);
+        float fLine = relicInfoText.fontSize * 1.4f;
+        boxRect.anchoredPosition = new Vector2(nameRect.anchoredPosition.x, fNameTop - fLine - detailGap);
+
+        _detailBox = boxObj.AddComponent<Image>();
+        _detailBox.raycastTarget = false;
+        _detailBox.color = detailBoxColor;
+
+        GameObject textObj = new GameObject("RelicDetailText", typeof(RectTransform));
+        textObj.transform.SetParent(boxObj.transform, false);
+        RectTransform textRect = textObj.GetComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = new Vector2(detailPadding.x, detailPadding.y);
+        textRect.offsetMax = new Vector2(-detailPadding.x, -detailPadding.y);
+
+        TextMeshProUGUI text = textObj.AddComponent<TextMeshProUGUI>();
+        text.font = relicInfoText.font;
+        text.fontSize = detailFontSize;
+        text.lineSpacing = detailLineSpacing;
+        text.paragraphSpacing = 6f;
+        text.alignment = TextAlignmentOptions.TopLeft;
+        text.color = new Color(0.92f, 0.92f, 0.92f, 1f);
+        text.raycastTarget = false;
+        text.textWrappingMode = TextWrappingModes.Normal;
+        _detailText = text;
+    }
+
+    // 상세 정보 글과 등급 색 바탕 적용
+    private void SetDetail(string _sText, Color _rarityColor)
+    {
+        if (_detailText != null)
+        {
+            _detailText.text = _sText;
+        }
+        if (_detailBox != null)
+        {
+            Color boxColor = Color.Lerp(detailBoxColor, _rarityColor * 0.5f, detailRarityTint);
+            boxColor.a = detailBoxColor.a;
+            _detailBox.color = boxColor;
+            _detailBox.gameObject.SetActive(true);
+            FitDetailBox();
+        }
+    }
+
+    // 상자는 이름 아래부터 감정 비용 글 위까지만 쓰고, 글이 길면 글자를 줄여 그 안에 맞춤 (버튼과 비용 글은 움직이지 않음, 12.09)
+    private void FitDetailBox()
+    {
+        if (_detailBox == null || _detailText == null)
+        {
+            return;
+        }
+        RectTransform boxRect = _detailBox.rectTransform;
+        float fTextWidth = detailSize.x - detailPadding.x * 2f;
+
+        // 상자가 쓸 수 있는 최대 높이: 감정 비용 글이 실제로 그려지는 윗선까지
+        float fMaxHeight = 9999f;
+        if (identifyCostText != null && identifyCostText.rectTransform.parent == boxRect.parent)
+        {
+            identifyCostText.ForceMeshUpdate();
+            float fCostTop = identifyCostText.rectTransform.localPosition.y + identifyCostText.textBounds.max.y;
+            float fBoxTop = boxRect.localPosition.y;
+            fMaxHeight = fBoxTop - fCostTop - detailBottomGap;
+        }
+
+        // 원래 글자 크기로 먼저 재고, 넘치면 한 단계씩 줄임
+        float fFont = detailFontSize;
+        _detailText.fontSize = fFont;
+        Vector2 preferred = _detailText.GetPreferredValues(_detailText.text, fTextWidth, 0f);
+        while (preferred.y + detailPadding.y * 2f > fMaxHeight && fFont > 12f)
+        {
+            fFont = fFont - 1f;
+            _detailText.fontSize = fFont;
+            preferred = _detailText.GetPreferredValues(_detailText.text, fTextWidth, 0f);
+        }
+
+        float fHeight = Mathf.Max(detailSize.y, preferred.y + detailPadding.y * 2f);
+        fHeight = Mathf.Min(fHeight, fMaxHeight);
+        boxRect.sizeDelta = new Vector2(detailSize.x, fHeight);
     }
 
     private void OnIdentifyClicked()
@@ -217,6 +421,7 @@ public class ScholarSystem : MonoBehaviour
 
         UpdateIdentificationUI();
 
-        AudioManager.Instance?.PlaySFX(SFXClip.SetEffectActivate);
+        // 감정하기 소리는 UI 버튼 소리로 고정 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.UIButton);
     }
 }

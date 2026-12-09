@@ -198,7 +198,8 @@ public class StorageUI : MonoBehaviour
         RefreshAllIconPositions();
 
         Time.timeScale = 0f;
-        AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);
+        // 상자 여닫는 소리 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.StorageOpen);
 
         // 창고를 열면 인벤토리도 같이 열기 (드래그로 아이템 옮기기 위함)
         InventoryUI inventoryUI = ResolveInventoryUI();
@@ -218,7 +219,8 @@ public class StorageUI : MonoBehaviour
         _isOpen = false;
 
         Time.timeScale = 1f;
-        AudioManager.Instance?.PlaySFX(SFXClip.UIClose);
+        // 상자 여닫는 소리 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.StorageOpen);
 
         // 같이 열었던 인벤토리도 닫기
         InventoryUI inventoryUI = ResolveInventoryUI();
@@ -498,7 +500,7 @@ public class StorageUI : MonoBehaviour
         if (CanPlaceAt(startX, startY, instance.EffectiveSize, null) == true)
         {
             OccupyCellsOnly(ownerSlot, instance);
-            AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);
+            AudioManager.Instance?.PlaySFX(SFXClip.ItemEquip);   // 회전 소리 (12.09)
             return true;
         }
 
@@ -511,7 +513,7 @@ public class StorageUI : MonoBehaviour
             ownerSlot.ClearSlot();
 
             OccupyArea(target, instance);
-            AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);
+            AudioManager.Instance?.PlaySFX(SFXClip.ItemEquip);   // 회전 소리 (12.09)
             return true;
         }
 
@@ -904,5 +906,8 @@ public class StorageUI : MonoBehaviour
         // 기존 영역 해제 후 새 위치에 점유
         ReleaseArea(fromOwner);
         OccupyArea(toOwner, fromInstance);
+
+        // 창고 안에서 옮겨 놓는 찹찹 소리 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
     }
 }

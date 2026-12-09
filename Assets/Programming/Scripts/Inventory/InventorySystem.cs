@@ -750,6 +750,9 @@ public class InventorySystem : MonoBehaviour
         }
         OccupyAreaOnly(toSlot, item);
 
+        // 아이템 옮겨 놓는 찹찹 소리 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
+
         return true;
     }
 
@@ -1162,11 +1165,13 @@ public class InventorySystem : MonoBehaviour
             {
                 RemoveItem(instance);
                 playerEquipment.EquipItem(weaponInstance);
+                AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);   // 장착 소리 (12.09 회전 소리와 맞바꿈)
             }
             else if (instance is ArmorInstance armorInstance)
             {
                 RemoveItem(instance);
                 playerEquipment.EquipItem(armorInstance);
+                AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);   // 장착 소리 (12.09 회전 소리와 맞바꿈)
             }
             else
             {
@@ -1255,6 +1260,7 @@ public class InventorySystem : MonoBehaviour
             // 장착 전에 인벤토리에서 먼저 제거 (복사 방지)
             RemoveItem(relicInstance);
             playerEquipment.EquipItem(relicInstance);
+            AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);   // 장착 소리 (12.09 회전 소리와 맞바꿈)
         }
     }
 
@@ -1332,7 +1338,7 @@ public class InventorySystem : MonoBehaviour
         if (CanPlaceAt(startX, startY, instance.EffectiveSize) == true)
         {
             OccupyAreaWithInstance(ownerSlot, item, instance);
-            AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);
+            AudioManager.Instance?.PlaySFX(SFXClip.ItemEquip);   // 회전 소리 (12.09 장착 소리와 맞바꿈)
             return true;
         }
 
@@ -1346,7 +1352,7 @@ public class InventorySystem : MonoBehaviour
 
             target.SetItem(instance);
             OccupyAreaOnly(target, item);
-            AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);
+            AudioManager.Instance?.PlaySFX(SFXClip.ItemEquip);   // 회전 소리 (12.09 장착 소리와 맞바꿈)
             return true;
         }
 
@@ -1394,6 +1400,9 @@ public class InventorySystem : MonoBehaviour
 
         // 인벤토리에서 제거 (가리킨 칸 기준)
         RemoveItemAtSlot(owner);
+
+        // 아이템 버리는 소리 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemDrop);
 
         _hoveredSlot = null;
         Debug.Log("[InventorySystem] 아이템 버림(G): " + data.itemName);
