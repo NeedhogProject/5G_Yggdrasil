@@ -52,6 +52,7 @@ GameObject:
   - component: {fileID: 1803725478684613465}
   - component: {fileID: 8208367483789042878}
   - component: {fileID: -6918653265172976839}
+  - component: {fileID: 1224032133666131823}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -192,6 +193,7 @@ MonoBehaviour:
   prefabDaggerHitVFX: {fileID: 0}
   prefabSwordHitVFX: {fileID: 0}
   prefabSpearHitVFX: {fileID: 0}
+  fDaggerLockEndRatio: 0.6
   _currentAttackInterval: 0
 --- !u!114 &6010569377580550517
 MonoBehaviour:
@@ -318,6 +320,20 @@ MonoBehaviour:
   daggerOverride: {fileID: 22100000, guid: 702f8d6945893704bb7eaa0506840bd2, type: 2}
   swordOverride: {fileID: 22100000, guid: ced49e1a10512274087aea65897e907b, type: 2}
   spearOverride: {fileID: 22100000, guid: f33b82ae69990f443b0e3544355595bf, type: 2}
+--- !u!114 &1224032133666131823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3523993642365406597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69f39ad525dbb7e449895bddebd717a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDeathDissolve
+  dissolveMaterial: {fileID: 0}
+  duration: 1.5
 --- !u!1 &3602569819572514799
 GameObject:
   m_ObjectHideFlags: 0
