@@ -114,7 +114,10 @@ public class PlayerCombat : MonoBehaviour
     public bool IsAttacking => _isAttacking == true && _bAttackCanceled == false;
 
     /// <summary>경직 중이라 이동 캔슬 불가한지</summary>
-    public bool IsAttackLocked => IsAttacking == true && _fAttackLockTimer > 0f;
+    public bool IsAttackLocked => IsAttacking == true && (_fAttackLockTimer > 0f || IsDaggerEquipped == true);
+
+    // 단검은 3연타 모션이 끝날 때까지 경직 (이동으로 콤보가 끊기지 않게, 정건희 12.09)
+    private bool IsDaggerEquipped => CurrentWeapon != null && CurrentWeapon.ResolvedWeaponType == WeaponType.Dagger;
 
     /// <summary>경직 이후 이동 입력으로 공격 모션 캔슬 (PlayerController 에서 호출)</summary>
     public void CancelAttack()
