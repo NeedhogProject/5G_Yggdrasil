@@ -750,6 +750,9 @@ public class InventorySystem : MonoBehaviour
         }
         OccupyAreaOnly(toSlot, item);
 
+        // 아이템 옮겨 놓는 찹찹 소리 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
+
         return true;
     }
 
@@ -1162,11 +1165,13 @@ public class InventorySystem : MonoBehaviour
             {
                 RemoveItem(instance);
                 playerEquipment.EquipItem(weaponInstance);
+                AudioManager.Instance?.PlaySFX(SFXClip.ItemEquip);
             }
             else if (instance is ArmorInstance armorInstance)
             {
                 RemoveItem(instance);
                 playerEquipment.EquipItem(armorInstance);
+                AudioManager.Instance?.PlaySFX(SFXClip.ItemEquip);
             }
             else
             {
@@ -1255,6 +1260,7 @@ public class InventorySystem : MonoBehaviour
             // 장착 전에 인벤토리에서 먼저 제거 (복사 방지)
             RemoveItem(relicInstance);
             playerEquipment.EquipItem(relicInstance);
+            AudioManager.Instance?.PlaySFX(SFXClip.ItemEquip);
         }
     }
 
@@ -1394,6 +1400,9 @@ public class InventorySystem : MonoBehaviour
 
         // 인벤토리에서 제거 (가리킨 칸 기준)
         RemoveItemAtSlot(owner);
+
+        // 아이템 버리는 소리 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemDrop);
 
         _hoveredSlot = null;
         Debug.Log("[InventorySystem] 아이템 버림(G): " + data.itemName);

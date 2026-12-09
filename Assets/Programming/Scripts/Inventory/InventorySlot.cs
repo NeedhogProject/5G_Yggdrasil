@@ -126,6 +126,7 @@ public class InventorySlot : MonoBehaviour,
         // 2. 놓은 자리에 아이템 1개가 있으면 서로 위치 교환
         if (targetOwners != null && targetOwners.Count == 1 && TrySwap(bToStorage, fromSlot, draggedInstance, targetOwners[0], vTarget) == true)
         {
+            AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
             return;
         }
 
@@ -250,6 +251,9 @@ public class InventorySlot : MonoBehaviour,
     // 보관함에서 데이터와 칸까지 제거
     private static void RemoveFromContainer(bool _bStorage, InventorySlot _ownerSlot, ItemInstance _instance)
     {
+        // 인벤토리와 창고 사이를 옮길 때 찹찹 소리 (12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
+
         if (_bStorage == true)
         {
             StorageUI.Instance.RemoveFromStorageData(_instance);

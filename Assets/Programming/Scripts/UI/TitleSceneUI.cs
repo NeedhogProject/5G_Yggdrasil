@@ -60,6 +60,9 @@ public class TitleSceneUI : MonoBehaviour
             roomCodeInput.onSelect.AddListener(OnRoomCodeSelected);
             roomCodeInput.onDeselect.AddListener(OnRoomCodeDeselected);
         }
+
+        // 타이틀 버튼을 누르면 던전 입장 팝업 소리 (12.09)
+        AddClickSound();
     }
 
     // 방 코드 입력창 선택 시 한글 입력 끄기
@@ -187,6 +190,27 @@ public class TitleSceneUI : MonoBehaviour
     }
 
     // 접속 중에는 버튼 잠금
+    // 싱글 플레이, 멀티 플레이 버튼에만 누를 때 던전 입장 소리 붙이기 (12.09)
+    private void AddClickSound()
+    {
+        if (singlePlayButton != null)
+        {
+            singlePlayButton.onClick.AddListener(PlayClickSound);
+            singlePlayButton.gameObject.AddComponent<SkipClickSound>();
+        }
+        if (multiPlayButton != null)
+        {
+            multiPlayButton.onClick.AddListener(PlayClickSound);
+            multiPlayButton.gameObject.AddComponent<SkipClickSound>();
+        }
+    }
+
+    // 타이틀 버튼 소리
+    private void PlayClickSound()
+    {
+        AudioManager.Instance?.PlaySFX(SFXClip.DungeonPopup);
+    }
+
     private void SetButtonsInteractable(bool _bInteractable)
     {
         Button[] buttons = { singlePlayButton, multiPlayButton, quitButton, joinConfirmButton, joinCancelButton };

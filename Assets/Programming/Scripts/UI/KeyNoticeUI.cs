@@ -84,6 +84,12 @@ public class KeyNoticeUI : MonoBehaviour
 
         float holdUntil = Time.unscaledTime + Mathf.Max(duration, 0.1f);
 
+        // 새 안내가 뜰 때 강화 성공 소리 (같은 문구 연장일 때는 안 냄, 12.09)
+        if (_routine == null || text != _sShowing)
+        {
+            AudioManager.Instance?.PlaySFX(SFXClip.EnhanceSuccess);
+        }
+
         // 같은 문구가 이미 떠 있으면 다시 나타나지 않고 유지 시간만 늘림
         if (_routine != null && text == _sShowing)
         {

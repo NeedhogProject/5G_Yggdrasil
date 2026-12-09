@@ -508,6 +508,46 @@
   - 상인과 같은 '판매' 버튼 표시(담은 것 한꺼번에 판매), 구매 버튼 숨김, 구매 탭으로 못 넘어가게
   - 판매 버튼을 창 가운데로 옮기고 맨 앞에 그림(가려서 안 눌리는 것 방지), 상인 판매창 열 때 원래 자리로
   - 판매 버튼 누를 때 Console 확인 기록 (임시)
+- 사운드 1차 (마을 묶음) 반영
+  - mp3, wav 를 wav 44.1kHz 로 변환(효과음 모노, 배경음 스테레오), 작은 효과음은 최대 -1dB 까지 키움. Assets/Planning/SFX 에 SFX_, BGM_ 이름으로 넣음
+  - 들어간 것: BGM_Town, SFX_CoinFlip, EnhanceSuccess, EnhanceFail, InscribeApply, InscribeReset, UIClick, UIOpen, DoorOpen, ItemDrop, DungeonPopup, StorageOpen, FootstepWalk, FootstepRun
+  - AudioManager 이름 추가(맨 뒤에만): BGMTrack.Title, SFXClip.DungeonPopup, StorageOpen, FootstepWalk, FootstepRun
+  - AudioAutoBinder 메뉴 (Yggdrasil/사운드 파일 자동 연결 (Planning/SFX)): 폴더의 SFX_이름, BGM_이름 파일을 GameCore 프리팹 AudioManager 목록에 자동 연결, 기존 볼륨 유지
+  - 창고 열고 닫을 때 StorageOpen, 마을 포탈 던전 입장 확인창 뜰 때 DungeonPopup 재생
+  - 벨라(상점) 대사 타이핑에도 글자마다 UIClick (ShopSystem.TypeDialogue)
+  - 아이템 놓는 소리 ItemDrop: 인벤토리에서 칸 옮길 때(MoveItem 성공), G 로 바닥에 버릴 때
+  - 발소리 PlayerFootstepAudio (새 파일): 움직이면 걷기, 달리기 소리 반복, 멈추거나 시간 정지면 끔. AudioManager 가 내 플레이어에 자동으로 붙임, AudioManager.GetSFXClip 추가
+- 설정창 볼륨 슬라이더가 안 움직이던 문제 (SettingUI): Title 씬 슬라이더 배경, 채움, 손잡이 Raycast Target 이 꺼져 있었음. 시작 시 코드로 켬
+- 소리가 하나도 안 나던 원인: Title, Town 씬의 GameCore 가 AudioManager 소리 목록을 빈 목록(크기 0~1)으로 덮어쓰고 있어서 프리팹에 연결한 소리가 무시됨. 두 씬의 덮어쓰기 줄 삭제, AudioAutoBinder 가 씬 덮어쓰기도 되돌리게 보강
+- 던전 입장 팝업 소리(DungeonPopup) 추가 사용처: 열쇠 획득 안내 카드가 새로 뜰 때(KeyNoticeUI), 타이틀 메뉴 버튼 누를 때(TitleSceneUI, 같은 메뉴 줄 버튼 + 방 코드 창 버튼)
+- 타이틀 버튼에 마우스 올려 진해질 때 UIOpen 소리 (HoverFadeImage, Title 씬에서만. 다른 씬은 hoverSoundEverywhere 켜면)
+- 달리기 발소리: FootstepRun 대신 걷는 소리를 1.5배속(runPlaybackSpeed)으로 재생, 걷기와 달리기 전환 때 끊지 않고 속도만 바꿈 (PlayerFootstepAudio)
+- 확인창(ConfirmDialogUI.Show)이 새로 뜰 때마다 DungeonPopup 소리. 포탈(마을로, 윗층으로, 던전 입장), 줄기 확인창 모두 해당. 포탈 쪽 개별 재생은 빼서 두 번 안 나게
+- 줄기 선택창(StemChoicePanelUI)이 뜰 때도 DungeonPopup 소리
+- 변경: 확인창은 뜰 때가 아니라 '예' 누를 때 DungeonPopup. 타이틀은 싱글, 멀티 플레이 버튼만 DungeonPopup (설정, 종료, 방 코드 창 버튼은 소리 없음)
+- 줄기 선택창도 뜰 때가 아니라 위, 아래(마을로) 버튼 고를 때 DungeonPopup
+- 공격 소리: PlayerCombat.TryAttack 에서 무기별 AttackDagger, AttackSword, AttackSpear 재생 (정건희 파일, 김보민 12.09 표시). 사운드 담당 파일이 오기 전까지 쓸 임시 휘두르는 소리(노이즈로 만든 짧은 바람 소리) 3개를 Planning/SFX 에 넣음. 진짜 파일이 오면 같은 이름으로 덮어쓰면 됨
+- 창 임시 공격 소리를 더 묵직하게(0.55초, 낮은 바람 + 낮은 쿵 소리)
+- 임시 공격 소리 3개 다시 만듦: 휘두르는 바람 소리 뒤에 '퍽' 타격음(짧은 노이즈 + 낮은 쿵). 단검 0.2초 가볍게, 장검 0.28초, 창 0.3초 가장 묵직하게
+- 공격 타격음을 드럼 같은 쿵 대신 '철퍽' 하는 젖은 타격(짧은 노이즈 터짐 + 낮은 몸통 노이즈, 음높이 있는 소리 없음)으로 다시 만듦
+- 열쇠 획득 안내 카드 소리를 DungeonPopup 에서 EnhanceSuccess 로 변경 (KeyNoticeUI)
+- 단검 공격 소리를 3연타로: 짧은 휙+철퍽 3번, 0.15초 간격(Player 프리팹 daggerHitInterval 0.15 와 맞춤), 마지막 타가 가장 셈, 총 0.45초
+- 공격 소리 둘로 나눔: 휘두를 때는 처음의 휙 소리(SFX_Attack*, 단검은 휙 3번 0.15초 간격), 몬스터를 맞혔을 때만 철퍽(SFX_Hit*, 새 이름 HitDagger, HitSword, HitSpear 를 SFXClip 맨 뒤에 추가). PlayerCombat.OnHit 에서 재생, 같은 순간 여러 마리를 맞혀도 한 번만 (정건희 파일, 김보민 12.09)
+- 효과음이 가끔 안 나던 원인 (AudioManager 풀): 짧은 소리의 반납 예약(ReturnToPool)이 같은 소스로 새로 튼 다른 소리를 Stop 하고, Update 와 반납 예약이 같은 소스를 풀에 두 번 넣어 두 소리가 한 소스를 나눠 씀. 소스마다 재생 번호를 두고 번호가 같을 때만 반납, 풀 중복 넣기 막음
+- GameCore 프리팹 sfxEntries 에 HitDagger, HitSword, HitSpear(26~28) 직접 추가
+- 아이템 찹찹 소리: 새로 만든 SFX_ItemPlace(옮겨 놓기, 0.17초), SFX_ItemEquip(장착, 0.21초 조금 더 묵직). SFXClip.ItemPlace 맨 뒤 추가
+  - ItemPlace: 인벤토리 칸 옮기기(MoveItem), 창고 안 옮기기와 회전, 장비 벗어서 인벤토리로
+  - ItemEquip: 우클릭 장착(무기, 방어구, 유물)
+  - G 로 바닥에 버리기는 원래 아이템 놓는 소리(ItemDrop) 그대로
+  - wav.meta 직접 만들고 GameCore 프리팹 sfxEntries 에 ItemEquip(6), ItemPlace(29) 추가, 음높이 0.95~1.05 로 살짝 달라지게
+- 찹찹 소리(ItemPlace) 더 넣은 곳: 인벤토리와 창고 사이 옮기기(드래그, 교환, Ctrl/우클릭 이동, InventorySlot.RemoveFromContainer), 학자 감정창 올리기와 내리기, 상점과 학자 판매창에 담기와 빼기(StageForSale, UnstageSlot), 사고팔기 확정(원래 파일 없던 ItemPickup 자리)
+- UI 버튼 공통 클릭음: AudioManager.Update 에서 마우스 왼쪽 클릭 시 UI 레이캐스트로 버튼(눌림 가능)을 찾으면 UIClick. SkipClickSound 붙은 버튼은 제외(타이틀 싱글, 멀티). 같은 프레임 같은 효과음 중복 재생 막음
+- 학자 감정창 상세 상자: 감정 비용 글과 버튼을 아래로 밀던 방식 취소. 상자는 비용 글이 실제로 그려지는 윗선까지만 쓰고, 글이 길면 글자 크기를 1씩 줄여(최소 12) 안에 맞춤
+- 학자 감정창 (ScholarSystem): 이름만 등급 색으로 크게, 그 아래 툴팁 같은 상세 상자(효과, 판매가, 설명) 를 코드로 만들어 표시. 상자 바탕은 등급 색 섞임. 미감정이면 안내 문구. 크기, 간격, 글자 크기는 인스펙터에서 조절
+  - 비율 수정: 상자 가로 540, 글자 18, 줄 간격 22, 안쪽 여백 22/14. 상자 세로는 글 길이에 맞춰 늘어나고, 감정 비용 글과 감정 버튼이 겹치면 그만큼 아래로 내림
+  - 우클릭으로 감정창에 올리면 인벤토리 칸을 어둡게(SetSaleMarked) 표시, 같은 유물을 다시 우클릭하면 감정창에서 내림(창 비우고 칸 원래 색). 감정창 닫을 때도 칸 표시 해제
+- 아이템 툴팁 바탕 (UIItemTooltip): 위 어두운 덮개에도 등급 색을 섞어(coverRarityTint 0.45) 등급별 바탕 색 차이가 보이게
+- 집 문 소리 박자: 화면이 다 어두워진 뒤가 아니라 E 누른 순간 재생 (HouseDoorInteractable.Teleport), SFX_DoorOpen 앞쪽 무음 0.13초 잘라냄
 
 ### 2026-12-07 (정건희) 멀티 도착 위치 겹침과 검은 화면 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 2인 빌드 접속 확인: 방 코드 생성과 접속, 호스트가 던전이면 참가 거절과 "호스트가 마을에 있지 않음" 안내, 참가자 집 안 시작, 저장 없는 참가자 새 캐릭터 자동 저장, 참가자 나가기 시 저장과 호스트 계속 플레이, 호스트 종료 시 참가자 타이틀 복귀

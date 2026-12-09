@@ -49,6 +49,11 @@ public class SettingUI : MonoBehaviour
         // 라벨 문구 적용 (인스펙터 문구를 텍스트에 반영)
         ApplyLabels();
 
+        // 슬라이더 바와 손잡이가 클릭을 받게 함 (씬에서 Raycast Target 이 꺼져 있어 드래그가 안 되던 문제, 12.09)
+        EnableSliderRaycast(masterSlider);
+        EnableSliderRaycast(bgmSlider);
+        EnableSliderRaycast(sfxSlider);
+
         // 슬라이더 콜백 등록
         if (masterSlider != null)
         {
@@ -183,6 +188,21 @@ public class SettingUI : MonoBehaviour
         {
             sfxSlider.value = 1f;
         }
+    }
+
+    // 슬라이더 안의 그림(배경, 채움, 손잡이)이 마우스를 받도록 켬 (12.09)
+    private void EnableSliderRaycast(Slider _slider)
+    {
+        if (_slider == null)
+        {
+            return;
+        }
+        Image[] images = _slider.GetComponentsInChildren<Image>(true);
+        for (int i = 0; i < images.Length; i++)
+        {
+            images[i].raycastTarget = true;
+        }
+        _slider.interactable = true;
     }
 
     // 탭이 켜질 때마다 현재 볼륨으로 슬라이더 동기화

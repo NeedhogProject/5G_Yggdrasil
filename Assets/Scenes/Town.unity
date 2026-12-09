@@ -5816,6 +5816,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -7792,6 +7795,14 @@ MonoBehaviour:
   relicInfoText: {fileID: 594598153}
   relicIconImage: {fileID: 1881153580}
   identifyCost: 50
+  detailSize: {x: 540, y: 120}
+  detailGap: 6
+  detailFontSize: 18
+  detailLineSpacing: 22
+  detailPadding: {x: 22, y: 14}
+  detailBottomGap: 14
+  detailBoxColor: {r: 0, g: 0, b: 0, a: 0.45}
+  detailRarityTint: 0.35
 --- !u!1001 &313062200
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10912,6 +10923,7 @@ MonoBehaviour:
   fadeInTime: 0.2
   fadeOutTime: 0.3
   maxAlpha: 1
+  hoverSoundEverywhere: 0
 --- !u!1 &381768755
 GameObject:
   m_ObjectHideFlags: 0
@@ -22600,6 +22612,7 @@ MonoBehaviour:
   fadeInTime: 0.2
   fadeOutTime: 0.3
   maxAlpha: 1
+  hoverSoundEverywhere: 0
 --- !u!1 &801262841
 GameObject:
   m_ObjectHideFlags: 0
@@ -26279,6 +26292,7 @@ MonoBehaviour:
   fadeInTime: 0.2
   fadeOutTime: 0.3
   maxAlpha: 1
+  hoverSoundEverywhere: 0
 --- !u!1 &948956294
 GameObject:
   m_ObjectHideFlags: 0
@@ -34154,6 +34168,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -34949,6 +34966,7 @@ MonoBehaviour:
   fadeInTime: 0.2
   fadeOutTime: 0.3
   maxAlpha: 1
+  hoverSoundEverywhere: 0
 --- !u!1 &1090789122
 GameObject:
   m_ObjectHideFlags: 0
@@ -38058,6 +38076,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -38237,6 +38258,7 @@ MonoBehaviour:
   fadeInTime: 0.2
   fadeOutTime: 0.3
   maxAlpha: 1
+  hoverSoundEverywhere: 0
 --- !u!1 &1196416885
 GameObject:
   m_ObjectHideFlags: 0
@@ -38455,6 +38477,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -38932,6 +38957,7 @@ MonoBehaviour:
   cardOverlayColor: {r: 0, g: 0, b: 0, a: 0.5}
   iconRarityAlpha: 0.3
   cardRarityTint: 0.75
+  coverRarityTint: 0.45
 --- !u!114 &1211363644
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -54251,6 +54277,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 1832303223}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -56562,6 +56591,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -58380,6 +58412,7 @@ MonoBehaviour:
   fadeInTime: 0.2
   fadeOutTime: 0.3
   maxAlpha: 1
+  hoverSoundEverywhere: 0
 --- !u!1001 &1951453489
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -62176,6 +62209,9 @@ MonoBehaviour:
   equipmentLevelText: {fileID: 0}
   emptySlotIcon: {fileID: 0}
   emptySlotAlpha: 0.3
+  equippedFrameAlpha: 1
+  emptyFrameAlpha: 0.55
+  equippedRarityAlpha: 0.22
   currentEquipment: {fileID: 0}
   isEquipped: 0
   playerEquipment: {fileID: 0}
@@ -62358,10 +62394,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
-      propertyPath: bgmEntries.Array.size
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5135092209221955581, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0

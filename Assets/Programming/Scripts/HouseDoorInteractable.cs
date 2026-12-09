@@ -90,6 +90,9 @@ public class HouseDoorInteractable : MonoBehaviour
 
         SetHintVisible(false);
 
+        // 문 소리는 E 를 누른 순간 (예전엔 화면이 다 어두워진 뒤라 한 박자 늦게 들렸음, 12.09)
+        AudioManager.Instance?.PlaySFX(SFXClip.DoorOpen);
+
         // 페이드 도중 트리거 이탈로 _playerObj 가 비워져도 안전하도록 참조를 미리 캡처
         GameObject objPlayer = _playerObj;
 
@@ -148,8 +151,6 @@ public class HouseDoorInteractable : MonoBehaviour
                 camFollow.SnapToTarget();
             }
         }
-
-        AudioManager.Instance?.PlaySFX(SFXClip.DoorOpen);
     }
 
     // 힌트 표시 또는 숨김 (중복 호출 방지)
