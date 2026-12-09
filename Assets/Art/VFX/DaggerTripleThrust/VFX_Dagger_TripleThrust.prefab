@@ -29,7 +29,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0.8193188}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2025009118398328100}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -42,7 +42,7 @@ ParticleSystem:
   m_GameObject: {fileID: 387635813763471911}
   serializedVersion: 8
   lengthInSec: 0.13770668
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -5030,7 +5030,7 @@ ParticleSystem:
   m_GameObject: {fileID: 2180305476633861447}
   serializedVersion: 8
   lengthInSec: 0.20799999
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -9992,7 +9992,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0.42929998}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2025009118398328100}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -10005,7 +10005,7 @@ ParticleSystem:
   m_GameObject: {fileID: 2275254884144909749}
   serializedVersion: 8
   lengthInSec: 0.18133332
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -14967,7 +14967,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0.36}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2025009118398328100}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -14980,7 +14980,7 @@ ParticleSystem:
   m_GameObject: {fileID: 2314783498528255222}
   serializedVersion: 8
   lengthInSec: 0.177
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -20013,7 +20013,7 @@ ParticleSystem:
   m_GameObject: {fileID: 2494674057116239876}
   serializedVersion: 8
   lengthInSec: 0.137
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -25028,7 +25028,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0.3969}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2025009118398328100}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -25041,7 +25041,7 @@ ParticleSystem:
   m_GameObject: {fileID: 2521143367960856453}
   serializedVersion: 8
   lengthInSec: 0.20799999
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -30016,7 +30016,7 @@ ParticleSystem:
   m_GameObject: {fileID: 2827666832517234409}
   serializedVersion: 8
   lengthInSec: 0.20533332
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -34997,8 +34997,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.053814743, y: 0.005583434, z: 0.0003009118, w: 0.9985353}
   m_LocalPosition: {x: -0.37533, y: 0.396, z: -0.8671}
-  m_LocalScale: {x: 3, y: 3, z: 3}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 4, y: 4, z: 4}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 6147238902502588598}
   - {fileID: 8480726570222718233}
@@ -35054,7 +35054,7 @@ ParticleSystem:
   m_GameObject: {fileID: 3454805923914647951}
   serializedVersion: 8
   lengthInSec: 0.162
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -40136,7 +40136,7 @@ ParticleSystem:
   m_GameObject: {fileID: 3776651585547070049}
   serializedVersion: 8
   lengthInSec: 0.18133332
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -45111,7 +45111,7 @@ ParticleSystem:
   m_GameObject: {fileID: 4429320481932367841}
   serializedVersion: 8
   lengthInSec: 0.13770668
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -50099,7 +50099,7 @@ ParticleSystem:
   m_GameObject: {fileID: 4540432382960157486}
   serializedVersion: 8
   lengthInSec: 0.137
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -55114,7 +55114,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0.2511}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2025009118398328100}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -55127,7 +55127,7 @@ ParticleSystem:
   m_GameObject: {fileID: 4565059649062346568}
   serializedVersion: 8
   lengthInSec: 0.11466666
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -60017,7 +60017,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.015, z: 0.7393187}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2025009118398328100}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
@@ -60030,7 +60030,7 @@ ParticleSystem:
   m_GameObject: {fileID: 4623973657052898794}
   serializedVersion: 8
   lengthInSec: 0.137
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -65072,8 +65072,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4952233607021153919}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.0073639383, y: -0.029021522, z: -0.00021380854, w: 0.99955165}
-  m_LocalPosition: {x: -0.57933, y: 0.044999998, z: -0.77709997}
+  m_LocalRotation: {x: -0.007366998, y: -0.054600544, z: -0.000025221554, w: 0.9984811}
+  m_LocalPosition: {x: 0.33472905, y: 0.04502449, z: -0.7145733}
   m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -65088,7 +65088,7 @@ Transform:
   - {fileID: 8033168370934298962}
   - {fileID: 5848254137250136320}
   m_Father: {fileID: 2334243862736241658}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -0.843, y: -6.26, z: 0.043}
 --- !u!1 &5079042933994068016
 GameObject:
   m_ObjectHideFlags: 0
@@ -65131,7 +65131,7 @@ ParticleSystem:
   m_GameObject: {fileID: 5079042933994068016}
   serializedVersion: 8
   lengthInSec: 0.199
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -70128,7 +70128,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.014, z: 0.15}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2025009118398328100}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -70141,7 +70141,7 @@ ParticleSystem:
   m_GameObject: {fileID: 5102546179404736156}
   serializedVersion: 8
   lengthInSec: 0.162
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -75223,7 +75223,7 @@ ParticleSystem:
   m_GameObject: {fileID: 5307652025355613308}
   serializedVersion: 8
   lengthInSec: 0.11466666
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -80126,7 +80126,7 @@ ParticleSystem:
   m_GameObject: {fileID: 5342811057041933296}
   serializedVersion: 8
   lengthInSec: 0.162
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -85208,7 +85208,7 @@ ParticleSystem:
   m_GameObject: {fileID: 5388933139542013323}
   serializedVersion: 8
   lengthInSec: 0.177
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -90241,7 +90241,7 @@ ParticleSystem:
   m_GameObject: {fileID: 5584365052221257781}
   serializedVersion: 8
   lengthInSec: 0.184
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -95193,7 +95193,7 @@ ParticleSystem:
   m_GameObject: {fileID: 5781936025000083444}
   serializedVersion: 8
   lengthInSec: 0.13770668
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -100181,7 +100181,7 @@ ParticleSystem:
   m_GameObject: {fileID: 5931138499663323817}
   serializedVersion: 8
   lengthInSec: 0.199
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -105191,7 +105191,7 @@ ParticleSystem:
   m_GameObject: {fileID: 6050591277368183029}
   serializedVersion: 8
   lengthInSec: 0.184
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -110143,7 +110143,7 @@ ParticleSystem:
   m_GameObject: {fileID: 6944021668227237576}
   serializedVersion: 8
   lengthInSec: 0.20533332
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -115127,7 +115127,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -0.023, z: 0.70931876}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2025009118398328100}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
@@ -115140,7 +115140,7 @@ ParticleSystem:
   m_GameObject: {fileID: 7436266516079573334}
   serializedVersion: 8
   lengthInSec: 0.199
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -120150,7 +120150,7 @@ ParticleSystem:
   m_GameObject: {fileID: 7529644932305176558}
   serializedVersion: 8
   lengthInSec: 0.18133332
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -125125,7 +125125,7 @@ ParticleSystem:
   m_GameObject: {fileID: 7620290655045621769}
   serializedVersion: 8
   lengthInSec: 0.11466666
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -130010,8 +130010,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7940192447614050287}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.033299353, y: 0.029194249, z: 0.0009731047, w: 0.9990185}
-  m_LocalPosition: {x: -0.17132999, y: 0.159, z: -0.75609994}
+  m_LocalRotation: {x: -0.013447581, y: 0.050628256, z: 0.025120333, w: 0.99831104}
+  m_LocalPosition: {x: -1.312251, y: 0.20592535, z: -0.69884753}
   m_LocalScale: {x: 3, y: 3, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -130026,7 +130026,7 @@ Transform:
   - {fileID: 1852831592274283391}
   - {fileID: 8044605223950530229}
   m_Father: {fileID: 2334243862736241658}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -1.684, y: 5.765, z: 2.798}
 --- !u!1 &8038030344412665472
 GameObject:
   m_ObjectHideFlags: 0
@@ -130103,7 +130103,7 @@ ParticleSystem:
   m_GameObject: {fileID: 8226437330838477222}
   serializedVersion: 8
   lengthInSec: 0.20799999
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -135065,7 +135065,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.021, z: 0.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2025009118398328100}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -135078,7 +135078,7 @@ ParticleSystem:
   m_GameObject: {fileID: 8305961011251111958}
   serializedVersion: 8
   lengthInSec: 0.20533332
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -140062,7 +140062,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.013, z: 0.83931875}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2025009118398328100}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
@@ -140075,7 +140075,7 @@ ParticleSystem:
   m_GameObject: {fileID: 8814699816088351126}
   serializedVersion: 8
   lengthInSec: 0.184
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
@@ -145027,7 +145027,7 @@ ParticleSystem:
   m_GameObject: {fileID: 9220116434856663661}
   serializedVersion: 8
   lengthInSec: 0.177
-  simulationSpeed: 1
+  simulationSpeed: 2
   stopAction: 0
   cullingMode: 3
   ringBufferMode: 0
