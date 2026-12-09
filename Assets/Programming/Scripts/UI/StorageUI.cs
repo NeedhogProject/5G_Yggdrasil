@@ -500,7 +500,7 @@ public class StorageUI : MonoBehaviour
         if (CanPlaceAt(startX, startY, instance.EffectiveSize, null) == true)
         {
             OccupyCellsOnly(ownerSlot, instance);
-            AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
+            AudioManager.Instance?.PlaySFX(SFXClip.ItemEquip);   // 회전 소리 (12.09)
             return true;
         }
 
@@ -513,7 +513,7 @@ public class StorageUI : MonoBehaviour
             ownerSlot.ClearSlot();
 
             OccupyArea(target, instance);
-            AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
+            AudioManager.Instance?.PlaySFX(SFXClip.ItemEquip);   // 회전 소리 (12.09)
             return true;
         }
 

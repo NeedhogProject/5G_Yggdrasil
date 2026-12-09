@@ -393,8 +393,8 @@ public class EquipmentSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExit
             return;
         }
 
-        // 장비를 벗어 인벤토리로 옮기는 찹찹 소리 (12.09)
-        AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
+        // 장비 벗는 소리 (12.09 회전 소리와 맞바꿈)
+        AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);
 
         ClearSlot();
     }

@@ -541,6 +541,7 @@
   - G 로 바닥에 버리기는 원래 아이템 놓는 소리(ItemDrop) 그대로
   - wav.meta 직접 만들고 GameCore 프리팹 sfxEntries 에 ItemEquip(6), ItemPlace(29) 추가, 음높이 0.95~1.05 로 살짝 달라지게
 - 타이핑 소리(SFX_UIClick)를 앞 무음 빼고 0.06초로 짧게 자른 소리를 만들어 UI 버튼(새 이름 UIButton, 공통 클릭음과 감정하기), 아이템 옮기기(ItemPlace), 장착(ItemEquip) 에 씀. 찹찹 소리 파일은 이 소리로 덮어씀. 대사 타이핑은 원래 길이 그대로
+- 회전 소리와 장착 소리 맞바꿈: 인벤토리, 창고 회전은 ItemEquip(짧은 클릭), 우클릭 장착과 장비 벗기는 UIOpen(원래 회전 소리)
 - 찹찹 소리(ItemPlace) 더 넣은 곳: 인벤토리와 창고 사이 옮기기(드래그, 교환, Ctrl/우클릭 이동, InventorySlot.RemoveFromContainer), 학자 감정창 올리기와 내리기, 상점과 학자 판매창에 담기와 빼기(StageForSale, UnstageSlot), 사고팔기 확정(원래 파일 없던 ItemPickup 자리)
 - UI 버튼 공통 클릭음: AudioManager.Update 에서 마우스 왼쪽 클릭 시 UI 레이캐스트로 버튼(눌림 가능)을 찾으면 UIClick. SkipClickSound 붙은 버튼은 제외(타이틀 싱글, 멀티). 같은 프레임 같은 효과음 중복 재생 막음
 - 학자 감정창 상세 상자: 감정 비용 글과 버튼을 아래로 밀던 방식 취소. 상자는 비용 글이 실제로 그려지는 윗선까지만 쓰고, 글이 길면 글자 크기를 1씩 줄여(최소 12) 안에 맞춤
