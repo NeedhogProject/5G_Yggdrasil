@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5031009310148720930}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Slash_ParticleGraph
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -24,15 +24,47 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1477697387599195745}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.74018884, y: 0, z: 0, w: 0.6723991}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2405249200760423808}
-  - {fileID: 1349158435810859254}
+  - {fileID: 6998206288037720205}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: -95.495, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2946795366206921885
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6998206288037720205}
+  m_Layer: 12
+  m_Name: Visual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6998206288037720205
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2946795366206921885}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.3464014, y: -0.101521984, z: -0.9325299, w: -0.009352417}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1349158435810859254}
+  - {fileID: 2405249200760423808}
+  m_Father: {fileID: 5031009310148720930}
+  m_LocalEulerAnglesHint: {x: -169.463, y: -138.771, z: -5.1220093}
 --- !u!1 &3134077540748367924
 GameObject:
   m_ObjectHideFlags: 0
@@ -44,7 +76,7 @@ GameObject:
   - component: {fileID: 1349158435810859254}
   - component: {fileID: 6362411138126079933}
   - component: {fileID: 2413654685359544084}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: PS_Slash_Bright
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -64,7 +96,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5031009310148720930}
+  m_Father: {fileID: 6998206288037720205}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!198 &6362411138126079933
 ParticleSystem:
@@ -89,7 +121,7 @@ ParticleSystem:
   startDelay:
     serializedVersion: 2
     minMaxState: 0
-    scalar: 0
+    scalar: 0.1
     minScalar: 0
     maxCurve:
       serializedVersion: 2
@@ -4938,7 +4970,7 @@ GameObject:
   - component: {fileID: 2405249200760423808}
   - component: {fileID: 1772300736187844166}
   - component: {fileID: 1090427209051299749}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: PS_Slash_Dark
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4958,7 +4990,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5031009310148720930}
+  m_Father: {fileID: 6998206288037720205}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!198 &1772300736187844166
 ParticleSystem:
@@ -4983,7 +5015,7 @@ ParticleSystem:
   startDelay:
     serializedVersion: 2
     minMaxState: 0
-    scalar: 0
+    scalar: 0.1
     minScalar: 0
     maxCurve:
       serializedVersion: 2

@@ -71,6 +71,10 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private GameObject prefabSwordHitVFX = null;
     [SerializeField] private GameObject prefabSpearHitVFX = null;
 
+    [Header("단검 3연타 경직")]
+    [Tooltip("3타(Attack3)가 이 비율까지 재생되면 경직 해제, 이후 이동으로 캔슬 가능")]
+    [SerializeField][Range(0f, 1f)] private float fDaggerLockEndRatio = 0.6f;
+
     private const string DAGGER_COMBO_PARAM = "DaggerCombo"; // Player.controller 의 단검 3연타 Bool
     private const float VFX_MIN_LIFETIME = 0.5f; // 파티클 없는 이펙트 삭제 시간
     private const float VFX_MAX_LIFETIME = 10f;  // 반복 재생 이펙트 삭제 시간
@@ -114,7 +118,25 @@ public class PlayerCombat : MonoBehaviour
     public bool IsAttacking => _isAttacking == true && _bAttackCanceled == false;
 
     /// <summary>경직 중이라 이동 캔슬 불가한지</summary>
-    public bool IsAttackLocked => IsAttacking == true && _fAttackLockTimer > 0f;
+    public bool IsAttackLocked => IsAttacking == true && (_fAttackLockTimer > 0f || IsDaggerComboLocked == true);
+
+    // 단검은 3타가 fDaggerLockEndRatio 까지 재생될 때까지 경직 (이동으로 콤보가 끊기지 않게, 정건희 12.09)
+    private bool IsDaggerComboLocked
+    {
+        get
+        {
+            if (CurrentWeapon == null || CurrentWeapon.ResolvedWeaponType != WeaponType.Dagger) return false;
+            if (_animator == null) return false;
+
+            // 공격이 아닌 상태로 넘어가는 중이면 해제 (Idle 로 섞이는 시간은 경직에서 제외)
+            if (_animator.IsInTransition(0) == true && _animator.GetNextAnimatorStateInfo(0).IsTag("Attack") == false) return false;
+
+            AnimatorStateInfo info = _animator.GetCurrentAnimatorStateInfo(0);
+            if (info.IsName("Attack3") == true && info.normalizedTime >= fDaggerLockEndRatio) return false;
+
+            return true;
+        }
+    }
 
     /// <summary>경직 이후 이동 입력으로 공격 모션 캔슬 (PlayerController 에서 호출)</summary>
     public void CancelAttack()
