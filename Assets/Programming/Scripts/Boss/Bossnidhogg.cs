@@ -20,7 +20,7 @@ public class BossNidhogg : MonoBehaviour
         OneHeadDown,  // 한쪽 머리 파괴
         Groggy,       // 양쪽 머리 파괴 후 그로기 (가운데 무적 해제, 받는 피해 증가)
         CenterFinal,  // 가운데 머리 단독 최종전 (공격 빨라짐)
-        Dead,         // 보스 사망 (공격 중단, Die 애니메이션만 재생)
+        Dead,         // 보스 사망 (공격 중단)
         Ending        // 엔딩 전환
     }
 
@@ -295,7 +295,7 @@ public class BossNidhogg : MonoBehaviour
         Phase = BossPhase.Dead;
         Debug.Log("[BossNidhogg] 보스 니드호그 처치");
 
-        // 모든 머리 공격 중단 (가운데 머리 Die 애니메이션은 BossHead.Die 에서 재생)
+        // 모든 머리 공격 중단
         StopHead(leftHead);
         StopHead(rightHead);
         StopHead(centerHead);

@@ -1,40 +1,43 @@
 # Memory.md
 
 프로젝트 작업 메모리. 현재 시스템 상태, 확정 규칙, 미해결 이슈, 작업 기록(최신순)을 담는다.
-마지막 정리: 2026-11-25 (전 브랜치 main 병합, 폴더 파트별 재배치, 브랜치 재구성 반영)
+마지막 정리: 2026-12-09 (미해결 이슈를 실제 파일과 대조해 해결 표시, 보스 Floor_3 배치 반영)
 
 ---
 
 ## 미해결 이슈 (2026-11-16 재검토, 해결되면 이 목록에서 삭제)
 
 ### 건희
-- [중간] 단검 3연타 프리팹 설정 필요 (12.08): Player 프리팹 HitboxSystem Dagger Hit Interval 0.08 에서 0.15 로, Player 와 PlayerAvatar 프리팹 LeftHand 아래 WeaponHolder_L 만들어 Weapon Holder Left 칸 연결. 공격 이펙트 프리팹 연결(타격 이펙트는 프리팹 받은 뒤)
+- [중간] (해결, 12.09 확인: Hit Interval 0.15, Player 와 PlayerAvatar 의 WeaponHolder_L 연결, 휘두르기 이펙트 3개 연결. 타격 이펙트 3칸만 비어 있음) 단검 3연타 프리팹 설정 필요 (12.08): Player 프리팹 HitboxSystem Dagger Hit Interval 0.08 에서 0.15 로, Player 와 PlayerAvatar 프리팹 LeftHand 아래 WeaponHolder_L 만들어 Weapon Holder Left 칸 연결. 공격 이펙트 프리팹 연결(타격 이펙트는 프리팹 받은 뒤)
 - [중간] QA 1번: 스테이지에서 죽지 않고 마을 복귀 시 인벤토리 아이템 아이콘이 안 보임 (12.08). 에디터에서 1층, 2층 복귀와 상점 인벤토리로는 재현 안 됨. 빌드/멀티/복귀 방법 등 재현 조건 확인 필요
-- [중간] 플레이어 Run, Attack 클립 교체 예정 (2026-11-16 결정)
+- [중간] (해결, 12.09 확인: 세 무기 오버라이드에 Run01_Forward 와 무기별 Idle, Attack 지정) 플레이어 Run, Attack 클립 교체 예정 (2026-11-16 결정)
   - Run: 골반이 평균 14도 틀어진 채(-32~0도) 뛰고 상체는 정면을 봐서, 사선으로 뛰고 상하체가 분리돼 보인다.
   - Attack: 휘두르는 동안 골반과 어깨가 반대로 돈다 (골반 -50도일 때 어깨 +31도).
   - 두 클립 모두 원본 뼈대(클립 FBX 자체)에서도 같은 값이라 모델, Avatar, 애니메이터 구성 문제가 아니다. Idle, Walk 는 정상 범위다.
   - 교체 전 임시 보정이 필요하면 Run 은 Root Transform Rotation Offset -15 로 다리를 정면에 맞출 수 있다 (상체는 18도 돌아감).
-- [중간] 사망 디졸브 설정: Player 프리팹에 PlayerDeathDissolve 부착과 디졸브 머티리얼 연결이 필요하다. 상대 화면의 분신은 기존대로 바로 숨겨진다.
+- [중간] (해결, 12.09 확인: 부착과 MT_Dissolve_Nomarl 연결) 사망 디졸브 설정: Player 프리팹에 PlayerDeathDissolve 부착과 디졸브 머티리얼 연결이 필요하다. 상대 화면의 분신은 기존대로 바로 숨겨진다.
 - [낮음] G 드롭 제외 대상
   - Prefab3D 가 없는 아이템이 13종 있다: 열쇠 8종, 초기화 주문서, 기본 단검 W-001-1, 기본 창 W-003-1 등.
   - 이 아이템들과 퀘스트 아이템(열쇠)을 G 드롭에서 어떻게 처리할지 정한다.
 - [낮음] 각인 결과 자동 저장 누락 (해결, 12.03 확인: InscriptionMasterSystem 각인/초기화 성공 시, BlacksmithSystem 강화 결과 후 SaveSystem.Save 호출)
   - SaveSystem 헤더에는 "강화/각인 결과" 라고 적혀 있지만, 각인 쪽(InscriptionMasterSystem, RuneInscriptionSystem)에서는 Save 를 호출하지 않는다.
   - InscriptionMasterSystem 은 김보민 파일이므로 전달이 필요하다.
-- [높음] GameCore 프리팹 ItemDataRegistry 의 Localization Table Json 칸에 Assets/Planning/Localization.json 연결 필요 (11.30). 비어 있으면 빌드에서 아이템 이름이 영문으로 나온다.
+- [높음] (해결, 12.09 확인: 연결됨) GameCore 프리팹 ItemDataRegistry 의 Localization Table Json 칸에 Assets/Planning/Localization.json 연결 필요 (11.30). 비어 있으면 빌드에서 아이템 이름이 영문으로 나온다.
 - [중간] 11.30 작업 플레이 확인 필요: 땅 4세트 기절 이펙트(싱글, 2인), 몬스터 사망 시 정지와 콜라이더 해제, 열쇠 획득 문구와 줄기 열기(싱글, 2인), 던전 종료 후 이어하기 시 열쇠 유지, 툴팁 한글 이름
-- [중간] Player 프리팹 SetEffectController 의 Prefab Stun VFX 칸에 VFX_StunStars 연결 필요 (11.30)
-- [중간] BossTest 씬 보스 머리 3개의 animator, trMouth 칸이 비어 있다 (11.30 새 모델 연결 후). Attack, Die 트리거와 투사체 시작 위치가 동작하지 않는다.
-- [높음] GameCore 프리팹 ItemDataRegistry 의 Monster Table Json 칸에 Assets/Planning/Monster.json 연결 필요 (12.01). 비어 있으면 빌드에서 몬스터 AI 가 꺼진다.
-- [높음] GameCore 프리팹 ItemDataRegistry 의 Drop Table Json 칸에 Assets/Planning/Drop.json 연결 필요 (12.03). 비어 있으면 빌드에서 몬스터가 아이템과 자원을 떨어뜨리지 않는다 (에디터는 파일에서 직접 읽음).
-- [중간] 12.03 드롭 테이블 전환 확인 필요: 컴파일, Tools/테이블 변환 실행 시 오류 없음, 1_1 처치 시 아이템과 달란, 자원 몬스터 처치 시 자원 1~2개, 보스 머리 처치 시 오류 로그 없음
+- [중간] (해결, 12.09 확인: 연결됨, 플레이에서 적 VFX_Head 에 생성 확인) Player 프리팹 SetEffectController 의 Prefab Stun VFX 칸에 VFX_StunStars 연결 필요 (11.30)
+- [중간] (해결, 12.09 확인: Floor_3 보스 머리 3개 animator 연결, 좌우 머리 tongue.004/Mouth 를 trMouth 로 연결. 가운데 머리는 투사체가 없어 비워 둠) BossTest 씬 보스 머리 3개의 animator, trMouth 칸이 비어 있다 (11.30 새 모델 연결 후). Attack, Die 트리거와 투사체 시작 위치가 동작하지 않는다.
+- [높음] (해결, 12.09 확인: 연결됨) GameCore 프리팹 ItemDataRegistry 의 Monster Table Json 칸에 Assets/Planning/Monster.json 연결 필요 (12.01). 비어 있으면 빌드에서 몬스터 AI 가 꺼진다.
+- [높음] (해결, 12.09 확인: 연결됨) GameCore 프리팹 ItemDataRegistry 의 Drop Table Json 칸에 Assets/Planning/Drop.json 연결 필요 (12.03). 비어 있으면 빌드에서 몬스터가 아이템과 자원을 떨어뜨리지 않는다 (에디터는 파일에서 직접 읽음).
+- [중간] (해결, 12.09 정건희 확인: 드롭 적용 완료) 12.03 드롭 테이블 전환 확인 필요: 컴파일, Tools/테이블 변환 실행 시 오류 없음, 1_1 처치 시 아이템과 달란, 자원 몬스터 처치 시 자원 1~2개, 보스 머리 처치 시 오류 로그 없음
 - [낮음] EnemyFacePlayer 의 faceWhileAttacking 이 켜져 있으면 Attack 중 몸이 플레이어를 따라 돈다. 판정은 공격 준비 때 고정한 방향이라 끄는 것이 문서와 맞다 (김보민 확인).
-- [중간] 무기별 클립(Idle, Walk, Run, Attack)을 Unity 에 넣은 뒤 Player_Dagger, Player_Sword, Player_Spear 의 해당 칸에 지정 필요 (12.01).
-- [높음] GameCore 프리팹 ItemDataRegistry 의 Boss Table Json 칸에 Assets/Planning/Boss.json 연결 필요 (12.07). 비어 있으면 빌드에서 보스가 테이블 대신 인스펙터 값을 쓴다 (에디터는 파일에서 직접 읽음).
-- [중간] 보스 가운데 머리 Die 상태에 클립이 없고 머리 animator 칸도 비어 있어 BossHeadDeathEffect Start Delay 는 0 (12.01). Die 클립이 들어오면 그 길이로 설정, endingDelay(5초)도 다시 확인.
-- [중간] 보스 가운데 머리 석화: 기본 MT_Petrification 의 Stone Texture 가 아직 비어 있고(돌 부분이 흰색), 만들어 둔 MT_Petrification_Main_Crown, Main_Tongue 이 BossTest 가운데 머리의 petrifyMaterialOverrides 에 연결되지 않았다. 좌우 머리는 MT_Petrification _Sub 로 정상 (배정우 전달, 12.01)
-- [낮음] Enemy_Earth 프리팹에 VFX_Head 소켓이 없다 (기절 이펙트가 루트 위치에 붙음, VFX 담당 전달)
+- [중간] (해결, 12.09 확인: 세 오버라이드 지정, 걷기는 공통 Walk) 무기별 클립(Idle, Walk, Run, Attack)을 Unity 에 넣은 뒤 Player_Dagger, Player_Sword, Player_Spear 의 해당 칸에 지정 필요 (12.01).
+- [높음] (해결, 12.09 확인: 연결됨) GameCore 프리팹 ItemDataRegistry 의 Boss Table Json 칸에 Assets/Planning/Boss.json 연결 필요 (12.07). 비어 있으면 빌드에서 보스가 테이블 대신 인스펙터 값을 쓴다 (에디터는 파일에서 직접 읽음).
+- [중간] (해결, 12.09: Die 모션을 쓰지 않기로 해 BossHead 의 Die 트리거 호출 제거, startDelay 0) 보스 가운데 머리 Die 상태에 클립이 없고 머리 animator 칸도 비어 있어 BossHeadDeathEffect Start Delay 는 0 (12.01). Die 클립이 들어오면 그 길이로 설정, endingDelay(5초)도 다시 확인.
+- [중간] (12.09 확인: Floor_3 가운데 머리는 석화 머티리얼을 MT_Petrification_Main_Tongue 하나로 지정, MT_Petrification_Main_Crown 짝은 미연결. 왕관 부분 석화 모습 확인 필요) 보스 가운데 머리 석화: 기본 MT_Petrification 의 Stone Texture 가 아직 비어 있고(돌 부분이 흰색), 만들어 둔 MT_Petrification_Main_Crown, Main_Tongue 이 BossTest 가운데 머리의 petrifyMaterialOverrides 에 연결되지 않았다. 좌우 머리는 MT_Petrification _Sub 로 정상 (배정우 전달, 12.01)
+- [낮음] (해결, 12.09 확인: VFX_Head 있음) Enemy_Earth 프리팹에 VFX_Head 소켓이 없다 (기절 이펙트가 루트 위치에 붙음, VFX 담당 전달)
+- [중간] 던전에서 게임을 나가면 열쇠가 유지되지 않는다 (12.09 정건희 플레이 중 발견). 에디터에서 Floor_3 열쇠 획득, GoToTitle, ContinueGame 순서로는 재현 안 됨(저장 파일 floorKeys 와 이어하기 후 목록 모두 유지). 나간 방법(타이틀로, 게임 종료, 강제 종료), 싱글/멀티, 열쇠를 얻은 방법(처치, 주운 아이템), 증상(줄기가 안 열림, 표시 없음) 확인 필요. 파티 열쇠 목록을 보여 주는 정식 UI 는 아직 없음
+- [낮음] 3층 거미(Enemy_Normal(3_1)) VFX_Head 가 루트보다 약 0.3m 위라 기절 별이 몸에 가려 잘 안 보임 (12.09, VFX 또는 모델 담당 확인)
+- [중간] 어둠 4세트 부활 이펙트 프리팹: SetEffectController 의 Prefab Revive VFX 칸이 비어 있음 (12.09, VFX 담당에게서 받으면 연결)
 
 ### 김보민 (2026-10-19 수정 요청 전달, 12.03 확인 결과 전부 해결)
 - (해결) 모든 씬 InventorySystem 의 `droppedItemPrefab`: Town, Floor_1~3 모두 DroppedItem.prefab 연결됨
@@ -57,7 +60,7 @@
   - 보스 연출 코드도 `_BaseColor` (URP Lit) 기준이다.
 - 입력: New Input System (PlayerInputActions.inputactions, Assets/Programming/Input)
 - 길찾기: AI Navigation (NavMeshSurface). 베이크된 씬: Town, Floor_1, Floor_2, BossTest
-- 빌드 씬 순서: Title, Town, Floor_1, Floor_2, Floor_3
+- 빌드 씬 순서: Title, Town, Floor_1, Floor_2, Floor_3, Ending (12.09 확인)
   - BossTest 는 보스 단독 테스트 씬 (Floor_4_Boss 에서 이름 변경)
 - 레포: github.com/NeedhogProject/5G_Yggdrasil (옛 이름 Programming)
 - 멀티: Photon Fusion 2.1.4
@@ -276,7 +279,7 @@
 - 멀티: Photon Fusion 2 Host 모드 (2026-11-05 기획 확정, multi 브랜치에서 구현 중)
   - 구현 현황 (2026-11-16, 12.07 2인 빌드 확인 반영)
     - 완료: 플레이어 분신 동기화, 파티 층 이동, 몬스터 동기화(피격, 사망, 막타 보상), 일시정지 대응, 사망/관전/부활, 플레이어 겹침 방지, 아이템 줍기 우선, 세트 둔화/기절 호스트 전달, G키 드롭 공유(테스트 전), 나가기/종료 저장과 호스트 종료 시 참가자 저장 후 타이틀 복귀(12.07 확인), 빌드 접속(방 코드, 12.07 확인), 참가 조건과 거절 안내(12.07 확인), 참가자 집 안 시작(12.07 확인), 저장 없는 참가자 새 캐릭터 자동 저장(12.07 확인), 보스 동기화(테스트 전)
-    - 미구현: 열쇠 파티 공유, 달란 주머니(후순위), 인원별 몬스터 보정
+    - 미구현: 달란 주머니(후순위), 인원별 몬스터 보정 (열쇠 파티 공유는 PartyKeyRing 으로 구현됨, 12.09 확인)
     - 대기: 갑옷 색 구분(모델 머티리얼 분리 필요), 안내 문구 정식 UI(김보민, 12.03 완료: KeyNoticeUI 카드)
     - 구현하지 않음: 자원 노드 동기화. 각 PC 에서 따로 동작하는 그대로 둔다 (2026-11-16 결정).
   - 기술
@@ -325,6 +328,24 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-09 (정건희) 보스 Floor_3 적용, 보스 구역 카메라, 어둠 4세트 부활 연출 (Programming/GamePlay 브랜치, Claude 작업)
+- Floor_3 보스 배치 (정건희 직접, 413d64b 와 이번 커밋): 보스와 LeftZone, MiddleZone, RightZone 구역(크기 키움), 오른쪽 머리 tongue.004 아래 Mouth 를 trMouth 로 연결 (왼쪽과 같은 로컬 위치). Player 프리팹 PlayerDeathDissolve 부착과 MT_Dissolve_Nomarl 연결
+- 보스 머리 사망: Die 모션 대신 바로 석화 후 디졸브. BossHead 의 Die 트리거 호출 제거 (애니메이션은 석화 시작 때 BossHeadDeathEffect 가 멈춤), 관련 주석 정리
+- 보스 구역 카메라: BossZoneCamera 새 스크립트. Floor_3 에 구역 3개를 모두 덮는 BossArenaZone(Box 트리거, 여유 4m) 추가. 들어가면 CameraFollow Offset, 카메라 회전, 시야각을 보스전 값으로 1초 동안 바꾸고 나가면 원래 값으로, 씬이 끝나면 즉시 복구. 기본값 Offset (-12, 22.5, 0), 회전 (60, 90, 0), 시야각 60 (평소 Offset (-8, 15, 0)), 인스펙터에서 조절. CameraFollow 에 Offset 프로퍼티 추가. 멀티는 각자 카메라라 동기화 없음
+- 어둠 4세트 부활 연출: 치명타 순간 디졸브로 사라짐, 부활 이펙트(Prefab Revive VFX, fReviveVFXTime 1.5초), 회복, 디졸브 역재생으로 다시 나타난 뒤 원래 머티리얼 복구. 연출 동안 PlayerStats.IsInvincible 로 피해 0, 이동과 공격 잠금. 흡혈 시간은 연출이 끝난 뒤 시작. PlayerDeathDissolve.PlayReverse, Duration 추가. 상대 화면에는 연출을 보내지 않음
+- 플레이 확인 (Floor_3 에디터)
+  - 카메라: 구역 안 Offset (-12, 22.5, 0), 밖으로 나가면 (-8, 15, 0) 복구
+  - 부활: 사라짐, 연출 중 피해 10 무시, 회복 후 역재생, 끝나면 Lit 머티리얼 복구, 이동과 공격 복구, 무적 해제, 흡혈 시작, Idle 자세
+  - 단검 3연타: 클릭 후 Attack 0.07초, Attack2 0.17초, Attack3 0.28초, 경직 해제 0.42초(3타 62%), 공격 종료 0.74초. 판정 3회는 0, 0.15, 0.30초라 각 찌르기 시작과 비슷한 시점
+  - 땅 4세트 기절: 주변 적 4마리 VFX_Head 에 VFX_StunStars 생성, 화면에서 별 확인
+  - 열쇠: 획득 문구(열쇠 획득, 1층 동쪽 줄기 열쇠) 표시, 타이틀로 나간 뒤 이어하기에도 목록 유지 (재현 안 됨, 미해결 이슈 참고)
+- 미확인: 실제 적 대상 단검 3회 적중, 부활 연출의 화면 모습(이펙트 프리팹 없음), 2인 플레이에서 카메라와 부활, 보스전 카메라 값이 적당한지
+
+### 2026-12-09 (정건희) 단검 3연타 수정, 경직 단축, 왼손 단검 연결 (Programming/GamePlay 브랜치, Claude 작업과 직접 작업)
+- Player.controller: Any State 에서 Attack 전환 0.25초에서 0.05초로 (1타 진입 중 2타 전환을 놓쳐 1타만 나오던 문제), 공격 상태 3개 배속 2.5에서 3.5 (장검, 창 1타 포함)
+- PlayerCombat: 단검은 3타가 fDaggerLockEndRatio(기본 0.6)까지 재생되거나 공격이 아닌 상태로 넘어가기 시작하면 경직 해제
+- 정건희 직접: Player 프리팹 daggerHitInterval 0.15, WeaponHolder_L 생성과 연결(위치, 회전, Scale 13), 무기별 휘두르기 이펙트 3개 연결, Player_Dagger 오버라이드에 2타와 3타 추가, 빌드 아이콘, PlayerAvatar 프리팹 왼손 홀더 연결, 보스 머티리얼 수정(12.08)
 
 ### 2026-12-08 (정건희) 무기별 공격, 타격 이펙트와 단검 양손 3연타 (Programming/GamePlay 브랜치, Claude 작업)
 - PlayerCombat: 무기 종류별 휘두르기 이펙트(클릭 순간, Attack VFX Point 위치, 비우면 플레이어 위치와 정면)와 타격 이펙트(적 콜라이더의 플레이어 쪽 표면, 단검은 히트마다) 칸 추가. 파티클 재생이 끝나면 자동 삭제(반복 재생은 최대 10초). 멀티 상대 화면에는 보내지 않음

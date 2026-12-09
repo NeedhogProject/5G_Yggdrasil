@@ -388,8 +388,17 @@ public class PlayerStats : MonoBehaviour
 
     // ── 데미지 계산 ───────────────────────────────
 
+    /// <summary>무적 여부 (어둠 4세트 부활 연출 중, 정건희 12.09)</summary>
+    public bool IsInvincible { get; set; } = false;
+
     public float TakeDamage(float rawDamage)
     {
+        // 무적이면 피해 없음
+        if (IsInvincible == true)
+        {
+            return 0f;
+        }
+
         float def = EffectiveDefense;
 
         // 방어력 1당 데미지 감소 % (테이블)

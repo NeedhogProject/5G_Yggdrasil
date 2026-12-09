@@ -43,6 +43,10 @@ public class SetEffectController : MonoBehaviour
     [SerializeField] private GameObject prefabShieldVFX;
     [Tooltip("땅 4세트: 기절한 적 머리 위(VFX_Head) 이펙트")]
     [SerializeField] private GameObject prefabStunVFX;
+    [Tooltip("어둠 4세트: 디졸브로 사라진 뒤 플레이어 위치에 나오는 부활 이펙트")]
+    [SerializeField] private GameObject prefabReviveVFX;
+    [Tooltip("어둠 4세트: 부활 이펙트 연출 시간 (초), 끝나면 디졸브 역재생으로 다시 나타남")]
+    [SerializeField] private float fReviveVFXTime = 1.5f;
 
     // ─────────────────────── 기획 수치 (Tables/SetEffect.xlsx, LoadTableValues 에서 채움) ───────────────────────
 
@@ -339,7 +343,8 @@ public class SetEffectController : MonoBehaviour
         return true;
     }
 
-    // 위험: 체력 변경 이벤트 처리 중에 체력을 다시 바꾸면 HUD 가 0 으로 덮어쓰므로 다음 프레임에 회복
+    // 부활 연출: 디졸브로 사라짐, 부활 이펙트, 회복, 디졸브 역재생으로 다시 나타남. 연출 중 무적과 행동 불가 (정건희 12.09)
+    // 위험: 체력 변경 이벤트 처리 중에 체력을 다시 바꾸면 HUD 가 0 으로 덮어쓰므로 다음 프레임부터 진행
     private IEnumerator ReviveRoutine()
     {
         yield return null;
@@ -347,11 +352,57 @@ public class SetEffectController : MonoBehaviour
         float fHeal = _stats.MaxHealth * reviveHealPercentPerStack / 100f * _nSoulStacks;
         SetSoulStacks(0);
         _fReviveCooldownTimer = reviveCooldown;
-        _fLifeStealTimer = reviveLifeStealDuration;
-        _bReviving = false;
+        _stats.IsInvincible = true;
+        SetPlayerInput(false);
+
+        PlayerDeathDissolve dissolve = GetComponent<PlayerDeathDissolve>();
+        float fDissolveTime = dissolve != null ? dissolve.Duration : 0f;
+
+        // 디졸브로 사라짐
+        if (dissolve != null)
+        {
+            dissolve.Play();
+            yield return new WaitForSeconds(fDissolveTime);
+        }
+
+        // 부활 이펙트 (다시 나타나는 동안까지 유지 후 삭제)
+        if (prefabReviveVFX != null)
+        {
+            GameObject objVFX = Instantiate(prefabReviveVFX, transform.position, Quaternion.identity);
+            Destroy(objVFX, fReviveVFXTime + fDissolveTime);
+        }
+        yield return new WaitForSeconds(fReviveVFXTime);
+
+        // 회복 (체력이 생기면 PlayerHitDeathAnimator 가 사망 자세를 처음 상태로 되돌림)
         _stats.ModifyHealth(fHeal);
 
+        // 디졸브 역재생으로 다시 나타남
+        if (dissolve != null)
+        {
+            dissolve.PlayReverse();
+            yield return new WaitForSeconds(fDissolveTime);
+        }
+
+        SetPlayerInput(true);
+        _stats.IsInvincible = false;
+        _fLifeStealTimer = reviveLifeStealDuration;
+        _bReviving = false;
+
         Debug.Log($"[SetEffectController] 어둠 4세트 부활 — 회복 {fHeal:F1}");
+    }
+
+    // 부활 연출 동안 이동과 공격 잠금
+    private void SetPlayerInput(bool _bEnabled)
+    {
+        PlayerController controller = GetComponent<PlayerController>();
+        if (controller != null)
+        {
+            controller.enabled = _bEnabled;
+        }
+        if (_combat != null)
+        {
+            _combat.enabled = _bEnabled;
+        }
     }
 
     // ─────────────────────── 물 ───────────────────────
