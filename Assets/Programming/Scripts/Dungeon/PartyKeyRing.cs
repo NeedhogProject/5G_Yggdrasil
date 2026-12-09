@@ -101,6 +101,28 @@ public class PartyKeyRing : MonoBehaviour
         }
     }
 
+    // 인벤토리의 열쇠 아이템을 모두 없앰 (마을 도착 시, 김보민 12.09)
+    private static void RemoveAllKeyItems()
+    {
+        if (InventorySystem.Instance == null)
+        {
+            return;
+        }
+        List<ItemInstance> items = InventorySystem.Instance.GetAllInstances();
+        if (items == null)
+        {
+            return;
+        }
+        List<ItemInstance> copy = new List<ItemInstance>(items);
+        for (int i = 0; i < copy.Count; i++)
+        {
+            if (copy[i] != null && copy[i].Data is FloorKeyData)
+            {
+                InventorySystem.Instance.RemoveItem(copy[i]);
+            }
+        }
+    }
+
     /// <summary>열쇠 몬스터 처치 시 호출 (호스트 또는 싱글). 세션이면 모든 PC 에 알림</summary>
     public static void AddFromKill(FloorKeyData _key)
     {
@@ -126,6 +148,9 @@ public class PartyKeyRing : MonoBehaviour
     /// <summary>마을 도착 시 비움</summary>
     public static void Clear()
     {
+        // 지난 탐험 열쇠가 인벤토리에 남아 헷갈리지 않게 마을에 오면 열쇠 아이템도 비움 (김보민 12.09)
+        RemoveAllKeyItems();
+
         if (keyIds.Count == 0)
         {
             return;

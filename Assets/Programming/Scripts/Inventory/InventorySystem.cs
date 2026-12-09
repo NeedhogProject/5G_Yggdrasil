@@ -134,6 +134,13 @@ public class InventorySystem : MonoBehaviour
             return false;
         }
 
+        // 같은 열쇠는 하나만 가짐. 이미 있으면 새로 넣지 않고 주운 것으로 처리 (12.09)
+        if (instance.Data is FloorKeyData && HasItemNamed(instance.Data.name) == true)
+        {
+            Debug.Log("[InventorySystem] 이미 가진 열쇠라 넣지 않음: " + instance.Data.itemName);
+            return true;
+        }
+
         // 소모품(물약, 주문서)은 한 칸에 하나씩만 들어간다. 여러 개 묶음으로 오면 나눠서 넣는다
         if (IsOnePerSlot(instance.Data) == true && instance.StackCount > 1)
         {
@@ -173,6 +180,20 @@ public class InventorySystem : MonoBehaviour
 
         Debug.Log("[InventorySystem] 아이템 추가: " + instance.Data.itemName);
         return true;
+    }
+
+    // 같은 에셋 이름의 아이템을 이미 가지고 있는지 (열쇠 중복 방지용, 12.09)
+    private bool HasItemNamed(string _sName)
+    {
+        for (int i = 0; i < _itemInstances.Count; i++)
+        {
+            ItemInstance owned = _itemInstances[i];
+            if (owned != null && owned.Data != null && owned.Data.name == _sName)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     // 중첩 아이템을 수량째로 추가 (기존 묶음 먼저, 남으면 새 칸 1개), 못 넣은 수량 반환
@@ -602,6 +623,9 @@ public class InventorySystem : MonoBehaviour
 
         hl.color = col;
         hl.enabled = true;
+
+        // 칸 배경을 더 진하게 + 오로라처럼 일렁이게 (12.09)
+        RarityAuroraFX.Apply(hl, col);
     }
 
     // 점유 하이라이트 제거 (아이템이 칸을 떠날 때)
