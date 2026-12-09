@@ -86,6 +86,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 5325048547734187902}
   m_SourcePrefab: {fileID: 100100000, guid: d14914346e2eb374d80dba349d793387, type: 3}
+--- !u!4 &530163041483505904 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1447289170038087195, guid: d14914346e2eb374d80dba349d793387, type: 3}
+  m_PrefabInstance: {fileID: 1391130351741017835}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2569853501205468014 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3523993642365406597, guid: d14914346e2eb374d80dba349d793387, type: 3}
@@ -166,6 +171,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NetworkPlayerAvatar
   weaponHolder: {fileID: 4003967847119585368}
+  weaponHolderLeft: {fileID: 530163041483505904}
   _MoveState: 0
   _AttackCount: 0
   _WeaponId:
