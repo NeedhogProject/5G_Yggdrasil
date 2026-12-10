@@ -1087,3 +1087,13 @@
 - 새 나무 막기 수정: 상자 대신 바닥에 닿는 나무 그림에 메쉬 콜라이더(이미 있으면 그대로), 나무 묶음에 걷기 금지(자식까지) 없으면 붙임, 예전 TreeBlockers 지움. 자동 굽기 실패 원인(NavMeshAssetManager.instance 가 부모 클래스에 있음) 수정
 - 2층 빈 구멍 원인: Map 오브젝트에 NavMeshModifier 걷기 금지(자식까지) 가 걸려 있어 지형(Terrain, 걷기 가능 덮어씀) 위에 깔린 납작한 그림(길, 판석 등) 자리가 막힘. 지형 높이에 붙고 두께 0.6 미만인 그림에 걷기 가능 NavMeshModifier 를 붙여 해결 (FixFlatGround)
 - 3층 위그드라실 포탈(StemConnector 올라가기 전용, 정건희 파일 김보민 12.10 표시): 윗층으로/마을로 선택창 대신 '윗층으로 이동할까요?' 예/아니오 확인창만. 예를 누르면 한 층 위로
+- 타이틀 배경 영상 (12.10)
+  - 영상: Assets/Programming/UI/Video/TitleBackground.mp4 (받은 타이틀_영상.mp4 를 1920x1080, 소리 없음으로 다시 인코딩, 32초)
+  - TitleVideoBackground.cs: RawImage 에 VideoPlayer 영상을 반복 재생, 소리 끔, 첫 장면 준비 전에는 숨김, 끝과 처음 0.6초는 어둡게 해서 반복 지점이 튀지 않게(loopFadeTime), 밝기 조절(brightness)
+  - 타이틀 배경 영상 넣기 메뉴 (TitleVideoSetup, Yggdrasil/타이틀 배경 영상 넣기): 타이틀 Canvas 맨 앞 자식으로 TitleVideoBG(화면 가득) 생성, 로고와 버튼보다 뒤
+  - 수정: 처음에 PersistentCanvas(순서 10) 안에 들어가 버튼 Canvas(순서 0)를 덮었음. 영상 전용 TitleVideoCanvas 를 다른 Canvas 보다 낮은 순서로 만들고 TitleVideoBG 를 그리로 옮김
+- 타이틀 버튼 왼쪽 배치 (TitleMenuLayout, 메뉴 Yggdrasil/타이틀 버튼 왼쪽 배치): 받은 시안처럼 로고 왼쪽 위, 버튼 4개 그 아래 왼쪽 세로, 글씨 왼쪽 정렬. 마우스 올리면 상자 대신 보라 밑줄(UI_타이틀밑줄)과 왼쪽 마름모(UI_타이틀마름모)가 나타나고 글씨가 하얗게. HoverFadeImage 에 extraTargets(같이 나타날 그림) 추가
+- TitleVideoBackground: 실행할 때 자기 Canvas 를 붙여 순서 -100(맨 뒤)으로 그림. 어느 Canvas 안에 있어도 로고, 버튼을 덮지 않음 (PersistentCanvas 안에 남아 버튼을 가리던 문제)
+- 타이틀 영상 소개: 게임을 켜면 5초(introSeconds) 동안 영상만 맨 앞에 화면 가득(그동안 버튼 클릭 막음, 준비 전에는 검은 화면), 그 뒤 맨 뒤로 가서 로고와 버튼이 보임
+- 타이틀 소개 뒤 로고와 버튼이 1.2초(uiFadeInTime) 동안 서서히 나타남: 씬의 Canvas 에 CanvasGroup 을 붙여 소개 동안 투명, 다 나타난 뒤 클릭 가능. 영상이 없으면 바로 보임
+- 타이틀 영상이 마을, 던전까지 따라오던 문제: TitleVideoBG 가 PersistentCanvas(DontDestroyOnLoad) 안에 있었음. 시작할 때 부모에서 떼어 내 자기 Canvas(Overlay, 순서 직접)로 그리고, 지금 씬이 Title 이 아니면 스스로 지움
