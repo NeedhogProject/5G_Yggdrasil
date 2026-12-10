@@ -56,7 +56,8 @@ public class EnemyAttackModelSwap : MonoBehaviour
             return;
         }
 
-        bool bWant = _ai.CurrentState == EnemyAI.AIState.Attack;
+        // 공격 준비부터 공격 모델 표시 (준비 동작이 준비 시간과 겹치게, 정건희 12.10)
+        bool bWant = _ai.CurrentState == EnemyAI.AIState.AttackReady || _ai.CurrentState == EnemyAI.AIState.Attack;
 
         // 방금 보여준 공격 모델은 최소 시간 동안 유지 (죽었을 때는 바로 원래 모델로)
         if (_bShowingAttack == true && bWant == false)
@@ -88,8 +89,25 @@ public class EnemyAttackModelSwap : MonoBehaviour
             if (_attackAnimator != null && _attackAnimator.runtimeAnimatorController != null)
             {
                 _attackAnimator.Play(attackStateName, 0, 0f);
+                FitAttackSpeed();
             }
         }
+        else if (_attackAnimator != null)
+        {
+            _attackAnimator.speed = 1f;
+        }
+    }
+
+    // 공격 클립 길이를 공격 준비와 공격 시간 합에 맞춰 배속 (공격 전용 컨트롤러는 클립 1개, 정건희 12.10)
+    private void FitAttackSpeed()
+    {
+        AnimationClip[] clips = _attackAnimator.runtimeAnimatorController.animationClips;
+        float fWindow = _ai != null ? _ai.AttackMotionTime : 0f;
+        if (clips.Length == 0 || clips[0] == null || fWindow <= 0f || clips[0].length <= 0f)
+        {
+            return;
+        }
+        _attackAnimator.speed = clips[0].length / fWindow;
     }
 
     private void SetRenderers(Renderer[] _renderers, bool _bVisible)

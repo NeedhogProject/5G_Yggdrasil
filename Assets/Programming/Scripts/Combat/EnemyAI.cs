@@ -68,6 +68,25 @@ public class EnemyAI : MonoBehaviour
 
     public AIState CurrentState { get; private set; } = AIState.Idle;
 
+    // 공격 준비와 공격 시간의 합 (공격 모션 배속 계산용, 정건희 12.10)
+    // 위험: 멀티 참가자는 AI 가 꺼져 Start 에서 _row 를 못 읽으므로 테이블에서 바로 찾음
+    public float AttackMotionTime
+    {
+        get
+        {
+            MonsterRow row = _row;
+            if (row == null)
+            {
+                row = GameTables.GetMonster(GameTables.ToMonsterId(gameObject.name));
+            }
+            if (row == null)
+            {
+                return 0f;
+            }
+            return row.fAttackReady + row.fAttackTime;
+        }
+    }
+
     private Vector3 _vSpawnPosition;
     private Vector3 _vAttackDir = Vector3.forward;   // 공격 준비 때 고정한 방향
     private float   _fStateTimer = 0f;
