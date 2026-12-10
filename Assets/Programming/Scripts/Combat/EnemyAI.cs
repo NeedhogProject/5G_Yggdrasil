@@ -234,6 +234,13 @@ public class EnemyAI : MonoBehaviour
         // 기둥 아래끝을 모델 발밑에 맞춤
         float fBottomLocal = Mathf.Min(0f, _fVisualBottom / fScaleY);
         capsule.center = new Vector3(capsule.center.x, fBottomLocal + fHeight * 0.5f, capsule.center.z);
+
+        // 길찾기 회피 반지름을 몸 캡슐 반지름과 같게 맞춤 (정건희 12.10)
+        // 위험: Kinematic 몬스터끼리는 물리로 밀어내지 않아, 회피 반지름이 몸보다 작으면 몸끼리 겹침 (1_1 몸 0.85, 회피 0.5)
+        if (_agent != null)
+        {
+            _agent.radius = capsule.radius;
+        }
     }
 
     // 몸이 봐야 할 방향 (김보민 12.10)
