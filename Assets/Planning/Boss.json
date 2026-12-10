@@ -35,8 +35,8 @@
 {"Id":"CenterFinalInterval","Description":"가운데 최종전 공격 간격 (초)","fValue":3},
 {"Id":"CenterTelegraph","Description":"가운데 예고 (초)","fValue":1.5},
 {"Id":"CenterFinalTelegraph","Description":"가운데 최종전 예고 (초)","fValue":1},
-{"Id":"CenterRecovery","Description":"가운데 피해 판정 후 후딜레이 (초)","fValue":0.8},
-{"Id":"CenterRange","Description":"가운데 공격 범위 a (호 바깥 반지름)","fValue":20},
+{"Id":"CenterRecovery","Description":"가운데 피해 판정 후 후딜레이 (초)","fValue":0.9},
+{"Id":"CenterRange","Description":"가운데 공격 범위 a (호 바깥 반지름)","fValue":30},
 {"Id":"CenterExclude","Description":"가운데 제외 범위 b (호 안쪽 반지름, 안쪽 호가 콜라이더에 닿음)","fValue":5},
-{"Id":"CenterAngle","Description":"가운데 공격 각도 (도)","fValue":30}
+{"Id":"CenterAngle","Description":"가운데 공격 각도 (도)","fValue":37}
 ]}

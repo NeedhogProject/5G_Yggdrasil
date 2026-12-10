@@ -1,6 +1,6 @@
 {"rows":[
-{"Id":"EH_Norm_Fang-01","nIndex":7001,"Name":"Sharp Venom Fang","Description":"A tarantula's fang that oozes deadly venom at the slightest touch.","Rarity":1,"nWidth":1,"nHeight":1,"nPrice":250,"bDroppable":true,"bStackable":true,"nMaxStack":99},
-{"Id":"EH_Norm_Hrom-01","nIndex":7002,"Name":"Sharp Horn","Description":"A fragment of the menacing horn of a red horned beast.","Rarity":1,"nWidth":1,"nHeight":1,"nPrice":200,"bDroppable":true,"bStackable":true,"nMaxStack":99},
+{"Id":"EH_Norm_Fang-01","nIndex":7001,"Name":"Sharp Fang","Description":"A fragment of the menacing horn of a red horned beast.","Rarity":1,"nWidth":1,"nHeight":1,"nPrice":250,"bDroppable":true,"bStackable":true,"nMaxStack":99},
+{"Id":"EH_Norm_Hrom-01","nIndex":7002,"Name":"Sharp Venom Horn","Description":"A tarantula's fang that oozes deadly venom at the slightest touch.","Rarity":1,"nWidth":1,"nHeight":1,"nPrice":200,"bDroppable":true,"bStackable":true,"nMaxStack":99},
 {"Id":"EH_Norm_Jelly-01","nIndex":7003,"Name":"Slime Jelly","Description":"A bouncy, squishy by-product that fell off Pupu.","Rarity":1,"nWidth":1,"nHeight":1,"nPrice":100,"bDroppable":true,"bStackable":true,"nMaxStack":99},
 {"Id":"EH_Norm_Scarf-01","nIndex":7004,"Name":"Mushroom's Scarf","Description":"The scarf a Mushroom wore around its neck.","Rarity":1,"nWidth":1,"nHeight":1,"nPrice":100,"bDroppable":true,"bStackable":true,"nMaxStack":99},
 {"Id":"EH_Norm_Shell-01","nIndex":7005,"Name":"Hard Shell","Description":"Gabugi's shell, which most blades cannot even scratch.","Rarity":1,"nWidth":1,"nHeight":1,"nPrice":200,"bDroppable":true,"bStackable":true,"nMaxStack":99}
