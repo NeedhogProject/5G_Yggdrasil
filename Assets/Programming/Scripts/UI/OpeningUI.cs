@@ -1,6 +1,6 @@
 ﻿// OpeningUI.cs
-// 오프닝 씬 진행 담당 (12.10). 새 캐릭터로 시작하면 GameManager 가 오프닝 씬을 열고, 이 스크립트가 컷신을 재생한다.
-// 컷이 모두 끝나거나 건너뛰기 버튼을 누르면 마을(집 안)로 넘어간다.
+// 오프닝 씬 진행 담당 (12.10). 게임을 켜면 첫 씬(빌드 목록 0번)으로 오프닝이 나오고, 이 스크립트가 컷신을 재생한다.
+// 컷이 모두 끝나거나 건너뛰기 버튼을 누르면 타이틀로 넘어간다.
 // 컷 연출(타자기 출력, 키 입력으로 넘기기, 3초 뒤 자동 전환, 크로스페이드)은 CutscenePlayer 가 담당한다.
 // 컷 이미지와 문구는 인스펙터의 Panels 에 컷마다 넣는다.
 // 담당: 김보민
@@ -23,8 +23,8 @@ public class OpeningUI : MonoBehaviour
     [Tooltip("누르면 남은 컷을 건너뛰고 바로 마을로")]
     public Button skipButton;
 
-    [Tooltip("GameManager 가 없을 때(오프닝 씬 단독 테스트) 이동할 마을 씬 이름")]
-    [SerializeField] private string townSceneName = "Town";
+    [Tooltip("오프닝이 끝나면 갈 씬 (게임을 켜면 오프닝 다음 타이틀)")]
+    [SerializeField] private string nextSceneName = "Title";
 
     private bool _bFinished = false;
 
@@ -83,13 +83,14 @@ public class OpeningUI : MonoBehaviour
             skipButton.interactable = false;
         }
 
+        // 게임 중에 GameManager 가 오프닝을 연 경우 (예전 흐름 호환)
         if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameManager.GameState.Opening)
         {
             GameManager.Instance.FinishOpening();
             return;
         }
 
-        // 오프닝 씬만 따로 열어 테스트할 때
-        SceneManager.LoadScene(townSceneName);
+        // 게임을 켜면 첫 씬이 오프닝, 끝나면 타이틀로
+        SceneManager.LoadScene(nextSceneName);
     }
 }

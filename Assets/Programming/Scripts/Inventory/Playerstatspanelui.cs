@@ -1,6 +1,7 @@
 // PlayerStatsPanelUI.cs
 // 인벤토리 우측 상단 플레이어 스탯 정보창.
-// 체력 / 정신력 / 방어력 / 공격력(장착 무기) / 골드 를 표시한다.
+// 체력 / 정신력 / 방어력 / 공격력(장착 무기 + 유물) / 골드 를 표시한다.
+// 12.10: 공격력에 유물 공격력을 더해 표시, 체력/정신력 최대치를 실제 값으로 표시
 // 패널이 켜질 때와 스탯·장비가 바뀔 때 자동으로 갱신한다.
 // PlayerStats, PlayerEquipment 는 읽기만 하며 수정하지 않는다.
 // 담당: 김보민
@@ -103,14 +104,14 @@ public class PlayerStatsPanelUI : MonoBehaviour
             return;
         }
 
-        // 체력 / 정신력 (0~100, 최대치 함께 표시)
+        // 체력 / 정신력 (실제 최대치 함께 표시)
         if (healthText != null)
         {
-            healthText.text = _stats.Health.ToString("F0") + " / 100";
+            healthText.text = _stats.Health.ToString("F0") + " / " + _stats.MaxHealth.ToString("F0");
         }
         if (mentalText != null)
         {
-            mentalText.text = _stats.Mental.ToString("F0") + " / 100";
+            mentalText.text = _stats.Mental.ToString("F0") + " / " + _stats.MaxMental.ToString("F0");
         }
 
         // 방어력 (기본 + 장비)
@@ -119,10 +120,10 @@ public class PlayerStatsPanelUI : MonoBehaviour
             defenseText.text = _stats.Defense.ToString("F0");
         }
 
-        // 공격력 (장착 무기 최종 공격력, 없으면 0)
+        // 공격력 (장착 무기 최종 공격력 + 유물 공격력, 실제 데미지 계산과 같은 식)
         if (attackText != null)
         {
-            float attack = GetEquippedAttack();
+            float attack = GetEquippedAttack() + _stats.RelicAttackBonus;
             attackText.text = attack.ToString("F0");
         }
 

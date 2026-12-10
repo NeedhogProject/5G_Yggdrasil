@@ -4,8 +4,9 @@
  * 새 나무 묶음(Tree_s1, Tree_s2_q, Tree_v)을 플레이어와 몬스터가 지나가지 못하게 막는다 (12.10)
  *  - 원인: 새 나무의 콜라이더와 걷기 금지 설정은 잎(높은 곳)에만 있어, 바닥은 그대로 걸을 수 있는 길로 구워졌음
  *    플레이어는 길찾기 경로를 따라 움직이므로 나무 아래를 그대로 통과함
- *  - 나무 그림 중 바닥에 닿는 것(줄기, 낮은 잎)에 나무 모양 그대로 메쉬 콜라이더를 넣음 (이미 콜라이더가 있으면 그대로)
- *  - 나무 묶음에 걷기 금지(자식까지) 가 없으면 붙임
+ *  - 나무 몸통(tree.fbx 메시)에만 몸통 모양 그대로 메쉬 콜라이더와 걷기 금지를 넣음
+ *  - 잎에는 콜라이더를 넣지 않고 길찾기 굽기에서도 뺌. 예전에 잎에 넣은 메쉬 콜라이더는 지움 (12.10 수정)
+ *    위험: 몸통이 안 보이던 때 바닥에 닿는 잎에 콜라이더가 들어가, 빈 곳처럼 보이는 자리에 벽이 생겼었음
  *  - 예전에 만든 상자 묶음(TreeBlockers) 은 지움
  *  - Map 에 걷기 금지(자식까지) 가 걸려 있어, 바닥에 깔린 납작한 그림(길, 판석 등) 자리가 구멍이 되던 것을 걸을 수 있게 표시
  *  - 끝나면 씬의 NavMeshSurface 를 모두 다시 굽기 시작함 (옛 나무를 지운 자리의 빈 구멍도 같이 사라짐)
@@ -30,6 +31,7 @@ public static class TreeNavBlocker
     private const float MIN_SIZE = 0.6f;             // 상자 최소 가로세로
     private const float BLOCK_HEIGHT = 3f;           // (예전 상자 높이, 안 씀)
     private const float FLAT_THICKNESS = 0.6f;       // 이보다 얇고 바닥에 붙은 그림은 걸을 수 있는 바닥으로 봄
+    private const string TRUNK_MODEL = "Tree_fbx/tree.fbx";   // 나무 몸통 모델
 
     private static readonly string[] NEW_TREE_PREFABS =
     {
@@ -90,32 +92,43 @@ public static class TreeNavBlocker
         Terrain terrain = Terrain.activeTerrain;
 
         int nColliders = 0;
+        int nRemoved = 0;
         for (int t = 0; t < trees.Count; t++)
         {
-            EnsureNotWalkable(trees[t]);
-            Renderer[] rends = trees[t].GetComponentsInChildren<Renderer>(false);
+            RemoveRootModifier(trees[t]);
+            MeshRenderer[] rends = trees[t].GetComponentsInChildren<MeshRenderer>(true);
             for (int r = 0; r < rends.Length; r++)
             {
-                MeshRenderer mr = rends[r] as MeshRenderer;
-                if (mr == null || mr.enabled == false)
-                {
-                    continue;
-                }
-                Bounds b = mr.bounds;
-                float fGround = GroundHeight(terrain, b.center, b.min.y);
-                // 공중에 떠 있는 잎은 막지 않음 (아래로 지나갈 수 있게)
-                if (b.min.y > fGround + TOUCH_GROUND)
-                {
-                    continue;
-                }
+                MeshRenderer mr = rends[r];
                 MeshFilter mf = mr.GetComponent<MeshFilter>();
-                if (mf == null || mf.sharedMesh == null || mr.GetComponent<Collider>() != null)
+                bool bTrunk = IsTrunk(mf);
+                MeshCollider oldMc = mr.GetComponent<MeshCollider>();
+
+                if (bTrunk == false)
                 {
+                    // 잎: 예전에 넣은 콜라이더 지우고, 길찾기 굽기에서 뺌
+                    if (oldMc != null)
+                    {
+                        Undo.DestroyObjectImmediate(oldMc);
+                        nRemoved++;
+                    }
+                    SetModifier(mr.gameObject, true, false);
                     continue;
                 }
-                MeshCollider mc = Undo.AddComponent<MeshCollider>(mr.gameObject);
-                mc.sharedMesh = mf.sharedMesh;
-                nColliders++;
+
+                // 몸통: 메쉬 콜라이더 + 걷기 금지
+                SetModifier(mr.gameObject, false, true);
+                if (oldMc == null)
+                {
+                    MeshCollider mc = Undo.AddComponent<MeshCollider>(mr.gameObject);
+                    mc.sharedMesh = mf.sharedMesh;
+                    nColliders++;
+                }
+                else
+                {
+                    Undo.RecordObject(oldMc, "나무 몸통 콜라이더");
+                    oldMc.sharedMesh = mf.sharedMesh;
+                }
             }
         }
 
@@ -124,24 +137,60 @@ public static class TreeNavBlocker
         EditorSceneManager.MarkSceneDirty(scene);
 
         bool bBaking = StartBake();
-        string msg = scene.name + "\n새 나무 묶음 " + trees.Count + "개, 바닥에 닿는 나무 그림에 메쉬 콜라이더 " + nColliders + "개를 넣었어요.\n바닥에 깔린 납작한 그림 " + nGround + "개를 걸을 수 있게 했어요.\n";
+        string msg = scene.name + "\n새 나무 묶음 " + trees.Count + "개, 나무 몸통에 메쉬 콜라이더 " + nColliders + "개를 넣고 잎에 있던 콜라이더 " + nRemoved + "개를 지웠어요.\n바닥에 깔린 납작한 그림 " + nGround + "개를 걸을 수 있게 했어요.\n";
         msg += bBaking == true ? "길찾기 굽기를 시작했어요. 아래 진행 막대가 끝나면 Ctrl+S 로 저장하세요." : "길찾기 굽기를 자동으로 못 했어요. NavMeshSurface 를 골라 Bake 를 누른 뒤 Ctrl+S 하세요.";
         Debug.Log("[나무 막기] " + msg.Replace("\n", " "));
         EditorUtility.DisplayDialog("새 나무 막기", msg, "확인");
     }
 
-    // 나무 묶음에 걷기 금지(자식까지) 가 없으면 붙임
-    private static void EnsureNotWalkable(GameObject _tree)
+    // 몸통인지 (tree.fbx 에서 온 메시)
+    private static bool IsTrunk(MeshFilter _mf)
+    {
+        if (_mf == null || _mf.sharedMesh == null)
+        {
+            return false;
+        }
+        string path = AssetDatabase.GetAssetPath(_mf.sharedMesh);
+        return path.EndsWith(TRUNK_MODEL) == true;
+    }
+
+    // 예전에 나무 묶음 맨 위에 붙인 걷기 금지(자식까지) 를 지움 (잎 아래까지 막던 원인)
+    private static void RemoveRootModifier(GameObject _tree)
     {
         System.Type modType = System.Type.GetType("Unity.AI.Navigation.NavMeshModifier, Unity.AI.Navigation");
-        if (modType == null || _tree.GetComponent(modType) != null)
+        if (modType == null)
         {
             return;
         }
-        Component mod = Undo.AddComponent(_tree, modType);
-        SetProp(mod, "overrideArea", true);
-        SetProp(mod, "area", NOT_WALKABLE);
-        SetProp(mod, "applyToChildren", true);
+        Component mod = _tree.GetComponent(modType);
+        if (mod != null)
+        {
+            Undo.DestroyObjectImmediate(mod);
+        }
+    }
+
+    // 그림 하나에 길찾기 설정 (굽기에서 빼기 또는 걷기 금지)
+    private static void SetModifier(GameObject _go, bool _bIgnore, bool _bNotWalkable)
+    {
+        System.Type modType = System.Type.GetType("Unity.AI.Navigation.NavMeshModifier, Unity.AI.Navigation");
+        if (modType == null)
+        {
+            return;
+        }
+        Component mod = _go.GetComponent(modType);
+        if (mod == null)
+        {
+            mod = Undo.AddComponent(_go, modType);
+        }
+        else
+        {
+            Undo.RecordObject(mod, "나무 길찾기 설정");
+        }
+        SetProp(mod, "ignoreFromBuild", _bIgnore);
+        SetProp(mod, "overrideArea", _bNotWalkable);
+        SetProp(mod, "area", _bNotWalkable == true ? NOT_WALKABLE : 0);
+        SetProp(mod, "applyToChildren", false);
+        EditorUtility.SetDirty(mod);
     }
 
     // Map 에 걷기 금지(자식까지) 가 걸려 있어 바닥에 깔린 납작한 그림(길, 판석, 풀밭 조각) 자리가 구멍이 됨
