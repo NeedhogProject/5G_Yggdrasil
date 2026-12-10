@@ -59,7 +59,8 @@ public class GameManager : MonoBehaviour
         Dungeon,    // 던전 (1~3층)
         Paused,     // 일시정지
         GameOver,   // 플레이어 사망
-        Ending      // 엔딩 (니드호그 처치)
+        Ending,     // 엔딩 (니드호그 처치)
+        Opening     // 오프닝 (새 캐릭터 시작 전, 12.10)
     }
 
     public GameState CurrentState { get; private set; } = GameState.Title;
@@ -76,6 +77,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private string floor2SceneName = "Floor_2";
     [SerializeField] private string floor3SceneName = "Floor_3";
     [SerializeField] private string endingSceneName = "Ending";
+    [SerializeField] private string openingSceneName = "Opening";   // 새 캐릭터 시작 전 오프닝 (12.10)
 
     // 런타임 상태
 
@@ -157,6 +159,23 @@ public class GameManager : MonoBehaviour
         // 새 캐릭터는 처음부터 자동 저장 (저장이 없을 때만 호출되므로 기존 저장을 덮지 않음)
         SaveSystem.IsAutoSaveEnabled = true;
 
+        // 오프닝 씬이 있으면 먼저 보여주고, 끝나면 FinishOpening 에서 마을로 (12.10)
+        if (string.IsNullOrEmpty(openingSceneName) == false && Application.CanStreamedLevelBeLoaded(openingSceneName) == true)
+        {
+            LoadScene(openingSceneName, GameState.Opening);
+            return;
+        }
+
+        LoadScene(townSceneName, GameState.Town);
+    }
+
+    /// <summary>오프닝이 끝나거나 건너뛰면 마을 집 안에서 시작 (OpeningUI 에서 호출, 12.10)</summary>
+    public void FinishOpening()
+    {
+        if (CurrentState != GameState.Opening)
+        {
+            return;
+        }
         LoadScene(townSceneName, GameState.Town);
     }
 

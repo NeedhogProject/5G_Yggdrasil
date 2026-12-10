@@ -367,11 +367,7 @@ MonoBehaviour:
   maxHealth: 60
   attackPower: 6
   moveSpeed: 4.5
-  attackRange: 2
   defense: 0
-  goldDropChance: 1
-  goldMin: 200
-  goldMax: 400
   deathVFX: {fileID: 0}
   destroyDelay: 1.6
   hpBarObject: {fileID: 7036446367977688581}
@@ -389,11 +385,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b08c4a9f5dc9684ab45f36feed223fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
-  detectionRange: 10
-  loseTargetRange: 15
-  patrolRadius: 7
-  patrolWaitTime: 1.5
-  attackCooldown: 1.5
 --- !u!114 &3542361889135354105
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -406,9 +397,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b32af1648e9c46d49b41fd274978f91e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResourceDropEnemy
-  dropResourceData: {fileID: 11400000, guid: 638bf3053b0be4340b1e278653d6aca1, type: 2}
-  minDrop: 1
-  maxDrop: 2
   droppedItemPrefab: {fileID: 9050273253143957091, guid: 990821102621e1145b36c049befa6795, type: 3}
   dropSpreadRadius: 0.6
   dropHeightOffset: 0.2
@@ -517,6 +505,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NetworkEnemy
   _Health: 0
   _MaxHealth: 0
+  _State: 0
 --- !u!114 &3763112596719927628
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -701,6 +690,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f3630e5d675805439eb9913488575f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthBarBillboard
+  keepOriginalSize: 1
 --- !u!1001 &2661087345842157487
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -735,19 +725,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fd16cf4082e32ad4885ea7ca4b5b3446, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: fd16cf4082e32ad4885ea7ca4b5b3446, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: fd16cf4082e32ad4885ea7ca4b5b3446, type: 3}
-      propertyPath: m_LocalRotation.y
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fd16cf4082e32ad4885ea7ca4b5b3446, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fd16cf4082e32ad4885ea7ca4b5b3446, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: fd16cf4082e32ad4885ea7ca4b5b3446, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fd16cf4082e32ad4885ea7ca4b5b3446, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -827,7 +817,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7c85473601a65ec428a27ce06d0da1d4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.003440261
+      value: 0.003440261
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7c85473601a65ec428a27ce06d0da1d4, type: 3}
       propertyPath: m_LocalPosition.y
@@ -835,11 +825,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7c85473601a65ec428a27ce06d0da1d4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.057528198
+      value: -0.057528198
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7c85473601a65ec428a27ce06d0da1d4, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.7071068
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7c85473601a65ec428a27ce06d0da1d4, type: 3}
       propertyPath: m_LocalRotation.x

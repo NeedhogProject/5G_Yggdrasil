@@ -5,10 +5,12 @@
  *  - 처음에는 안 보이게 시작한다
  *  - 일시정지 중에도 동작하도록 실제 시간 기준
  *  - 타이틀 화면에서는 마우스를 올릴 때 상점창 열릴 때와 같은 소리(UIOpen) (12.09)
+ *  - 버튼 글씨는 평소 밝은 색, 배경이 나타나는 만큼 어두운 색으로 바뀐다 (12.10)
  * 담당: 김보민
  */
 
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -20,6 +22,11 @@ public class HoverFadeImage : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     [SerializeField] private float fadeOutTime = 0.3f;     // 사라지는 시간(초)
     [SerializeField] private float maxAlpha = 1f;          // 다 나타났을 때 불투명도
     [SerializeField] private bool hoverSoundEverywhere = false;  // 켜면 타이틀이 아니어도 올릴 때 소리
+    [SerializeField] private bool changeTextColor = true;                                // 글씨 색도 같이 바꿀지
+    [SerializeField] private Color normalTextColor = new Color(0.96f, 0.91f, 0.82f, 1f); // 평소 글씨 (밝은 크림)
+    [SerializeField] private Color hoverTextColor = new Color(0.24f, 0.17f, 0.13f, 1f);  // 배경 위 글씨 (진한 갈색)
+
+    private TMP_Text[] _texts = new TMP_Text[0];
 
     private Coroutine _fade = null;
 
@@ -34,6 +41,7 @@ public class HoverFadeImage : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             // 투명해도 마우스를 감지하도록
             target.raycastTarget = true;
         }
+        _texts = GetComponentsInChildren<TMP_Text>(true);
     }
 
     private void OnEnable()
@@ -99,5 +107,19 @@ public class HoverFadeImage : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         Color c = target.color;
         c.a = a;
         target.color = c;
+
+        // 배경이 진해지는 만큼 글씨는 어둡게
+        if (changeTextColor == true)
+        {
+            float k = maxAlpha > 0.001f ? Mathf.Clamp01(a / maxAlpha) : 0f;
+            Color textColor = Color.Lerp(normalTextColor, hoverTextColor, k);
+            for (int i = 0; i < _texts.Length; i++)
+            {
+                if (_texts[i] != null)
+                {
+                    _texts[i].color = textColor;
+                }
+            }
+        }
     }
 }

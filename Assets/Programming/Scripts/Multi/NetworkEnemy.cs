@@ -89,6 +89,11 @@ public class NetworkEnemy : NetworkBehaviour
         if (_ai != null)
         {
             State = _ai.CurrentState;
+            // AI 가 정한 몸 방향을 틱 안에서 넣어야 NetworkTransform 이 되돌리지 않고 전송함 (김보민 12.10)
+            if (_ai.CurrentState != EnemyAI.AIState.Dead)
+            {
+                transform.rotation = _ai.DesiredRotation;
+            }
         }
     }
 

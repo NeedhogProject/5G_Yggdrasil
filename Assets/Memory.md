@@ -1,4 +1,4 @@
-# Memory.md
+﻿# Memory.md
 
 프로젝트 작업 메모리. 현재 시스템 상태, 확정 규칙, 미해결 이슈, 작업 기록(최신순)을 담는다.
 마지막 정리: 2026-12-09 (미해결 이슈를 실제 파일과 대조해 해결 표시, 보스 Floor_3 배치 반영)
@@ -1027,3 +1027,63 @@
 - 집 출입 페이드, 새 게임 집 시작
 - 자원 몬스터 층 필터
 - 세부 내용은 위 시스템 요약으로 통합했다.
+
+### 12.10
+- 화염 고양이(Enemy_Fire) 걷기 모델 Firecat_idle 각도 조정 시도 (-90 에서 +90, 공격 모델과 같은 값). 몬스터 전체 방향이 틀어져 있어 아래 도구로 맞추기로 함
+- 몬스터 방향 맞추기 창 (EnemyFacingTool, 메뉴 Yggdrasil/몬스터 방향 맞추기)
+  - 줄 세우기: 새 빈 장면에 Dungeon/Enemy 폴더의 몬스터 프리팹을 한 줄로 세우고 각 몬스터 위에 앞쪽(+Z, 이동 방향) 파란 화살표
+  - 모델(몸통 바로 아래 자식 중 그림이 있는 것)마다 -90, +90, 180 버튼: 몸통 기준으로 돌리고 프리팹에 바로 저장
+  - 공격 모델 보기 토글: 줄 세운 장면에서 공격 모델(이름에 Attack)만 보이게
+- 인벤토리 단축키를 설정창에서 바꿔도 적용 안 되던 문제: InventoryUI 가 I 키로 고정돼 있었음. 키 설정의 Inventory 동작(KeyBindingManager)을 읽게 바꿈, 매니저가 없으면 I
+- 몬스터 방향 맞추기 창 보완
+  - 줄 세울 때 플레이어도 세우고, 몬스터 몸통이 게임처럼 플레이어 쪽을 봄 (플레이어 쪽 보기 토글, 장면에서 플레이어를 옮기면 따라 돎)
+  - 가운데로 버튼: 모델 원점이 비껴 있으면 보이는 몸통을 몬스터 중심으로 옮김
+  - 버튼으로 장면이나 프리팹이 바뀐 뒤 그리기를 멈춰 EndLayoutGroup 오류 방지 (GUIUtility.ExitGUI)
+- 땅 몬스터(Enemy_Earth): Ground_Idle_anim.fbx 몸통이 파일 원점에서 6.47m 떨어져 있어 모델 위치를 반대로 옮겨 몸통을 중심에 맞춤
+- 바람 몬스터(Enemy_Wind) 공격 모델이 뒤를 보고 있어 180도 돌림 (-90 에서 +90)
+- 몬스터 모델 전체를 FBX 에서 직접 그려 앞쪽 확인: 버섯, 드래곤, 거북, 거미, 박쥐, 화염 고양이(걷기, 공격), 물 걷기, 바람 걷기, 어둠, 땅은 앞쪽(+Z)이 맞음
+- 몬스터가 떠 보이던 문제(EnemyAI.GroundToVisual): 뼈대 모델의 bounds 가 실제 몸보다 크게 잡혀 발밑을 너무 낮게 계산했음. 뼈대 모델은 현재 자세를 구워(BakeMesh) 가장 낮은 점으로 발밑을 잼 (GetRendererBottom)
+- 몬스터가 쫓다가 멈췄을 때와 공격 후딜레이 중에는 플레이어 쪽을 보게 함 (EnemyAI, 이동 방향만 보던 탓에 멈춘 뒤 옆이나 뒤를 봄)
+- 게임 중 F8 로 몬스터 머리 위에 몸통 앞쪽 파란 선 표시 (DebugEnemyFacing, 에디터와 개발 빌드에서 자동 생성)
+- UI_인벤창.png 새 그림으로 교체 (오른쪽 아래 칸 글씨 큐브창고에서 각인재료로, 크기 같음)
+- 학자 이름 말테온으로 변경 (Town 씬 NPCInteractable.npcName)
+- 타이틀에서 시작하면 몬스터 방향이 스폰 때 방향에 멈추던 문제: 타이틀 시작은 네트워크 세션(Host)이라 NetworkTransform 이 매 틱 몸 방향을 되돌림. EnemyAI 가 방향을 따로 기억(DesiredRotation, SetFacing)하고 LateUpdate 에서 다시 넣고, NetworkEnemy.FixedUpdateNetwork 에서 틱마다 넣어 전송되게 함 (정건희 파일, 김보민 12.10 표시)
+- F8 방향 확인에 몬스터 상태와 대상 유무 글씨 추가 (EnemyAI.HasTarget)
+- 새 나무 패키지 3개(Tree_s1_q, Tree_s2_q, Tree_v_q) 파일 넣음: Assets/Prefab/Tree (Tree_s1, tree_s1_q, Tree_s2_q, Tree_v, tree_v_q, tree_v_q 1, tree2_v_q, 재질, 텍스처), Assets/Scenes/Models/Tree_fbx/tree.fbx (2층과 마을이 이미 쓰던 빠진 모델), Assets/Prefab/er.prefab, New Material.mat, Fog Particles/Texture/Smoke Sprite Sheet.png
+- 나무 모델 교체 창 (TreeModelSwapper, 메뉴 Yggdrasil/나무 모델 교체 (창)): 열린 씬의 tree 로 시작하는 옛 나무 그림만 끄고 그 자리에 새 나무를 높이 맞춰 놓음(NewTrees 아래). 옛 나무 콜라이더와 길찾기는 그대로. 묶음 프리팹(Tree_s2_q)은 한 그루를 본으로 씀. 기본값 1층 Tree_s1, 2층 Tree_s2_q, 마을 Tree_v. 되돌리기 버튼
+- 새 UI 그림 (12.10)
+  - 같은 크기라 파일만 덮어씀: 던전 진입 팝업창.png (확인창, 게임오버 창도 같이 씀), 설정창.png, NPC 대사.png 와 대화창 UI.png (대화창)
+  - 새 파일: UI_긴막대.png, UI_버튼_둥근.png, UI_버튼_육각.png
+  - 새 UI 이미지 적용 (12.10) 메뉴 (NewUIImageApplier1210): 9칸 자르기(Sliced) 설정 후 긴막대는 설정창 단축키 줄과 NPC 대화 선택지 버튼, 둥근 버튼은 확인창 네/아니오(씬과 ConfirmDialog 프리팹). 버튼 글씨는 진한 갈색. 육각 버튼은 쓸 곳 미정
+- 새 나무 프리팹 Tree_s1, Tree_v 는 한 그루가 아니라 잎 덩어리 수십 개를 넓게 깔아 둔 숲 묶음(가로 약 1700 단위)이라 한 그루씩 바꾸는 방식에 맞지 않음
+- 새 UI 이미지 적용 (12.10) 메뉴에 나머지 버튼 추가: 글씨에 구매, 판매, 감정, 강화, 각인, 제작, 수리, 교환이 들어간 버튼은 육각, 그 밖은 둥근 버튼. 아이템 칸, X 버튼, 슬라이더와 스크롤, 타이틀 메뉴(HoverFadeImage), 투명 버튼, 글씨 없는 버튼은 뺌
+- UI_창.png 새 그림으로 교체 (500x1000 같은 크기, 장비칸 무기, 갑옷, 바지 칸 등 UI_창 을 쓰는 곳 전부)
+- UI_X버튼.png 새 버튼과 같은 색(베이지 바탕, 진한 테두리, 점선, 갈색 X)으로 직접 그려 교체
+- NPC 창 새 UI 정리 (NPCWindowRestyle1210, 메뉴 Yggdrasil/NPC 창 새 UI 정리 (12.10))
+  - 대화창(NPC 대사, 대화창 UI 그림): 검은색 칠 제거, 화면 전체 크기로 맨 아래, 자기 Canvas 순서를 한 칸 뒤로 해서 NPC 창보다 뒤에 그림. Back 은 한 칸 더 뒤. 둘 다 GraphicRaycaster 붙여 클릭 유지
+  - 이름 글씨(이름에 Name 이 들어간 글씨)를 새 대화창 이름판 위로, 진한 갈색
+  - NPC 메뉴 버튼(대화창 페이드 효과 그림) 긴막대, 금테 버튼 그림(나가기, 감정하기 등) 둥근 버튼, 아이템 카드 프리팹 3개 둥근 버튼에 진한 글씨
+  - 상인, 학자, 각인술사, 대장장이 창 배경(UI_상점창, InventoryPanel 그림) UI_창 (9칸 자르기)
+  - 확인창 본문 크림색, 안내 글씨 진한 갈색 (씬과 ConfirmDialog 프리팹)
+- 새 UI 전체 씬 적용 메뉴 (Yggdrasil/새 UI 전체 씬 적용 (12.10)): 타이틀, 마을, 1~3층을 차례로 열어 새 UI 이미지 적용과 NPC 창 정리를 모두 하고 저장
+- 새 UI 적용 메뉴 보완: 글씨 있는 닫기, 나가기 버튼도 둥근 버튼으로 (X 그림 버튼만 뺌), 이름판 글씨 진입 도 진한 갈색
+- 타이틀 버튼 글씨 (HoverFadeImage): 평소 밝은 크림색, 마우스를 올려 배경이 나타나는 만큼 진한 갈색으로 바뀜 (changeTextColor, normalTextColor, hoverTextColor)
+- 소리 조절 바.png, 소리 조절 바(회색).png 바깥 흰 테두리를 어두운 갈색으로 바꿈
+- NPC 창 새 UI 정리에 설정창 글씨 추가: 밝은 버튼, 막대 위 글씨는 진한 갈색, 나머지(볼륨 이름, 퍼센트 등)는 밝은 크림색
+- NPC 창 새 UI 정리 보완: 초상화(Portrait)는 대화창 뒤(Back 은 그보다 뒤), 이름 글씨는 이름판 가운데에 이름판 크기로(판 안의 짧은 글씨도 이름으로 봄), 선택지 버튼(가로로 긴 버튼)은 대화창 판 위로 올림(다시 실행해도 같은 자리), 나가기와 닫기 버튼은 그림과 상관없이 둥근 버튼
+- 다시 받은 Tree_v_q.unitypackage 는 이미 넣은 파일과 내용이 같음 (새로 넣을 파일 없음)
+- 마을에 새 나무 넣기 (TownTreePlacer, 메뉴 Yggdrasil/마을에 새 나무 넣기 (Tree_v)): Tree_v 를 프리팹에 저장된 자리, 방향, 크기 그대로 Town 씬에 놓음. 이미 있으면 선택만. 옛 나무와 덤불은 그대로
+- NPC 창 새 UI 정리 보완 2: 대사 글씨(DialoguePanel/DialogueText, ShopMenuPanel/TalkText)가 짧은 글씨 규칙에 걸려 이름판으로 옮겨졌던 것을 원래 자리로 되돌림, 이름에 Dialogue, Talk 가 들어간 글씨는 이름으로 보지 않음. 대화창이 있는 씬은 HUDPanel 을 대화창, 초상화보다 뒤(자기 Canvas 순서 -4). NPC 창 배경 테두리 얇게(pixelsPerUnitMultiplier 2.5)
+- 오프닝 씬 (12.10)
+  - 그림 4장: Assets/Programming/UI/Images/Opening/Opening_01~04.png (받은 시작 연출, 자막 제거본)
+  - OpeningUI.cs: 오프닝 컷 재생, 끝나거나 건너뛰면 GameManager.FinishOpening 으로 마을(집 안). GameManager 가 없으면 Town 씬 바로 열기
+  - GameManager: GameState.Opening 추가(맨 뒤), openingSceneName(Opening). StartNewGame 은 오프닝 씬이 빌드 목록에 있으면 오프닝 먼저, 없으면 바로 마을
+  - CutscenePlayer.SkipAll(남은 컷 건너뛰고 끝 알림), IsPlaying
+  - 오프닝 씬 만들기 메뉴 (OpeningSceneBuilder, Yggdrasil/오프닝 씬 만들기): 엔딩 씬과 같은 구성, 그림 4장과 임시 문구 4줄 연결, 오른쪽 위 건너뛰기 버튼(둥근 버튼), 빌드 목록 등록
+  - 엔딩 건너뛰기: EndingUI.skipButton (누르면 남은 컷 넘기고 타이틀 복귀 버튼 표시). 메뉴 Yggdrasil/엔딩 씬에 건너뛰기 버튼 넣기 (복귀 버튼도 둥근 버튼으로)
+- 1층 2층에 새 나무 넣기 메뉴 (TownTreePlacer 에 추가, Yggdrasil/1층 2층에 새 나무 넣기 (Tree_s1, Tree_s2_q)): Floor_1 에 Tree_s1, Floor_2 에 Tree_s2_q 를 Map 아래에 프리팹 저장값(자리, 방향, 크기) 그대로 넣고 저장. 2층은 맵을 줄여 둔 상태라 Map 아래에 넣어야 같은 비율. 이미 있으면 건너뜀, 옛 나무는 그대로
+- 옛 나무 지우기 메뉴 (TownTreePlacer, Yggdrasil/옛 나무 지우기 (마을, 1층, 2층)): 이름이 tree 로 시작하는 오브젝트(새 나무 묶음 Tree_s1, Tree_s2_q, Tree_v 와 그 안 제외, Trees 같은 묶음 부모는 안으로 들어가 하나씩), 마을 큰 숲 b, NewTrees 를 지우고 저장. 다른 프리팹 안에 든 것은 끄기만 함. 지운 뒤 각 층 NavMesh 다시 굽기 필요
+- 새 나무 막기 (TreeNavBlocker, 메뉴 Yggdrasil/새 나무 막기 + 길찾기 다시 굽기 (지금 씬)): 새 나무의 콜라이더와 걷기 금지는 잎(높은 곳)에만 있어 바닥이 길로 구워져 플레이어가 통과했음. 바닥에 닿는 나무 그림마다 바닥 상자(BoxCollider + NavMeshModifierVolume Not Walkable)를 TreeBlockers 아래에 세우고, 씬의 NavMeshSurface 굽기 시작(NavMeshAssetManager). 다시 실행하면 새로. 그림 없는 걷기 금지 오브젝트는 Console 경고로 알림 (2층 빈 구멍 원인 후보)
+- 새 나무 막기 수정: 상자 대신 바닥에 닿는 나무 그림에 메쉬 콜라이더(이미 있으면 그대로), 나무 묶음에 걷기 금지(자식까지) 없으면 붙임, 예전 TreeBlockers 지움. 자동 굽기 실패 원인(NavMeshAssetManager.instance 가 부모 클래스에 있음) 수정
+- 2층 빈 구멍 원인: Map 오브젝트에 NavMeshModifier 걷기 금지(자식까지) 가 걸려 있어 지형(Terrain, 걷기 가능 덮어씀) 위에 깔린 납작한 그림(길, 판석 등) 자리가 막힘. 지형 높이에 붙고 두께 0.6 미만인 그림에 걷기 가능 NavMeshModifier 를 붙여 해결 (FixFlatGround)
+- 3층 위그드라실 포탈(StemConnector 올라가기 전용, 정건희 파일 김보민 12.10 표시): 윗층으로/마을로 선택창 대신 '윗층으로 이동할까요?' 예/아니오 확인창만. 예를 누르면 한 층 위로

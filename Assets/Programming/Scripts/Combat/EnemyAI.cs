@@ -143,7 +143,7 @@ public class EnemyAI : MonoBehaviour
             {
                 continue;
             }
-            float fBottom = r.bounds.min.y;
+            float fBottom = GetRendererBottom(r);
             if (bFound == false || fBottom < fMinY)
             {
                 fMinY = fBottom;
@@ -159,6 +159,42 @@ public class EnemyAI : MonoBehaviour
         // 기준점이 바닥에서 이만큼 떠야 발이 바닥에 닿음
         float fOffset = -_fVisualBottom / fScaleY;
         _agent.baseOffset = Mathf.Max(0f, fOffset);
+    }
+
+    // 모델의 실제 발밑 높이 (김보민 12.10)
+    // 위험: 뼈대 모델(SkinnedMeshRenderer)의 bounds 는 실제 몸보다 훨씬 크게 잡혀 있어, 그대로 쓰면 몬스터가 공중에 떠 보임
+    private static Mesh _bakeMesh = null;
+    private static float GetRendererBottom(Renderer _r)
+    {
+        SkinnedMeshRenderer skin = _r as SkinnedMeshRenderer;
+        if (skin == null || skin.sharedMesh == null)
+        {
+            return _r.bounds.min.y;
+        }
+
+        if (_bakeMesh == null)
+        {
+            _bakeMesh = new Mesh();
+        }
+        // 지금 자세 그대로 점을 구워서 가장 낮은 점을 찾음 (크기 반영)
+        skin.BakeMesh(_bakeMesh, true);
+        Vector3[] verts = _bakeMesh.vertices;
+        if (verts.Length == 0)
+        {
+            return _r.bounds.min.y;
+        }
+
+        Transform t = skin.transform;
+        float fMin = float.MaxValue;
+        for (int i = 0; i < verts.Length; i++)
+        {
+            float fY = t.position.y + (t.rotation * verts[i]).y;
+            if (fY < fMin)
+            {
+                fMin = fY;
+            }
+        }
+        return fMin;
     }
 
     // 몸 충돌체를 땅에서부터 세운 높은 기둥으로 맞춤 (김보민 12.08)
@@ -189,8 +225,46 @@ public class EnemyAI : MonoBehaviour
         capsule.center = new Vector3(capsule.center.x, fBottomLocal + fHeight * 0.5f, capsule.center.z);
     }
 
+    // 몸이 봐야 할 방향 (김보민 12.10)
+    // 위험: 타이틀에서 시작하면 네트워크 세션이라 NetworkTransform 이 매 틱 몸 방향을 지난 값으로 되돌림.
+    // transform.rotation 을 기준으로 조금씩 돌리면 계속 되돌려져 스폰 때 방향에 멈춤. 그래서 방향을 따로 기억하고 매 틱 다시 넣음
+    private Quaternion _qFacing = Quaternion.identity;
+    private bool _bFacingInit = false;
+    public Quaternion DesiredRotation
+    {
+        get
+        {
+            return _bFacingInit == true ? _qFacing : transform.rotation;
+        }
+    }
+
+    // 쫓을 대상이 있는지 (F8 방향 확인용)
+    public bool HasTarget
+    {
+        get
+        {
+            return _target != null;
+        }
+    }
+
+    private void SetFacing(Quaternion _qRot)
+    {
+        _qFacing = _qRot;
+        _bFacingInit = true;
+        transform.rotation = _qRot;
+    }
+
+    private void LateUpdate()
+    {
+        if (_bFacingInit == true && CurrentState != AIState.Dead)
+        {
+            transform.rotation = _qFacing;
+        }
+    }
+
     private void Start()
     {
+        SetFacing(transform.rotation);
         // 배회 중심을 여기서 다시 기록 (김보민 12.01)
         // 위험: 네트워크 생성은 원점에서 만들어진 뒤 자리로 옮겨져서 Awake 에서 잰 위치는 (0,0,0), 그대로 두면 모든 몬스터가 1층 포탈 주변에 몰림
         _vSpawnPosition = transform.position;
@@ -301,6 +375,25 @@ public class EnemyAI : MonoBehaviour
         {
             FaceMoveDirection();
         }
+
+        // 쫓다가 멈춰 섰거나 공격 후딜레이 중이면 플레이어 쪽을 봄 (김보민 12.10)
+        // 위험: 이동 방향만 보면 사거리 안에서 멈춘 몬스터가 마지막으로 걷던 쪽(옆이나 뒤)을 계속 봄
+        if (CurrentState == AIState.Recovery || (CurrentState == AIState.Chase && IsAlmostStopped() == true))
+        {
+            LookAtTarget();
+        }
+    }
+
+    // 길찾기 속도가 거의 0 인지
+    private bool IsAlmostStopped()
+    {
+        if (_agent.enabled == false)
+        {
+            return true;
+        }
+        Vector3 vVel = _agent.velocity;
+        vVel.y = 0f;
+        return vVel.sqrMagnitude < 0.04f;
     }
 
     // ─────────────────────── 상태별 업데이트 ───────────────────────
@@ -667,11 +760,11 @@ public class EnemyAI : MonoBehaviour
             if (vDir.sqrMagnitude > 0.01f)
             {
                 _vAttackDir = vDir.normalized;
-                transform.rotation = Quaternion.LookRotation(_vAttackDir);
+                SetFacing(Quaternion.LookRotation(_vAttackDir));
                 return;
             }
         }
-        _vAttackDir = transform.forward;
+        _vAttackDir = DesiredRotation * Vector3.forward;
     }
 
     // 고정한 방향 기준 범위 안의 플레이어 모두에게 피해 (멀티는 상대 PC 에서 적용)
@@ -795,7 +888,7 @@ public class EnemyAI : MonoBehaviour
         vDir.y = 0f;
         if (vDir.sqrMagnitude > 0.01f)
         {
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(vDir), 10f * Time.deltaTime);
+            SetFacing(Quaternion.Slerp(DesiredRotation, Quaternion.LookRotation(vDir), 10f * Time.deltaTime));
         }
     }
 
@@ -812,7 +905,7 @@ public class EnemyAI : MonoBehaviour
         {
             return;
         }
-        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(vDir), MOVE_TURN_SPEED * Time.deltaTime);
+        SetFacing(Quaternion.Slerp(DesiredRotation, Quaternion.LookRotation(vDir), MOVE_TURN_SPEED * Time.deltaTime));
     }
 
     private void SetRandomPatrolDestination()

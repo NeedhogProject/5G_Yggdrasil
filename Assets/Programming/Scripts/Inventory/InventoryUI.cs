@@ -62,7 +62,8 @@ public class InventoryUI : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current.iKey.wasPressedThisFrame)
+        // 설정창에서 바꾼 인벤토리 키를 따름 (예전엔 I 키로 고정돼 있어 바꿔도 적용 안 됨, 12.10)
+        if (WasInventoryKeyPressed() == true)
         {
             // 설정창이 열려있으면 인벤토리 토글 막음
             if (PauseMenuManager.Instance != null && PauseMenuManager.Instance.IsSettingOpen == true)
@@ -115,6 +116,26 @@ public class InventoryUI : MonoBehaviour
     }
 
     // 아이템 회전 키 입력 확인 (RotateItem 액션, 없으면 기본 R 폴백)
+    // 인벤토리 키 (키 설정의 Inventory 동작, 없으면 I)
+    private bool WasInventoryKeyPressed()
+    {
+        if (Keyboard.current == null)
+        {
+            return false;
+        }
+
+        if (KeyBindingManager.Instance != null)
+        {
+            InputAction inventoryAction = KeyBindingManager.Instance.FindAction("Inventory");
+            if (inventoryAction != null)
+            {
+                return inventoryAction.WasPressedThisFrame();
+            }
+        }
+
+        return Keyboard.current.iKey.wasPressedThisFrame;
+    }
+
     private bool WasRotateKeyPressed()
     {
         if (Keyboard.current == null)
