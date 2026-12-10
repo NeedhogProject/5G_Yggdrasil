@@ -480,13 +480,6 @@ public class PlayerCombat : MonoBehaviour
             return;
         }
 
-        // 자원 노드 채집
-        if (target.TryGetComponent<ResourceNode>(out ResourceNode resourceNode))
-        {
-            resourceNode.OnHit();
-            return;
-        }
-
 #if UNITY_EDITOR
         Debug.LogWarning($"[PlayerCombat] {target.name} 피격 — 처리되지 않은 대상");
 #endif

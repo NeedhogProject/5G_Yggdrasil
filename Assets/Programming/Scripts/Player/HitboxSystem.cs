@@ -27,12 +27,6 @@ public class HitboxSystem : MonoBehaviour
     [Tooltip("적 감지 레이어")]
     [SerializeField] private LayerMask enemyLayer = ~0;
 
-    [Tooltip("자원 노드 감지 레이어 (나무, 광석 등)")]
-    [SerializeField] private LayerMask resourceLayer = ~0;
-
-    /// <summary>공격 판정에 사용할 통합 레이어</summary>
-    private LayerMask CombinedLayer => enemyLayer | resourceLayer;
-
     // ─────────────────────── 단검 설정 ───────────────────────
 
     [Header("단검 — 연속 다단히트")]
@@ -125,7 +119,7 @@ public class HitboxSystem : MonoBehaviour
             Vector3 halfExtents = new Vector3(width * 0.5f, 0.5f, reach * 0.5f);
 
             Collider[] hits = Physics.OverlapBox(
-                center, halfExtents, transform.rotation, CombinedLayer);
+                center, halfExtents, transform.rotation, enemyLayer);
 
             foreach (Collider col in hits)
             {
@@ -153,10 +147,10 @@ public class HitboxSystem : MonoBehaviour
 #endif
     }
 
-    // 적 또는 자원 노드만 판정 대상 (플레이어 자신, 지형, 바닥 아이템 제외)
+    // 적만 판정 대상 (플레이어 자신, 지형, 바닥 아이템 제외)
     private bool IsHittable(Collider _col)
     {
-        return _col.TryGetComponent<EnemyBase>(out _) || _col.TryGetComponent<ResourceNode>(out _);
+        return _col.TryGetComponent<EnemyBase>(out _);
     }
 
     // 콜라이더 범위 중 플레이어 높이에 가장 가까운 지점과의 높이 차이 (큰 적은 위치 기준이면 높이 초과로 빠짐)
@@ -187,7 +181,7 @@ public class HitboxSystem : MonoBehaviour
     private void AttackSword(float reach, System.Action<GameObject, int> onHit)
     {
         Vector3 origin = transform.position + Vector3.up * 0.5f;
-        Collider[] hits = Physics.OverlapSphere(origin, reach, CombinedLayer);
+        Collider[] hits = Physics.OverlapSphere(origin, reach, enemyLayer);
         float halfAngle = swordAngle * 0.5f;
         int hitCount = 0;
 
@@ -229,7 +223,7 @@ public class HitboxSystem : MonoBehaviour
         Vector3 halfExtents = new Vector3(width * 0.5f, 0.5f, reach * 0.5f);
 
         Collider[] hits = Physics.OverlapBox(
-            center, halfExtents, transform.rotation, CombinedLayer);
+            center, halfExtents, transform.rotation, enemyLayer);
 
         // 거리순 정렬
         List<Collider> sorted = new List<Collider>(hits);
