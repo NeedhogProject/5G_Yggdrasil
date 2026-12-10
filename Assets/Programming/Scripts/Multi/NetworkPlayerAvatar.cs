@@ -61,6 +61,9 @@ public class NetworkPlayerAvatar : NetworkBehaviour
     /// <summary>같은 세션에 다른 플레이어가 있는지</summary>
     public static bool HasTeammates => _remotes.Count > 0;
 
+    // 지도 표시용 상대 플레이어 목록 (읽기 전용, 정건희 12.10)
+    public static IReadOnlyList<NetworkPlayerAvatar> Remotes => _remotes;
+
     /// <summary>멀티 세션에 접속 중인지 (혼자 시작한 세션 포함)</summary>
     public static bool InSession => _local != null;
 
