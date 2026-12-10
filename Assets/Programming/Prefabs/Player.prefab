@@ -430,7 +430,7 @@ MonoBehaviour:
   _lastHitCount: 0
   _lastAttackTime: 0
   _lastWeaponType: 0
-  showGizmos: 1
+  showGizmos: 0
   previewWeapon: {fileID: 0}
 --- !u!1001 &8992969978158097467
 PrefabInstance:
