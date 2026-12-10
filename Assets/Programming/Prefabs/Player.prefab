@@ -190,9 +190,9 @@ MonoBehaviour:
   prefabSwordAttackVFX: {fileID: 1477697387599195745, guid: 40ab26312d71c98488bfd757b8729359, type: 3}
   prefabSpearAttackVFX: {fileID: 2531881718839371287, guid: 563cfe4e3e1798b4f96a86d7b25b625f, type: 3}
   trAttackVFXPoint: {fileID: 0}
-  prefabDaggerHitVFX: {fileID: 0}
-  prefabSwordHitVFX: {fileID: 0}
-  prefabSpearHitVFX: {fileID: 0}
+  prefabDaggerHitVFX: {fileID: 34681080548823226, guid: f1b341b7cd363ec4784cf44ed92d6b4f, type: 3}
+  prefabSwordHitVFX: {fileID: 34681080548823226, guid: f1b341b7cd363ec4784cf44ed92d6b4f, type: 3}
+  prefabSpearHitVFX: {fileID: 34681080548823226, guid: f1b341b7cd363ec4784cf44ed92d6b4f, type: 3}
   fDaggerLockEndRatio: 0.6
   _currentAttackInterval: 0
 --- !u!114 &6010569377580550517
@@ -288,6 +288,8 @@ MonoBehaviour:
   prefabTornadoVFX: {fileID: 1083087538061143601, guid: 9ad15344fa2d9e640b535bd2929129c8, type: 3}
   prefabShieldVFX: {fileID: 7092718523648001082, guid: 34da3a88cc7e2d14d9ee44833f1e913c, type: 3}
   prefabStunVFX: {fileID: 7185828865611005295, guid: 00e0441bb62e40042a81711f14ef8c7a, type: 3}
+  prefabReviveVFX: {fileID: 5475332188618714597, guid: b2a455a5b74e3b946aa5fb1200e69989, type: 3}
+  fReviveVFXTime: 1.5
 --- !u!114 &8208367483789042878
 MonoBehaviour:
   m_ObjectHideFlags: 0
