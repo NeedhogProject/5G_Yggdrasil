@@ -3516,12 +3516,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
   enemyEntries:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
-    weight: 15
+    weight: 10
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
-    weight: 25
+    weight: 20
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 20
+  - prefab: {fileID: 2770785134313033920, guid: 4f246fabdfe617343b6d83c560e14fb8, type: 3}
+    weight: 20
+  - prefab: {fileID: 2905941660573076432, guid: 99fdccc58eca37c4c87c23028a60f89a, type: 3}
+    weight: 20
   - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
-    weight: 50
-  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 70
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 10
@@ -5678,12 +5684,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
   enemyEntries:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
-    weight: 15
+    weight: 10
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
-    weight: 25
+    weight: 20
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 20
+  - prefab: {fileID: 2770785134313033920, guid: 4f246fabdfe617343b6d83c560e14fb8, type: 3}
+    weight: 20
+  - prefab: {fileID: 2905941660573076432, guid: 99fdccc58eca37c4c87c23028a60f89a, type: 3}
+    weight: 20
   - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
-    weight: 60
-  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 70
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 7
   activationRange: 13.1
@@ -13732,7 +13744,7 @@ Transform:
   m_GameObject: {fileID: 304197832}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -25.328552, y: 3.1, z: 22.1}
+  m_LocalPosition: {x: -25.328552, y: 12, z: 22.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13754,10 +13766,16 @@ MonoBehaviour:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
-    weight: 25
+    weight: 20
+  - prefab: {fileID: 2770785134313033920, guid: 4f246fabdfe617343b6d83c560e14fb8, type: 3}
+    weight: 20
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 20
+  - prefab: {fileID: 2905941660573076432, guid: 99fdccc58eca37c4c87c23028a60f89a, type: 3}
+    weight: 20
   - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
-    weight: 60
-  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 70
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 5
   activationRange: 10
@@ -15409,12 +15427,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
   enemyEntries:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
-    weight: 15
+    weight: 10
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
-    weight: 25
+    weight: 20
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 20
+  - prefab: {fileID: 2770785134313033920, guid: 4f246fabdfe617343b6d83c560e14fb8, type: 3}
+    weight: 20
+  - prefab: {fileID: 2905941660573076432, guid: 99fdccc58eca37c4c87c23028a60f89a, type: 3}
+    weight: 20
   - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
-    weight: 50
-  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 70
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 10
@@ -16452,12 +16476,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
   enemyEntries:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
-    weight: 15
+    weight: 10
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
-    weight: 25
+    weight: 20
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 20
+  - prefab: {fileID: 2770785134313033920, guid: 4f246fabdfe617343b6d83c560e14fb8, type: 3}
+    weight: 20
+  - prefab: {fileID: 2905941660573076432, guid: 99fdccc58eca37c4c87c23028a60f89a, type: 3}
+    weight: 20
   - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
-    weight: 50
-  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 70
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 14.79
@@ -25695,12 +25725,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
   enemyEntries:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
-    weight: 15
+    weight: 10
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
-    weight: 25
+    weight: 20
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 20
+  - prefab: {fileID: 2770785134313033920, guid: 4f246fabdfe617343b6d83c560e14fb8, type: 3}
+    weight: 20
+  - prefab: {fileID: 2905941660573076432, guid: 99fdccc58eca37c4c87c23028a60f89a, type: 3}
+    weight: 20
   - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
-    weight: 50
-  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 70
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 10
@@ -26635,6 +26671,58 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.size
+      value: 24
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: bgmEntries.Array.data[0].clip
+      value: 
+      objectReference: {fileID: 8300000, guid: b35f46889513e664cb3760b96728fd1a, type: 3}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[22].sfx
+      value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[23].sfx
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: bgmEntries.Array.data[0].track
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[22].clip
+      value: 
+      objectReference: {fileID: 8300000, guid: 15be14760c2d5794295501565429a5ba, type: 3}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[23].clip
+      value: 
+      objectReference: {fileID: 8300000, guid: d963cb8e0035c9247a995c4e2e4a5abe, type: 3}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[22].volume
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[23].volume
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[22].pitchMax
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[22].pitchMin
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[23].pitchMax
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[23].pitchMin
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4252504774960479583, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
       propertyPath: field of view
       value: 60
@@ -35863,12 +35951,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
   enemyEntries:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
-    weight: 15
+    weight: 10
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
-    weight: 25
+    weight: 20
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 20
+  - prefab: {fileID: 2770785134313033920, guid: 4f246fabdfe617343b6d83c560e14fb8, type: 3}
+    weight: 20
+  - prefab: {fileID: 2905941660573076432, guid: 99fdccc58eca37c4c87c23028a60f89a, type: 3}
+    weight: 20
   - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
-    weight: 50
-  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 70
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 10
@@ -62604,7 +62698,7 @@ Transform:
   m_GameObject: {fileID: 1323468401}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -9.1, y: 13.728553, z: 1.2}
+  m_LocalPosition: {x: -9.1, y: 13, z: 1.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -62624,12 +62718,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
   enemyEntries:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
-    weight: 15
+    weight: 10
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
-    weight: 25
+    weight: 20
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 20
+  - prefab: {fileID: 2770785134313033920, guid: 4f246fabdfe617343b6d83c560e14fb8, type: 3}
+    weight: 20
+  - prefab: {fileID: 2905941660573076432, guid: 99fdccc58eca37c4c87c23028a60f89a, type: 3}
+    weight: 20
   - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
-    weight: 60
-  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 70
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 7
   activationRange: 18.57
@@ -63267,12 +63367,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
   enemyEntries:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
-    weight: 15
+    weight: 10
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
-    weight: 25
+    weight: 20
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 20
+  - prefab: {fileID: 2770785134313033920, guid: 4f246fabdfe617343b6d83c560e14fb8, type: 3}
+    weight: 20
+  - prefab: {fileID: 2905941660573076432, guid: 99fdccc58eca37c4c87c23028a60f89a, type: 3}
+    weight: 20
   - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
-    weight: 50
-  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 70
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 10
@@ -99907,12 +100013,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
   enemyEntries:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
-    weight: 15
+    weight: 10
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
-    weight: 25
+    weight: 20
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 20
+  - prefab: {fileID: 2770785134313033920, guid: 4f246fabdfe617343b6d83c560e14fb8, type: 3}
+    weight: 20
+  - prefab: {fileID: 2905941660573076432, guid: 99fdccc58eca37c4c87c23028a60f89a, type: 3}
+    weight: 20
   - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
-    weight: 50
-  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 70
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 6
   activationRange: 6.68
@@ -105104,12 +105216,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
   enemyEntries:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
-    weight: 15
+    weight: 10
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
-    weight: 25
+    weight: 20
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 20
+  - prefab: {fileID: 2770785134313033920, guid: 4f246fabdfe617343b6d83c560e14fb8, type: 3}
+    weight: 20
+  - prefab: {fileID: 2905941660573076432, guid: 99fdccc58eca37c4c87c23028a60f89a, type: 3}
+    weight: 20
   - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
-    weight: 60
-  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 70
+  - prefab: {fileID: 3361609839415898183, guid: f19ab8377a4bcc5438253ed584896afc, type: 3}
     weight: 80
   spawnCount: 7
   activationRange: 7.15

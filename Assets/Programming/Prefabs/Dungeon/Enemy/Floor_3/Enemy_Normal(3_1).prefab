@@ -412,7 +412,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBase
   maxHealth: 120
-  attackPower: 11
+  attackPower: 20
   moveSpeed: 3.5
   defense: 0
   deathVFX: {fileID: 0}

@@ -155,6 +155,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f3630e5d675805439eb9913488575f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthBarBillboard
+  keepOriginalSize: 1
 --- !u!1 &6057978553277291238
 GameObject:
   m_ObjectHideFlags: 0
@@ -411,7 +412,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBase
   maxHealth: 100
-  attackPower: 12
+  attackPower: 18
   moveSpeed: 3.5
   defense: 0
   deathVFX: {fileID: 0}
@@ -549,6 +550,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NetworkEnemy
   _Health: 0
   _MaxHealth: 0
+  _State: 0
 --- !u!114 &4305511561050239212
 MonoBehaviour:
   m_ObjectHideFlags: 0
