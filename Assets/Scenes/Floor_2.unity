@@ -2377,6 +2377,8 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 60
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
@@ -4609,6 +4611,8 @@ MonoBehaviour:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
+    weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
     weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 50
@@ -7348,6 +7352,8 @@ MonoBehaviour:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
+    weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
     weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 60
@@ -17382,12 +17388,14 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
-    weight: 60
+    weight: 65
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
-  spawnCount: 5
-  activationRange: 11.8
+  spawnCount: 6
+  activationRange: 12
   spawnSpreadRadius: 10
 --- !u!1001 &306389174
 PrefabInstance:
@@ -19378,6 +19386,8 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
@@ -21079,6 +21089,8 @@ MonoBehaviour:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
+    weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
     weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 50
@@ -32050,6 +32062,8 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
@@ -34317,6 +34331,58 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.size
+      value: 24
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: bgmEntries.Array.data[0].clip
+      value: 
+      objectReference: {fileID: 8300000, guid: 367b7a7019e37c345b2fc59c3b7ce217, type: 3}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[22].sfx
+      value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[23].sfx
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: bgmEntries.Array.data[0].track
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[22].clip
+      value: 
+      objectReference: {fileID: 8300000, guid: 15be14760c2d5794295501565429a5ba, type: 3}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[23].clip
+      value: 
+      objectReference: {fileID: 8300000, guid: d963cb8e0035c9247a995c4e2e4a5abe, type: 3}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[22].volume
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[23].volume
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[22].pitchMax
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[22].pitchMin
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[23].pitchMax
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
+      propertyPath: sfxEntries.Array.data[23].pitchMin
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5135092209221955581, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
@@ -44687,6 +44753,8 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
@@ -47938,6 +48006,8 @@ MonoBehaviour:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
+    weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
     weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 50
@@ -55751,6 +55821,8 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
@@ -60915,6 +60987,8 @@ MonoBehaviour:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
+    weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
     weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 50
@@ -73987,6 +74061,8 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 60
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
@@ -75163,6 +75239,8 @@ MonoBehaviour:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
+    weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
     weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 50
@@ -124967,6 +125045,8 @@ MonoBehaviour:
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
     weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
+    weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
@@ -131132,6 +131212,8 @@ MonoBehaviour:
   - prefab: {fileID: 416181612846535914, guid: fdf6c35cbc36c61468a6f92e5a6eab3a, type: 3}
     weight: 15
   - prefab: {fileID: 5001620204204295080, guid: 536b793a6e9b2954d82d016d711264dc, type: 3}
+    weight: 25
+  - prefab: {fileID: 7761164601408844306, guid: 661d93f21acc8224c926757973a69903, type: 3}
     weight: 25
   - prefab: {fileID: 3361609839415898183, guid: b243ab9f10aa8f94ead028b1a0a18704, type: 3}
     weight: 60
