@@ -2093,6 +2093,8 @@ MonoBehaviour:
     weight: 60
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 7
   activationRange: 20
   spawnSpreadRadius: 7
@@ -4348,6 +4350,8 @@ MonoBehaviour:
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 6
   activationRange: 20
   spawnSpreadRadius: 10
@@ -6743,6 +6747,8 @@ MonoBehaviour:
     weight: 60
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 7
   activationRange: 20
   spawnSpreadRadius: 7
@@ -16112,6 +16118,8 @@ MonoBehaviour:
     weight: 65
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 6
   activationRange: 12
   spawnSpreadRadius: 10
@@ -18153,6 +18161,8 @@ MonoBehaviour:
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 6
   activationRange: 20
   spawnSpreadRadius: 10
@@ -19582,6 +19592,8 @@ MonoBehaviour:
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 6
   activationRange: 20
   spawnSpreadRadius: 10
@@ -29484,6 +29496,8 @@ MonoBehaviour:
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 6
   activationRange: 20
   spawnSpreadRadius: 10
@@ -41073,6 +41087,8 @@ MonoBehaviour:
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 6
   activationRange: 14.7
   spawnSpreadRadius: 10
@@ -44308,6 +44324,8 @@ MonoBehaviour:
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 6
   activationRange: 14.1
   spawnSpreadRadius: 10
@@ -51445,6 +51463,8 @@ MonoBehaviour:
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 6
   activationRange: 20
   spawnSpreadRadius: 10
@@ -56258,6 +56278,8 @@ MonoBehaviour:
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 6
   activationRange: 12.6
   spawnSpreadRadius: 10
@@ -71978,6 +72000,8 @@ MonoBehaviour:
     weight: 60
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 7
   activationRange: 20
   spawnSpreadRadius: 7
@@ -72968,6 +72992,8 @@ MonoBehaviour:
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 6
   activationRange: 20
   spawnSpreadRadius: 10
@@ -118409,6 +118435,8 @@ MonoBehaviour:
     weight: 50
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 6
   activationRange: 20
   spawnSpreadRadius: 10
@@ -123675,6 +123703,8 @@ MonoBehaviour:
     weight: 60
   - prefab: {fileID: 6103401226807309565, guid: 92d68a1366a8a354698eb5df755eb012, type: 3}
     weight: 80
+  - prefab: {fileID: 3361609839415898183, guid: a3f89cdd3c324684e857a1aba4536026, type: 3}
+    weight: 55
   spawnCount: 7
   activationRange: 20
   spawnSpreadRadius: 7
