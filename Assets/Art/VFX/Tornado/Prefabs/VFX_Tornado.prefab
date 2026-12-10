@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2779801987661869641}
   - component: {fileID: 6467668280070196962}
   - component: {fileID: 3366389867968081626}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 04 Ground Dust and Flecks
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4914,7 +4914,7 @@ GameObject:
   - component: {fileID: 6842839783651059189}
   - component: {fileID: 8643667153546335706}
   - component: {fileID: 611950486944565326}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 05 Inner Mist - Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9826,7 +9826,7 @@ GameObject:
   - component: {fileID: 8881230382322079776}
   - component: {fileID: 688745493972436285}
   - component: {fileID: 5414311314276480787}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: VFX_Tornado
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14668,7 +14668,7 @@ GameObject:
   - component: {fileID: 3969148793601537624}
   - component: {fileID: 4540414832930742339}
   - component: {fileID: 2284966481295034800}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 06 White Outer Ribbons - Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19580,7 +19580,7 @@ GameObject:
   - component: {fileID: 8067967851359724119}
   - component: {fileID: 5323725265695194329}
   - component: {fileID: 7627138566503419563}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 01 Body - Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -24492,7 +24492,7 @@ GameObject:
   - component: {fileID: 6526678795364576613}
   - component: {fileID: 7528090542608330069}
   - component: {fileID: 4911557004199230071}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 03 Ground Wind Arcs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -29386,7 +29386,7 @@ GameObject:
   - component: {fileID: 3627737735343389641}
   - component: {fileID: 2680175166912103900}
   - component: {fileID: 5131837175906253796}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: 02 Orbiting Wind Streaks
   m_TagString: Untagged
   m_Icon: {fileID: 0}

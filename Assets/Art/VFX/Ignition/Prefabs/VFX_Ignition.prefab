@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2902218253194838122}
   - component: {fileID: 7569016745011941939}
   - component: {fileID: 1131527453502978485}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: VFX_Ignition
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4867,7 +4867,7 @@ GameObject:
   - component: {fileID: 6379700853836948147}
   - component: {fileID: 8747030555813879650}
   - component: {fileID: 5502515677825290072}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Rising Embers
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9721,7 +9721,7 @@ GameObject:
   - component: {fileID: 5451184896529343682}
   - component: {fileID: 5554925279757265412}
   - component: {fileID: 3270887987015195409}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Hot Core
   m_TagString: Untagged
   m_Icon: {fileID: 0}

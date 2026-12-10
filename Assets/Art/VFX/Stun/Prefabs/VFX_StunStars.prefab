@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 9148770151021399954}
   - component: {fileID: 9085962175016484305}
   - component: {fileID: 2733206144498018545}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Golden Trails
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4905,7 +4905,7 @@ GameObject:
   - component: {fileID: 8108650981698879912}
   - component: {fileID: 5793828903708394028}
   - component: {fileID: 1377056423504252879}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Trail Motes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9741,7 +9741,7 @@ GameObject:
   - component: {fileID: 5872555477447131700}
   - component: {fileID: 2241647861891985107}
   - component: {fileID: 3051095342908432144}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: VFX_StunStars
   m_TagString: Untagged
   m_Icon: {fileID: 0}
