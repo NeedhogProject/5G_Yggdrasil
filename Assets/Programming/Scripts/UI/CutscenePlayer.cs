@@ -114,6 +114,30 @@ public class CutscenePlayer : MonoBehaviour
         playRoutine = StartCoroutine(PlaySequence());
     }
 
+    // 남은 컷을 모두 건너뛰고 바로 끝냄 (스킵 버튼, 12.10)
+    public void SkipAll()
+    {
+        if (playRoutine == null)
+        {
+            return;
+        }
+        StopAllCoroutines();
+        playRoutine = null;
+        if (OnCutsceneFinished != null)
+        {
+            OnCutsceneFinished.Invoke();
+        }
+    }
+
+    // 재생 중인지
+    public bool IsPlaying
+    {
+        get
+        {
+            return playRoutine != null;
+        }
+    }
+
     // 전체 컷을 순서대로 재생
     private IEnumerator PlaySequence()
     {

@@ -34,6 +34,10 @@ public class EndingUI : MonoBehaviour
     [Tooltip("컷신이 끝나면 나타나는 타이틀 복귀 버튼")]
     public Button returnButton;
 
+    [Header("건너뛰기 (12.10)")]
+    [Tooltip("누르면 남은 컷을 건너뛰고 바로 타이틀 복귀 버튼을 보여준다")]
+    public Button skipButton;
+
     [Tooltip("버튼이 서서히 나타나는 시간(초)")]
     [SerializeField] private float returnButtonFadeDuration = 1f;
 
@@ -69,6 +73,10 @@ public class EndingUI : MonoBehaviour
         {
             returnButton.onClick.AddListener(ReturnToTitle);
             returnButton.gameObject.SetActive(false);
+        }
+        if (skipButton != null)
+        {
+            skipButton.onClick.AddListener(SkipCutscene);
         }
 
         // 엔딩은 시간이 흐르는 상태로 보여준다 (일시정지로 들어와도 버튼과 연출이 정상 동작하게)
@@ -132,9 +140,22 @@ public class EndingUI : MonoBehaviour
         return soloPanels;
     }
 
+    // 건너뛰기: 남은 컷을 넘기고 복귀 버튼 표시
+    private void SkipCutscene()
+    {
+        if (cutscenePlayer != null && cutscenePlayer.IsPlaying == true)
+        {
+            cutscenePlayer.SkipAll();
+        }
+    }
+
     // 컷신이 끝나면 타이틀 복귀 버튼을 서서히 나타나게
     private void HandleCutsceneFinished()
     {
+        if (skipButton != null)
+        {
+            skipButton.gameObject.SetActive(false);
+        }
         if (returnButton == null)
         {
             return;

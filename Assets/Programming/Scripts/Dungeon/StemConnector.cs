@@ -56,6 +56,7 @@ public class StemConnector : MonoBehaviour
 
     private const string MESSAGE_GO_UP   = "위층으로 올라가시겠습니까?";
     private const string MESSAGE_GO_DOWN = "아래층으로 내려가시겠습니까?";
+    private const string MESSAGE_UP_ONLY = "윗층으로 이동할까요?";   // 3층 포탈 확인창 (김보민 12.10)
     private const string MESSAGE_GO_TOWN = "마을로 돌아가시겠습니까?";   // 3층 선택창 마을로 (김보민 12.08)
 
     public bool IsUnlocked { get; private set; } = false;
@@ -162,13 +163,9 @@ public class StemConnector : MonoBehaviour
         // 올라가기 전용 줄기는 위층에서 이미 연 줄기로 돌아가는 것이라 열쇠 없이 확인 후 이동
         if (stemMode == StemMode.UpOnly)
         {
-            // 선택창이 연결돼 있으면 윗층으로/마을로 선택창부터 (김보민 12.08)
-            if (directionChoicePanel != null)
-            {
-                ShowDirectionChoice();
-                return;
-            }
-            ConfirmMove(MESSAGE_GO_UP, OnKeyInserted);
+            // 3층 위그드라실 포탈: 선택창 없이 윗층으로 이동할지 예/아니오만 물음 (김보민 12.10)
+            HideDirectionChoice();
+            ConfirmMove(MESSAGE_UP_ONLY, OnKeyInserted);
             return;
         }
 
