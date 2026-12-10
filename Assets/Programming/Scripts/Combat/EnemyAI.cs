@@ -124,6 +124,17 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
+        // 기본 자세(바인드)가 아닌 Idle 첫 자세로 발밑을 재도록 애니메이터를 한 번 적용 (정건희 12.10)
+        // 위험: 생성 직후엔 아직 자세가 적용되기 전이라, 버섯처럼 Idle 이 기본 자세보다 높은 모델은 몸 기둥과 0.7m 정도 어긋남
+        Animator[] animators = GetComponentsInChildren<Animator>();
+        for (int i = 0; i < animators.Length; i++)
+        {
+            if (animators[i].runtimeAnimatorController != null && animators[i].isActiveAndEnabled == true)
+            {
+                animators[i].Update(0f);
+            }
+        }
+
         bool bFound = false;
         float fMinY = 0f;
         Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
