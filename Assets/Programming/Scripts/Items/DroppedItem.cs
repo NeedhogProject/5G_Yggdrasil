@@ -25,9 +25,13 @@ public class DroppedItem : MonoBehaviour
     /// <summary>주울 수 있는 아이템이 범위 안에 있는지 (포털, 줄기보다 줍기를 우선)</summary>
     public static bool AnyInRange => _nInRangeCount > 0;
     private Vector3 _startPos;
+    private const float GROUND_RAY_UP = 1f;        // 바닥 찾기 시작 높이 (아이템 위치에서)
+    private const float GROUND_RAY_LENGTH = 40f;   // 바닥 찾는 거리
+    private const float GROUND_LIFT = 0.3f;        // 바닥에서 띄우는 높이
 
     private void Start()
     {
+        SnapToGround();
         _startPos = transform.position;
 
         // 씬에 직접 배치한 경우 testItemData로 자동 초기화
@@ -46,11 +50,52 @@ public class DroppedItem : MonoBehaviour
     public void Initialize(ItemInstance item)
     {
         _itemInstance = item;
+        SnapToGround();
         _startPos     = transform.position;
 
         SpawnModel();
 
         Debug.Log($"[DroppedItem] {item?.Data?.ItemName ?? "아이템"} 바닥에 스폰");
+    }
+
+    // 떨어진 자리를 바닥 높이로 내림 (김보민 12.10)
+    // 위험: 나는 몬스터(바람 속성)는 몸이 공중에 있어 그 높이에 아이템이 떠서 못 주움
+    private void SnapToGround()
+    {
+        Vector3 vFrom = transform.position + Vector3.up * GROUND_RAY_UP;
+        RaycastHit[] hits = Physics.RaycastAll(vFrom, Vector3.down, GROUND_RAY_LENGTH, ~0, QueryTriggerInteraction.Ignore);
+        float fBestDist = float.MaxValue;
+        bool bFound = false;
+        float fGroundY = transform.position.y;
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider col = hits[i].collider;
+            // 몬스터, 플레이어, 다른 아이템은 바닥이 아님
+            if (col.GetComponentInParent<EnemyBase>() != null || col.GetComponentInParent<PlayerController>() != null || col.GetComponentInParent<DroppedItem>() != null)
+            {
+                continue;
+            }
+            if (hits[i].distance < fBestDist)
+            {
+                fBestDist = hits[i].distance;
+                fGroundY = hits[i].point.y;
+                bFound = true;
+            }
+        }
+        if (bFound == false)
+        {
+            // 콜라이더가 없으면 길찾기 바닥 높이
+            UnityEngine.AI.NavMeshHit navHit;
+            if (UnityEngine.AI.NavMesh.SamplePosition(transform.position, out navHit, GROUND_RAY_LENGTH, UnityEngine.AI.NavMesh.AllAreas) == true)
+            {
+                fGroundY = navHit.position.y;
+                bFound = true;
+            }
+        }
+        if (bFound == true)
+        {
+            transform.position = new Vector3(transform.position.x, fGroundY + GROUND_LIFT, transform.position.z);
+        }
     }
 
     /// <summary>멀티 공유 드롭으로 지정 (NetworkPlayerAvatar 에서 호출)</summary>

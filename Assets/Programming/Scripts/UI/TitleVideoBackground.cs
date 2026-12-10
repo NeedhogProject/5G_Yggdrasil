@@ -5,6 +5,8 @@
 //  - 첫 장면이 준비될 때까지는 안 보이게 해서 검은 화면이 번쩍이지 않게 함
 //  - 게임을 켜면 처음 5초(introSeconds)는 영상만 화면 가득, 그 뒤 맨 뒤로 가고 로고와 버튼이 서서히 나타남 (uiFadeInTime, 그동안 버튼 클릭 막음)
 //  - 타이틀 씬에서만 보임. 씬을 넘어가도 남는 Canvas 안에 있어도 떼어 내고, 타이틀을 벗어나면 스스로 지움
+//  - 소개와 로고, 버튼이 나타나는 동안만 오른쪽 위에 건너뛰기 버튼을 띄움 (서서히 나타나고 사라짐)
+//    누르면 영상을 소개가 끝나는 지점(introSeconds)으로 넘기고 로고와 버튼을 바로 보여 줌 (12.10)
 //  - 영상 끝과 처음이 이어지지 않는 장면이라, 끝나기 직전 잠깐 어두워졌다가 처음부터 밝아지게 함
 // 사용법: 메뉴 Yggdrasil/타이틀 배경 영상 넣기 가 붙여 준다
 // 담당: 김보민
@@ -14,6 +16,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Video;
+using TMPro;
 
 [RequireComponent(typeof(RawImage))]
 [RequireComponent(typeof(VideoPlayer))]
@@ -27,6 +30,7 @@ public class TitleVideoBackground : MonoBehaviour
 
     private const int BACK_ORDER = -100;   // 다른 화면보다 뒤
     private const int FRONT_ORDER = 1000;  // 소개 중에는 다른 화면보다 앞
+    private const float PREPARE_TIMEOUT = 4f;   // 영상 준비를 기다리는 최대 시간(초)
 
     [Tooltip("게임을 켜고 이 시간(초) 동안은 영상만 화면 가득 보여 주고, 그 뒤 로고와 버튼이 보이게 뒤로 감")]
     [SerializeField] private float introSeconds = 5f;
@@ -43,6 +47,22 @@ public class TitleVideoBackground : MonoBehaviour
     private bool _bLeftTitleCheck = false;   // 타이틀에서 한 번이라도 돌았는지 (불러오는 중 잘못 지우는 것 방지)
     private Canvas _canvas = null;
     private CanvasGroup _uiGroup = null;
+
+    [Header("건너뛰기 버튼")]
+    [Tooltip("건너뛰기 버튼 그림 (비우면 반투명 검은 상자)")]
+    [SerializeField] private Sprite skipButtonSprite = null;
+
+    [Tooltip("건너뛰기 글자")]
+    [SerializeField] private string skipButtonText = "건너뛰기";
+
+    private const int SKIP_ORDER = 1001;   // 건너뛰기 버튼은 영상보다도 앞
+    private const float SKIP_FADE_TIME = 0.4f;   // 건너뛰기 버튼이 나타나고 사라지는 시간(초)
+    private CanvasGroup _skipGroup = null;
+    private Coroutine _skipFadeRoutine = null;
+    private bool _bSeekOnReady = false;    // 영상 준비 전에 건너뛰면 준비된 뒤 넘김
+    private GameObject _skipButton = null;
+    private bool _bIntroDone = false;      // 소개가 끝났거나 건너뛰었는지
+    private Coroutine _introRoutine = null;
 
     private RawImage _raw = null;
     private VideoPlayer _player = null;
@@ -87,6 +107,10 @@ public class TitleVideoBackground : MonoBehaviour
         }
         SetFront(introSeconds > 0f);
         PrepareUIFade();
+        if (introSeconds > 0f)
+        {
+            CreateSkipButton();
+        }
         // 소개가 있으면 영상 준비 전에도 검은 화면으로 덮어 버튼이 먼저 번쩍 보이지 않게
         _raw.enabled = introSeconds > 0f;
     }
@@ -166,11 +190,154 @@ public class TitleVideoBackground : MonoBehaviour
         _uiGroup.alpha = 1f;
         _uiGroup.interactable = true;
         _uiGroup.blocksRaycasts = true;
+        _bIntroDone = true;
+        HideSkipButton();
+    }
+
+    // 건너뛰기 버튼 만들기 (오른쪽 위, 자기 Canvas 로 맨 앞)
+    private void CreateSkipButton()
+    {
+        _skipButton = new GameObject("SkipIntroButton", typeof(RectTransform));
+        _skipButton.transform.SetParent(transform, false);
+        Canvas skipCanvas = _skipButton.AddComponent<Canvas>();
+        skipCanvas.overrideSorting = true;
+        skipCanvas.sortingOrder = SKIP_ORDER;
+        _skipButton.AddComponent<GraphicRaycaster>();
+        _skipGroup = _skipButton.AddComponent<CanvasGroup>();
+        _skipGroup.alpha = 0f;
+
+        RectTransform rect = _skipButton.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(1f, 1f);
+        rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(1f, 1f);
+        rect.anchoredPosition = new Vector2(-40f, -40f);
+        rect.sizeDelta = new Vector2(220f, 70f);
+
+        Image img = _skipButton.AddComponent<Image>();
+        if (skipButtonSprite != null)
+        {
+            img.sprite = skipButtonSprite;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 1.6f;   // 둥근 모서리가 버튼 높이보다 커서 눌리지 않게
+            img.color = Color.white;
+        }
+        else
+        {
+            img.color = new Color(0f, 0f, 0f, 0.55f);
+        }
+        Button btn = _skipButton.AddComponent<Button>();
+        btn.targetGraphic = img;
+        btn.onClick.AddListener(SkipIntro);
+
+        GameObject textGo = new GameObject("Text", typeof(RectTransform));
+        textGo.transform.SetParent(_skipButton.transform, false);
+        RectTransform textRect = textGo.GetComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
+        TextMeshProUGUI label = textGo.AddComponent<TextMeshProUGUI>();
+        label.text = skipButtonText;
+        label.fontSize = 30f;
+        label.alignment = TextAlignmentOptions.Center;
+        label.raycastTarget = false;
+        label.color = skipButtonSprite != null ? new Color(0.24f, 0.17f, 0.13f, 1f) : Color.white;
+        // 한글이 나오는 글꼴을 타이틀 화면 글자에서 빌려 옴
+        // 위험: 기본 글꼴에는 한글이 없어 네모로 나옴
+        if (uiRoot != null)
+        {
+            TMP_Text sample = uiRoot.GetComponentInChildren<TMP_Text>(true);
+            if (sample != null && sample.font != null)
+            {
+                label.font = sample.font;
+            }
+        }
+        _skipFadeRoutine = StartCoroutine(FadeSkipButton(1f));
+    }
+
+    // 건너뛰기 버튼을 서서히 숨기고 끔
+    private void HideSkipButton()
+    {
+        if (_skipButton == null || _skipButton.activeSelf == false)
+        {
+            return;
+        }
+        if (_skipFadeRoutine != null)
+        {
+            StopCoroutine(_skipFadeRoutine);
+        }
+        _skipFadeRoutine = StartCoroutine(FadeSkipButton(0f));
+    }
+
+    // 건너뛰기 버튼 투명도를 목표값까지 서서히 바꿈 (0 이 되면 끔)
+    private IEnumerator FadeSkipButton(float _fTarget)
+    {
+        if (_skipGroup == null)
+        {
+            yield break;
+        }
+        // 사라지는 중에는 눌리지 않게
+        _skipGroup.interactable = _fTarget > 0f;
+        _skipGroup.blocksRaycasts = _fTarget > 0f;
+        float fStart = _skipGroup.alpha;
+        float fElapsed = 0f;
+        while (fElapsed < SKIP_FADE_TIME)
+        {
+            fElapsed += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(fElapsed / SKIP_FADE_TIME);
+            _skipGroup.alpha = Mathf.Lerp(fStart, _fTarget, k);
+            yield return null;
+        }
+        _skipGroup.alpha = _fTarget;
+        if (_fTarget <= 0f)
+        {
+            _skipButton.SetActive(false);
+        }
+        _skipFadeRoutine = null;
+    }
+
+    // 건너뛰기: 소개를 멈추고 로고와 버튼을 바로 보여 줌 (영상은 뒤에서 계속 재생)
+    private void SkipIntro()
+    {
+        if (_bIntroDone == true)
+        {
+            return;
+        }
+        _bIntroDone = true;
+        if (_introRoutine != null)
+        {
+            StopCoroutine(_introRoutine);
+            _introRoutine = null;
+        }
+        SetFront(false);
+        if (_bReady == false)
+        {
+            // 영상이 아직 준비 전이면 검은 덮개를 치우고, 준비되면 소개 끝 지점으로 넘김
+            _raw.enabled = false;
+            _bSeekOnReady = true;
+        }
+        else
+        {
+            SeekToIntroEnd();
+        }
+        ShowUIAtOnce();
+    }
+
+    // 영상을 소개가 끝나는 지점으로 넘김 (영상보다 길면 넘기지 않음)
+    private void SeekToIntroEnd()
+    {
+        if (_player == null || _player.length <= introSeconds)
+        {
+            return;
+        }
+        _player.time = introSeconds;
     }
 
     // 영상이 없어 소개를 못 할 때 화면이 숨은 채로 남지 않게
     private void ShowUIAtOnce()
     {
+        _bIntroDone = true;
+        HideSkipButton();
         if (_uiGroup != null)
         {
             _uiGroup.alpha = 1f;
@@ -203,7 +370,39 @@ public class TitleVideoBackground : MonoBehaviour
         _raw.texture = _rt;
 
         _player.prepareCompleted += OnPrepared;
+        _player.errorReceived += OnVideoError;
         _player.Prepare();
+        StartCoroutine(PrepareTimeout());
+    }
+
+    // 영상을 못 열면 기다리지 않고 버튼을 바로 보여 줌 (빌드에서 영상이 안 열리는 경우 대비)
+    private void OnVideoError(VideoPlayer _vp, string _sMessage)
+    {
+        Debug.LogWarning("[TitleVideoBackground] 영상 오류: " + _sMessage);
+        GiveUpVideo();
+    }
+
+    private IEnumerator PrepareTimeout()
+    {
+        float fWait = PREPARE_TIMEOUT;
+        while (fWait > 0f && _bReady == false)
+        {
+            fWait -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        if (_bReady == false)
+        {
+            Debug.LogWarning("[TitleVideoBackground] 영상 준비가 " + PREPARE_TIMEOUT + "초 안에 끝나지 않아 버튼을 먼저 보여 줍니다");
+            GiveUpVideo();
+        }
+    }
+
+    private void GiveUpVideo()
+    {
+        StopAllCoroutines();
+        SetFront(false);
+        _raw.enabled = false;
+        ShowUIAtOnce();
     }
 
     private void OnPrepared(VideoPlayer _vp)
@@ -211,9 +410,14 @@ public class TitleVideoBackground : MonoBehaviour
         _bReady = true;
         _raw.enabled = true;
         _vp.Play();
-        if (introSeconds > 0f)
+        if (_bSeekOnReady == true)
         {
-            StartCoroutine(IntroThenBack());
+            _bSeekOnReady = false;
+            SeekToIntroEnd();
+        }
+        if (introSeconds > 0f && _bIntroDone == false)
+        {
+            _introRoutine = StartCoroutine(IntroThenBack());
         }
     }
 
@@ -253,6 +457,7 @@ public class TitleVideoBackground : MonoBehaviour
         if (_player != null)
         {
             _player.prepareCompleted -= OnPrepared;
+            _player.errorReceived -= OnVideoError;
             _player.targetTexture = null;
         }
         if (_rt != null)
