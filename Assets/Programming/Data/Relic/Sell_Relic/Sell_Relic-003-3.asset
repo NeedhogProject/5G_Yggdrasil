@@ -19,13 +19,10 @@ MonoBehaviour:
   _itemType: 2
   _rarity: 2
   _icon: {fileID: 21300000, guid: e708d2b72c2001647a904af3cdb2fba3, type: 3}
-  _prefab3D: {fileID: 0}
+  _prefab3D: {fileID: 919280384121912152, guid: 89dc352904356ff4e8f8c98e4652cbe9, type: 3}
   _inventoryWidth: 2
   _inventoryHeight: 2
   _price: 4200
   _isDroppable: 1
   _isStackable: 0
   _maxStack: 1
-  _relicEffect: "\uD310\uB9E4 \uC804\uC6A9 \uC720\uBB3C"
-  _optionType: 0
-  _optionValue: 0

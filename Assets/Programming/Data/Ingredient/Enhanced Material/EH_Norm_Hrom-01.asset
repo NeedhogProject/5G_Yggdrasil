@@ -18,7 +18,7 @@ MonoBehaviour:
   _itemType: 6
   _rarity: 1
   _icon: {fileID: 21300000, guid: 3b472ae13d134db418ac279b5234659f, type: 3}
-  _prefab3D: {fileID: 0}
+  _prefab3D: {fileID: 5365057106108491729, guid: 5828e39941de36c40b00b6b1a73e8196, type: 3}
   _inventoryWidth: 1
   _inventoryHeight: 1
   _price: 200

@@ -89,25 +89,22 @@ public class SettingUI : MonoBehaviour
         }
     }
 
-    // 타이틀로 나가기 버튼 클릭
-    // 타이틀 화면이면 게임 종료, 게임 중이면 타이틀로 이동
+    // 게임 나가기 버튼 클릭 (12.10)
+    // 타이틀이든 게임 중이든 게임을 끈다. 게임 중이면 먼저 저장하고 멀티 방에서 나감
     private void OnExitToTitleClicked()
     {
-        // 일시정지 상태였으면 시간 복구 (씬 넘어가기 전)
         Time.timeScale = 1f;
 
-        // 이미 타이틀 화면이면 게임 종료
-        if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameManager.GameState.Title)
+        // 일시정지 상태(설정창을 일시정지 메뉴에서 연 경우)도 게임 중으로 봄
+        bool bInGame = GameManager.Instance != null
+            && GameManager.Instance.CurrentState != GameManager.GameState.Title
+            && GameManager.Instance.CurrentState != GameManager.GameState.Opening;
+        if (bInGame == true)
         {
-            QuitGame();
-            return;
+            SaveSystem.SaveOnExit();
         }
-
-        // 게임 중이면 타이틀로 이동
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.GoToTitle();
-        }
+        NetworkPlayerAvatar.LeaveSession();
+        QuitGame();
     }
 
     // 게임 종료 (에디터에서는 플레이 정지, 빌드에서는 앱 종료)

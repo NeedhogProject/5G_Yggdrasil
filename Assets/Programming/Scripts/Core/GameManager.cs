@@ -159,13 +159,7 @@ public class GameManager : MonoBehaviour
         // 새 캐릭터는 처음부터 자동 저장 (저장이 없을 때만 호출되므로 기존 저장을 덮지 않음)
         SaveSystem.IsAutoSaveEnabled = true;
 
-        // 오프닝 씬이 있으면 먼저 보여주고, 끝나면 FinishOpening 에서 마을로 (12.10)
-        if (string.IsNullOrEmpty(openingSceneName) == false && Application.CanStreamedLevelBeLoaded(openingSceneName) == true)
-        {
-            LoadScene(openingSceneName, GameState.Opening);
-            return;
-        }
-
+        // 오프닝은 게임을 켤 때 타이틀 전에 나오므로 새 캐릭터는 바로 마을로 (12.10)
         LoadScene(townSceneName, GameState.Town);
     }
 

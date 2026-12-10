@@ -1107,10 +1107,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1.5210748
-  m_Height: 5.382185
+  m_Radius: 3.155974
+  m_Height: 14.392616
   m_Direction: 1
-  m_Center: {x: 0.033622503, y: -3.243908, z: 1.2401829}
+  m_Center: {x: -0.79919857, y: 1.2613077, z: -1.5100002}
 --- !u!1001 &35250746
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -36978,10 +36978,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.93113065
-  m_Height: 3.0300002
+  m_Radius: 2.6095893
+  m_Height: 9.942829
   m_Direction: 1
-  m_Center: {x: 1.01, y: -2.5, z: 1.21}
+  m_Center: {x: -4.3251877, y: 0.23710537, z: -2.029975}
 --- !u!1 &887269946 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7350415251862867701, guid: ab038e8fbafb0ac48b0354d11a19d4ac, type: 3}
@@ -49727,10 +49727,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.93113065
-  m_Height: 3.0300002
+  m_Radius: 3.1544204
+  m_Height: 13.267999
   m_Direction: 1
-  m_Center: {x: -0.96161103, y: -2.5, z: 1.21}
+  m_Center: {x: 3.4244611, y: -0.1018157, z: 1.2099985}
 --- !u!1001 &1030664222
 PrefabInstance:
   m_ObjectHideFlags: 0

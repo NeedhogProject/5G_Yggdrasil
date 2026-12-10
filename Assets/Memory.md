@@ -1097,3 +1097,26 @@
 - 타이틀 영상 소개: 게임을 켜면 5초(introSeconds) 동안 영상만 맨 앞에 화면 가득(그동안 버튼 클릭 막음, 준비 전에는 검은 화면), 그 뒤 맨 뒤로 가서 로고와 버튼이 보임
 - 타이틀 소개 뒤 로고와 버튼이 1.2초(uiFadeInTime) 동안 서서히 나타남: 씬의 Canvas 에 CanvasGroup 을 붙여 소개 동안 투명, 다 나타난 뒤 클릭 가능. 영상이 없으면 바로 보임
 - 타이틀 영상이 마을, 던전까지 따라오던 문제: TitleVideoBG 가 PersistentCanvas(DontDestroyOnLoad) 안에 있었음. 시작할 때 부모에서 떼어 내 자기 Canvas(Overlay, 순서 직접)로 그리고, 지금 씬이 Title 이 아니면 스스로 지움
+- 오프닝 흐름 변경: 게임을 켜면 오프닝(빌드 목록 0번) 다음 타이틀. OpeningUI 가 끝나면 Title 로(nextSceneName). 새 캐릭터 시작(StartNewGame)은 다시 바로 마을로. 빌드에서 오프닝 뒤 GameManager 가 없어 마을로 바로 가 타이틀 영상이 안 보이던 원인
+- TitleVideoBackground: 영상 오류나 4초 안에 준비가 안 되면 영상을 포기하고 버튼을 바로 보여 줌 (버튼이 영영 안 나오는 것 방지)
+- 설정창 게임 나가기 버튼(SettingUI exitToTitleButton): 게임 중에도 타이틀로 가지 않고 게임을 끔. 게임 중이면 먼저 저장(SaveOnExit), 멀티 방 나가기(LeaveSession) 후 종료 (에디터는 플레이 정지)
+- 떨어진 아이템이 공중에 뜨던 문제(바람 속성처럼 몸이 공중인 몬스터): DroppedItem 이 생길 때 아래로 쏴서 바닥(몬스터, 플레이어, 다른 아이템 제외, 없으면 NavMesh 높이)으로 내린 뒤 0.3 띄움 (SnapToGround)
+- 재료 아이템 드롭 모델 9종 추가: Assets/Art/ModelingRigging/Models/Item/Drop/(Fang, Horn, Jelly, Scarf, Shell, Rock, Scale, Fluff, Feather). 각각 날카로운 독니, 날카로운 뿔, 슬라임 젤리, 머슈룸의 목도리, 단단한 등껍질, 암석 파편, 촉촉한 비늘, 화염 털뭉치, 돌풍의 날개깃
+- Editor 도구 ItemDropModelLinker1210 (메뉴 Yggdrasil/아이템 드롭 모델 연결 (12.10)): 모델마다 프리팹을 만들고(텍스처 있는 독니, 뿔은 URP Lit 재질, 등껍질은 2st 텍스처를 프로젝트에서 찾음, 나머지는 FBX 색) 아이템 데이터 _prefab3D 에 연결한 뒤 유물 구체 메뉴를 이어서 실행
+- 유물 빛나는 구체 파일(RelicOrb.fbx, mat, 텍스처)을 Item/RelicOrb 에 넣음. 모델 없는 유물 24종은 전부 구체로 통일
+- 아트팀 zip 의 날개깃 png 는 설정화, 털뭉치 UV png 는 빈 검은 이미지라 텍스처로 쓰지 않음
+- 인벤토리 스탯창(PlayerStatsPanelUI): 공격력에 유물 공격력(RelicAttackBonus)을 더해 표시 (실제 데미지는 원래부터 무기 + 유물로 계산되고 있었음). 체력/정신력 최대치를 / 100 고정 대신 MaxHealth, MaxMental 로 표시
+- 새 나무(Tree_v, Tree_s1, Tree_s2_q)의 몸통이 안 보이던 문제: 몸통(Cylinder)은 tree.fbx(guid 963e109b...)를 쓰는데 프로젝트의 tree.fbx.meta guid 가 a5ef3301... 로 달라 연결이 끊겨 있었음. 메타 guid 를 아트팀 패키지와 같게 고침 (fbx 파일은 같은 파일)
+- 이동 키를 누른 채 커서가 체력바 쪽으로 가면 캐릭터가 멈추던 문제: PlayerController 가 커서가 UI 위면 목적지를 갱신하지 않는데 HUD 체력바/정신력바/퀵슬롯 그림이 마우스를 막고 있었음. HUDManager.Start 에서 HUDPanel 아래 그림, 글자의 raycastTarget 을 끔 (클릭 스크립트가 붙은 칸은 제외)
+- 마을 나무 몸통 재수정: tree.fbx.meta guid 를 963e109b 로 바꿨더니 프로젝트 안 다른 에셋이 이미 그 guid 를 써서 유니티가 b93cbdc5 로 다시 바꿈. 그래서 메타 대신 Tree_v.prefab 의 몸통 참조(메시, 재질 6곳)를 b93cbdc5 로 바꿔 연결. Tree_s1, Tree_s2_q(1, 2층)는 건드리지 않음
+- 2층 시작 지점 아래 보이지 않는 벽: 몸통이 안 보이던 때 TreeNavBlocker 가 바닥에 닿는 잎에 메쉬 콜라이더를 넣고 나무 묶음 전체를 걷기 금지로 만든 것이 원인으로 봄. Tree_s2_q.prefab 몸통 참조(122곳)도 b93cbdc5 로 바꿔 몸통이 보이게 함
+- TreeNavBlocker 변경: tree.fbx 메시(몸통)에만 메쉬 콜라이더 + 걷기 금지, 잎은 콜라이더를 지우고 길찾기 굽기에서 뺌(ignoreFromBuild), 나무 묶음 맨 위의 걷기 금지(자식까지)는 지움. 2층 열고 메뉴 다시 실행 후 굽기 끝나면 Ctrl+S
+- ItemDropModelLinker1210 에 [InitializeOnLoad] 자동 실행 추가: RelicOrb.prefab 이 없고 RelicOrb.fbx 가 있으면 유니티가 스크립트를 읽을 때 한 번 연결을 실행 (유물이 바닥에서 회색 임시 구슬로 보이던 것은 메뉴를 아직 안 눌러서였음)
+- 유물 구체가 계속 안 나오던 진짜 원인: RelicOrbLinker.cs 가 집 컴퓨터에 없어서 메뉴 실행이 실패했음. ItemDropModelLinker1210 안에 구체 프리팹 만들기 + 모든 RelicData 연결(LinkRelicOrb)을 직접 넣음
+- 각인술사 각인 지우기 창(ResetView)의 확인 버튼 글자가 안 보이던 문제: ConfirmButton 아래 Text (TMP) 오브젝트가 꺼져 있었음. Town.unity 에서 켬
+- 타이틀 영상 소개 건너뛰기 버튼: TitleVideoBackground 가 소개(5초)와 로고, 버튼 페이드인 동안만 오른쪽 위에 건너뛰기 버튼(자기 Canvas, 순서 1001, 둥근 버튼 그림, 글꼴은 타이틀 글자에서 빌림)을 띄움. 누르면 소개를 멈추고 로고, 버튼을 바로 보여 줌. Title.unity 에 skipButtonSprite(UI_버튼_둥근) 연결
+- 유물 구체 블룸이 너무 강해 낮춤: RelicOrb.mat 발광 세기 1에서 0.25로, 구체 빛(Glow) 세기 1.5에서 0.6으로 (프리팹과 ItemDropModelLinker1210 상수 둘 다)
+- 타이틀 건너뛰기 버튼 보강: 누르면 영상도 소개 끝 지점(introSeconds, 5초)으로 넘김 (영상 준비 전이면 준비된 뒤 넘김). 버튼은 CanvasGroup 으로 0.4초 동안 서서히 나타나고 사라짐 (사라지는 중에는 안 눌림)
+- 마을 버튼이 못 누르는 상태일 때 너무 투명하던 것(학자 감정하기 등): Town.unity 버튼 44개의 Disabled Color 를 반투명(알파 0.5)에서 회색 진하게(0.7, 알파 0.9)로 바꿈
+- 학자 감정 창 유물 그림이 흐리던 문제: 반투명 테두리 Image 가 Icon Image 보다 뒤 순서(위에 그려짐)라 그림을 덮고 있었음. ScholarPanel 자식 순서를 바꿔 테두리를 그림 뒤로 보냄
+- 몸이 큰 몬스터(땅 속성)는 체력바가 몸에 가려지던 문제: HealthBarBillboard 가 시작할 때 모델 꼭대기(뼈대 모델은 자세를 구워 계산) 0.5 위로 체력바를 올림. 원래 자리가 더 높으면 그대로

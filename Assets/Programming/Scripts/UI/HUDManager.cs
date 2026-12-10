@@ -3,6 +3,7 @@
  * 체력 / 방어력 / 정신력 바 실시간 갱신
  * 데미지 비네트 / 정신력 맥동 / 세트 효과 표시
  * 어둠 세트 [영혼] 스택 표시 (체력 바 위, 0 이면 숨김, 실행 중 자동 생성)
+ * HUD 그림은 마우스를 막지 않음 (체력바 위에 커서가 가도 캐릭터 이동이 멈추지 않게, 12.10)
  * 담당: 김보민
  */
 
@@ -149,6 +150,23 @@ public class HUDManager : MonoBehaviour
         Instance = this;
     }
 
+    // HUD 안의 그림, 글자가 마우스를 막지 않게 함
+    // 위험: 막고 있으면 이동 키를 누른 채 커서가 체력바 위로 가면 목적지 갱신이 멈춰 캐릭터가 섬
+    private void LetMouseThrough()
+    {
+        Graphic[] graphics = GetComponentsInChildren<Graphic>(true);
+        for (int i = 0; i < graphics.Length; i++)
+        {
+            // 클릭을 직접 받는 스크립트가 붙은 칸은 그대로 둠 (슬라이더 같은 표시용 Selectable 은 제외)
+            UnityEngine.EventSystems.IEventSystemHandler handler = graphics[i].GetComponentInParent<UnityEngine.EventSystems.IEventSystemHandler>(true);
+            if (handler != null && handler is Selectable == false)
+            {
+                continue;
+            }
+            graphics[i].raycastTarget = false;
+        }
+    }
+
     private void OnDestroy()
     {
         // 연결돼 있던 PlayerStats 이벤트에서 안전하게 해제
@@ -174,6 +192,8 @@ public class HUDManager : MonoBehaviour
 
     private void Start()
     {
+        LetMouseThrough();
+
         if (vignetteImage != null)
         {
             vignetteImage.color = Color.clear;

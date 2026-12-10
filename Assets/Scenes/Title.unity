@@ -65194,6 +65194,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TitleVideoBackground
   loopFadeTime: 0.6
   brightness: 1
+  skipButtonSprite: {fileID: 21300000, guid: 32fe3f5c5b467ce4fadf729620ae43e5, type: 3}
 --- !u!328 &1377487331
 VideoPlayer:
   m_ObjectHideFlags: 0
