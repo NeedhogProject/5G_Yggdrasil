@@ -68,6 +68,25 @@ public class EnemyAI : MonoBehaviour
 
     public AIState CurrentState { get; private set; } = AIState.Idle;
 
+    // 공격 준비와 공격 시간의 합 (공격 모션 배속 계산용, 정건희 12.10)
+    // 위험: 멀티 참가자는 AI 가 꺼져 Start 에서 _row 를 못 읽으므로 테이블에서 바로 찾음
+    public float AttackMotionTime
+    {
+        get
+        {
+            MonsterRow row = _row;
+            if (row == null)
+            {
+                row = GameTables.GetMonster(GameTables.ToMonsterId(gameObject.name));
+            }
+            if (row == null)
+            {
+                return 0f;
+            }
+            return row.fAttackReady + row.fAttackTime;
+        }
+    }
+
     private Vector3 _vSpawnPosition;
     private Vector3 _vAttackDir = Vector3.forward;   // 공격 준비 때 고정한 방향
     private float   _fStateTimer = 0f;
@@ -122,6 +141,17 @@ public class EnemyAI : MonoBehaviour
         if (_agent == null || fScaleY <= 0.0001f)
         {
             return;
+        }
+
+        // 기본 자세(바인드)가 아닌 Idle 첫 자세로 발밑을 재도록 애니메이터를 한 번 적용 (정건희 12.10)
+        // 위험: 생성 직후엔 아직 자세가 적용되기 전이라, 버섯처럼 Idle 이 기본 자세보다 높은 모델은 몸 기둥과 0.7m 정도 어긋남
+        Animator[] animators = GetComponentsInChildren<Animator>();
+        for (int i = 0; i < animators.Length; i++)
+        {
+            if (animators[i].runtimeAnimatorController != null && animators[i].isActiveAndEnabled == true)
+            {
+                animators[i].Update(0f);
+            }
         }
 
         bool bFound = false;
@@ -223,6 +253,13 @@ public class EnemyAI : MonoBehaviour
         // 기둥 아래끝을 모델 발밑에 맞춤
         float fBottomLocal = Mathf.Min(0f, _fVisualBottom / fScaleY);
         capsule.center = new Vector3(capsule.center.x, fBottomLocal + fHeight * 0.5f, capsule.center.z);
+
+        // 길찾기 회피 반지름을 몸 캡슐 반지름과 같게 맞춤 (정건희 12.10)
+        // 위험: Kinematic 몬스터끼리는 물리로 밀어내지 않아, 회피 반지름이 몸보다 작으면 몸끼리 겹침 (1_1 몸 0.85, 회피 0.5)
+        if (_agent != null)
+        {
+            _agent.radius = capsule.radius;
+        }
     }
 
     // 몸이 봐야 할 방향 (김보민 12.10)
