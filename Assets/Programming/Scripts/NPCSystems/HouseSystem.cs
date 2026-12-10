@@ -209,6 +209,33 @@ public class HouseSystem : MonoBehaviour
         return true;
     }
 
+    // 침대 휴식: 체력과 정신력을 최대치까지 회복, 둘 다 가득이면 false (정건희 12.10)
+    public bool RecoverAll()
+    {
+        if (GameManager.Instance != null && GameManager.Instance.IsInTown == false)
+        {
+            return false;
+        }
+
+        // 멀티에서도 내 캐릭터를 회복하도록 로컬 플레이어 우선
+        PlayerStats stats = PlayerStats.Instance != null ? PlayerStats.Instance : playerStats;
+        if (stats == null)
+        {
+            return false;
+        }
+
+        bool bNeedHealth = stats.Health < stats.MaxHealth;
+        bool bNeedMental = stats.Mental < stats.MaxMental;
+        if (bNeedHealth == false && bNeedMental == false)
+        {
+            return false;
+        }
+
+        stats.ModifyHealth(stats.MaxHealth);
+        stats.ModifyMental(stats.MaxMental);
+        return true;
+    }
+
     private bool DoRest()
     {
         if (playerStats == null) return false;

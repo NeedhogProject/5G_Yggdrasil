@@ -382,7 +382,8 @@ public class NetworkPlayerAvatar : NetworkBehaviour
         }
     }
 
-    private static void ShowNotice(string _sText, float _fDuration)
+    // 화면 위쪽 안내 문구 (침대 휴식 등 다른 시스템에서도 사용, 정건희 12.10 public 전환)
+    public static void ShowNotice(string _sText, float _fDuration)
     {
         // 정식 UI(KeyNoticeUI) 가 있으면 그쪽으로 넘김 (김보민 12.03)
         if (OnNotice != null)
