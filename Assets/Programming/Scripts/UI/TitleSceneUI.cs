@@ -4,6 +4,7 @@
 // 설정 버튼은 인스펙터 OnClick으로 KeySettingPanel을 직접 SetActive하므로 여기서 처리하지 않음
 // 싱글은 Host 로 방을 만들고 저장이 있으면 이어하기, 없으면 새 캐릭터로 시작 (Host 실패 시 오프라인)
 // 멀티는 방 코드를 입력해 Client 로 참가 (저장이 없으면 새 캐릭터, 마을에 저장된 캐릭터만 참가 가능)
+// 데이터 초기화는 확인창에서 "예"를 누르면 저장 파일만 지운다 (키, 소리 설정은 유지, 12.11)
 
 using TMPro;
 using UnityEngine;
@@ -12,9 +13,12 @@ using UnityEngine.UI;
 
 public class TitleSceneUI : MonoBehaviour
 {
+    private const string RESET_CONFIRM_TEXT = "모든 플레이 데이터를 삭제합니다.\n인벤토리, 장비, 창고, 달란이 모두 사라지며 되돌릴 수 없습니다.\n초기화하시겠습니까?";
+
     [Header("타이틀 버튼")]
     [SerializeField] private Button singlePlayButton;
     [SerializeField] private Button multiPlayButton;
+    [SerializeField] private Button resetDataButton;   // 데이터 초기화 (저장 파일 삭제)
     [SerializeField] private Button quitButton;
 
     [Header("방 코드 입력 창")]
@@ -38,6 +42,11 @@ public class TitleSceneUI : MonoBehaviour
         if (quitButton != null)
         {
             quitButton.onClick.AddListener(OnQuitClicked);
+        }
+        if (resetDataButton != null)
+        {
+            resetDataButton.onClick.AddListener(OnResetDataClicked);
+            resetDataButton.interactable = SaveSystem.HasSave;
         }
         if (joinConfirmButton != null)
         {
@@ -221,6 +230,37 @@ public class TitleSceneUI : MonoBehaviour
                 button.interactable = _bInteractable;
             }
         }
+        // 데이터 초기화는 저장이 있을 때만
+        if (resetDataButton != null)
+        {
+            resetDataButton.interactable = _bInteractable == true && SaveSystem.HasSave == true;
+        }
+    }
+
+    // 데이터 초기화 버튼, 되돌릴 수 없으므로 확인창을 거침
+    private void OnResetDataClicked()
+    {
+        if (SaveSystem.HasSave == false)
+        {
+            return;
+        }
+        if (ConfirmDialogUI.Instance == null)
+        {
+            Debug.LogWarning("[TitleSceneUI] Title 씬에 ConfirmDialog 가 없어 데이터 초기화를 할 수 없습니다.");
+            return;
+        }
+        ConfirmDialogUI.Instance.Show(RESET_CONFIRM_TEXT, OnResetDataConfirmed, null);
+    }
+
+    // 확인창에서 "예": 저장 파일만 삭제
+    private void OnResetDataConfirmed()
+    {
+        SaveSystem.DeleteSave();
+        if (resetDataButton != null)
+        {
+            resetDataButton.interactable = SaveSystem.HasSave;
+        }
+        NetworkPlayerAvatar.ShowNotice("플레이 데이터를 초기화했습니다", 2f);
     }
 
     private void SetJoinMessage(string _sMessage)
