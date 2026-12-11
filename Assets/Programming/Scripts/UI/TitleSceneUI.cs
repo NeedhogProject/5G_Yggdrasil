@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 public class TitleSceneUI : MonoBehaviour
 {
-    private const string RESET_CONFIRM_TEXT = "모든 플레이 데이터를 삭제합니다.\n인벤토리, 장비, 창고, 달란이 모두 사라지며 되돌릴 수 없습니다.\n초기화하시겠습니까?";
+    private const string RESET_CONFIRM_TEXT = "모든 플레이 데이터를 삭제합니다. (되돌릴 수 없음)\n초기화하시겠습니까?";
 
     [Header("타이틀 버튼")]
     [SerializeField] private Button singlePlayButton;
