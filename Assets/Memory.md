@@ -8,6 +8,10 @@
 ## 미해결 이슈 (2026-11-16 재검토, 해결되면 이 목록에서 삭제)
 
 ### 건희
+- [중간] 멀티 호스트에서 단검 장착 시 공격 불가 (12.11 QA). 에디터 싱글(Fusion 호스트) 단검으로는 재현 안 됨. 참가자가 들어온 뒤인지, 층 이동/사망/부활 직후인지 등 발생 조건 확인 필요
+- [중간] 집에서 나온 뒤 이동 불가 (12.11 QA). 에디터 싱글에서 이어하기(집 안 시작) 후 나가는 문으로는 재현 안 됨(나가는 문 도착 지점은 NavMesh 에서 1.4m 떨어져 있지만 경로 계산 정상). 멀티 참가자인지 등 조건 확인 필요
+- [중간] 2층 입구 단차에서 몬스터 공격 문제 (12.11 QA). 몬스터 사거리, 인식, 피해 판정은 이미 높이를 뺀 거리라 원인 미확정. 정확한 위치 확인 필요 (플레이어 쪽 판정은 12.11 수정)
+- [낮음] Fire, Darkness, Earth 는 공격 사거리(1)가 짧아 콜라이더를 모델 크기만큼 키우면 몸이 먼저 부딪혀 공격 거리에 못 들어옴. 반지름을 키우려면 Monster 테이블 사거리 조정이 먼저 필요 (기획자 확인, 12.11 반지름은 그대로 두고 중심만 맞춤)
 - [중간] (해결, 12.09 확인: Hit Interval 0.15, Player 와 PlayerAvatar 의 WeaponHolder_L 연결, 휘두르기 이펙트 3개 연결. 타격 이펙트 3칸만 비어 있음) 단검 3연타 프리팹 설정 필요 (12.08): Player 프리팹 HitboxSystem Dagger Hit Interval 0.08 에서 0.15 로, Player 와 PlayerAvatar 프리팹 LeftHand 아래 WeaponHolder_L 만들어 Weapon Holder Left 칸 연결. 공격 이펙트 프리팹 연결(타격 이펙트는 프리팹 받은 뒤)
 - [중간] QA 1번: 스테이지에서 죽지 않고 마을 복귀 시 인벤토리 아이템 아이콘이 안 보임 (12.08). 에디터에서 1층, 2층 복귀와 상점 인벤토리로는 재현 안 됨. 빌드/멀티/복귀 방법 등 재현 조건 확인 필요
 - [중간] (해결, 12.09 확인: 세 무기 오버라이드에 Run01_Forward 와 무기별 Idle, Attack 지정) 플레이어 Run, Attack 클립 교체 예정 (2026-11-16 결정)
@@ -328,6 +332,23 @@
 ---
 
 ## 작업 기록 (최신순)
+
+### 2026-12-11 (정건희) QA 수정: 씬 이동 잠금, 판정 높이, 설정창, 퀵슬롯, 다중 감정과 각인, 열쇠 UI, 몬스터 콜라이더 (Programming/GamePlay 브랜치, Claude 작업)
+- 스테이지 이동 후 이동 불가: Town 씬 InteractionLock 이 확인창이 열리면 PlayerController 를 끄는데, "예"로 씬이 바뀌면 잠근 채 파괴되어 다시 켜지지 않았음. PlayerInteractionLock.OnDisable 에서 잠금 해제
+- 플레이어 공격 높이차: 단검과 창 OverlapBox 높이가 발끝부터 1m 라 단차가 1m 를 넘으면 빠졌음. 상자 반높이를 daggerMaxHeight, spearMaxHeight(2) 로, 중심을 발 높이로 맞춤 (GetBoxCenter 의 +0.5 제거, 기즈모 높이도 같이)
+- 인벤토리 공간 부족: DroppedItem 줍기 실패 시 "인벤토리에 공간이 없습니다" 토스트 (NetworkPlayerAvatar.ShowNotice, KeyNoticeUI 카드). 아이템은 바닥에 남음
+- 열쇠 보유 UI: KeyRingHUD 새 스크립트 (스스로 생성, DontDestroyOnLoad). 오른쪽 위에 현재 층 파티 열쇠를 방향 순서로 표시, PartyKeyRing.OnChanged 와 층 변경 때 갱신. 열쇠 에셋에 아이콘이 없어 방향 글자(북, 동, 남, 서)로 표시, FloorKey 에셋 _icon 에 그림을 넣으면 그 그림으로 바뀜
+- 장착 무기 강화: BlacksmithSystem 무기 목록에 장착 무기 추가 (공격력은 강화 즉시 반영 확인)
+- 설정창: 버튼 순서 게임 저장, 게임으로, 타이틀로, 게임 종료 (Title 씬 KeySettingPanel). 게임으로 = 적용 후 닫기, 타이틀로 = GameManager.GoToTitle (타이틀에서는 비활성). 어떤 방법으로 닫든(ESC 포함) KeySettingUI.OnDisable 에서 키와 소리 저장. closeButton 칸을 titleButton 으로 이름 변경(FormerlySerializedAs), KeySettingUI.audioSettingUI 연결(비어 있었음). 쓰지 않게 된 스냅샷 되돌리기(KeyBindingManager TakeSnapshot/RestoreSnapshot, SettingUI TakeAudioSnapshot/RestoreAudioSnapshot) 제거
+  - 저장 버튼 검증 결과: 자동 저장은 씬 도착, 타이틀로, 게임 종료, 강화, 각인 때 실행되고 강제 종료만 빠짐. 버튼은 유지
+- 퀵슬롯: 등록하면 그 포션이 인벤토리에서 빠져 슬롯이 수량을 보관, 같은 포션은 같은 칸에 쌓임. 슬롯 우클릭 해제 시 인벤토리로 돌려놓고 공간이 없으면 토스트 후 남은 수량은 슬롯에 둠. 저장 파일 quickSlots 추가, 사망과 타이틀 복귀 때 비움. 쓰지 않게 된 InventorySystem.GetConsumableCountByData, UseConsumableByData 제거
+- 학자: 미감정 유물 여러 개 선택, 비용 합산 후 한 번에 감정. 감정된 유물은 정보 보기용으로 혼자 올림
+- 각인술사: 각인하기 화면에서 방어구 여러 개 선택, 같은 원소로 한 번에 각인 (자원과 골드 합산, 부족하면 하나도 각인 안 함). 초기화 화면은 기존대로 하나씩
+- 몬스터 콜라이더 (프리팹 직접 수정): 1_1 모델(Museroom) Animator 루트 모션이 켜져 있어 공격할 때마다 모델이 콜라이더에서 밀려나고 돌아갔음. 루트 모션 끔
+  - 캡슐 반지름(로컬): 1_2 0.6, 2_1 0.75, 2_2 1.33, 3_1 1.83, 3_2 0.83, Water 0.65, Wind 0.85. 반지름 + 플레이어 반지름(0.5) 이 공격 사거리 x 0.8 을 넘지 않는 범위에서 모델 크기에 맞춤
+  - 캡슐 중심(모델 중심에 맞춤, 로컬 z): 1_1 -0.10, 2_1 -0.38, 2_2 -0.35, Darkness -0.41, Fire -0.24, Wind 0.27
+- 플레이 확인 (에디터 싱글): 마을 포탈 확인창 후 1층 이동 시 이동 가능, 단차 -1.5m 에서 수정 상자만 적중, 열쇠 2개 획득 시 오른쪽 위 동/서 표시, 공간 부족 토스트와 아이템 남음, 퀵슬롯 등록 2개 쌓임과 사용, 해제, 저장 데이터, 유물 2개 100 달란 일괄 감정, 투구와 장화 불 각인 자원 10 골드 합산 차감, 설정창 버튼 배치와 게임으로, 타이틀로 동작, ESC 닫기 때 키 설정 저장, 1_1 공격 후 모델 위치 유지
+- 미확인: 2인 플레이(열쇠 UI 동기화 표시, 토스트), 몬스터 반지름 변경 후 실제 전투 느낌
 
 ### 2026-12-09 (정건희) 보스 Floor_3 적용, 보스 구역 카메라, 어둠 4세트 부활 연출 (Programming/GamePlay 브랜치, Claude 작업)
 - Floor_3 보스 배치 (정건희 직접, 413d64b 와 이번 커밋): 보스와 LeftZone, MiddleZone, RightZone 구역(크기 키움), 오른쪽 머리 tongue.004 아래 Mouth 를 trMouth 로 연결 (왼쪽과 같은 로컬 위치). Player 프리팹 PlayerDeathDissolve 부착과 MT_Dissolve_Nomarl 연결
