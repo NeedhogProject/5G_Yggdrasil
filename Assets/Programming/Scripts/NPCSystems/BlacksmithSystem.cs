@@ -370,6 +370,13 @@ public class BlacksmithSystem : MonoBehaviour
             }
         }
 
+        // 장착 중인 무기도 강화 대상에 포함 (인벤토리에 없으므로 따로 추가, 정건희 12.11)
+        PlayerEquipment equipment = PlayerController.Instance != null ? PlayerController.Instance.GetComponent<PlayerEquipment>() : null;
+        if (equipment != null && equipment.EquippedWeapon != null && weapons.Contains(equipment.EquippedWeapon) == false)
+        {
+            weapons.Add(equipment.EquippedWeapon);
+        }
+
         // 정렬: 종류 우선, 같은 종류는 강화 단계 내림차순
         weapons.Sort(CompareWeapon);
 

@@ -69,6 +69,15 @@ public class PlayerInteractionLock : MonoBehaviour
         }
     }
 
+    // 잠근 채 씬 이동으로 사라지면 플레이어가 계속 멈춰 있으므로 해제 (정건희 12.11)
+    private void OnDisable()
+    {
+        if (_locked == true)
+        {
+            UnlockPlayer();
+        }
+    }
+
     // 이동 잠금 — PlayerController 비활성화 + 속도/애니메이션 정지
     private void LockPlayer()
     {
