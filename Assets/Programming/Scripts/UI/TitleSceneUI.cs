@@ -28,6 +28,10 @@ public class TitleSceneUI : MonoBehaviour
     [SerializeField] private Button joinCancelButton;
     [SerializeField] private TMP_Text joinMessageText;   // 접속 중, 실패 안내
 
+    private const float DISABLED_TEXT_ALPHA = 0.35f;   // 비활성 버튼 글자 투명도
+    private TMP_Text _resetDataText;
+    private Color _resetDataTextColor = Color.white;   // 활성일 때 원래 글자 색
+
     private void Start()
     {
         // 버튼 콜백 등록
@@ -46,7 +50,12 @@ public class TitleSceneUI : MonoBehaviour
         if (resetDataButton != null)
         {
             resetDataButton.onClick.AddListener(OnResetDataClicked);
-            resetDataButton.interactable = SaveSystem.HasSave;
+            _resetDataText = resetDataButton.GetComponentInChildren<TMP_Text>(true);
+            if (_resetDataText != null)
+            {
+                _resetDataTextColor = _resetDataText.color;
+            }
+            SetResetDataInteractable(SaveSystem.HasSave);
         }
         if (joinConfirmButton != null)
         {
@@ -231,9 +240,31 @@ public class TitleSceneUI : MonoBehaviour
             }
         }
         // 데이터 초기화는 저장이 있을 때만
-        if (resetDataButton != null)
+        SetResetDataInteractable(_bInteractable == true && SaveSystem.HasSave == true);
+    }
+
+    // 데이터 초기화 버튼 활성 여부, 비활성이면 글자를 흐리게 (12.11)
+    private void SetResetDataInteractable(bool _bInteractable)
+    {
+        if (resetDataButton == null)
         {
-            resetDataButton.interactable = _bInteractable == true && SaveSystem.HasSave == true;
+            return;
+        }
+        resetDataButton.interactable = _bInteractable;
+        // 마우스를 올릴 때 글자 색을 바꾸는 효과가 흐린 색을 덮어쓰므로 비활성이면 끔
+        HoverFadeImage hover = resetDataButton.GetComponent<HoverFadeImage>();
+        if (hover != null)
+        {
+            hover.enabled = _bInteractable;
+        }
+        if (_resetDataText != null)
+        {
+            Color color = _resetDataTextColor;
+            if (_bInteractable == false)
+            {
+                color.a = _resetDataTextColor.a * DISABLED_TEXT_ALPHA;
+            }
+            _resetDataText.color = color;
         }
     }
 
@@ -256,10 +287,7 @@ public class TitleSceneUI : MonoBehaviour
     private void OnResetDataConfirmed()
     {
         SaveSystem.DeleteSave();
-        if (resetDataButton != null)
-        {
-            resetDataButton.interactable = SaveSystem.HasSave;
-        }
+        SetResetDataInteractable(SaveSystem.HasSave);
         NetworkPlayerAvatar.ShowNotice("플레이 데이터를 초기화했습니다", 2f);
     }
 
