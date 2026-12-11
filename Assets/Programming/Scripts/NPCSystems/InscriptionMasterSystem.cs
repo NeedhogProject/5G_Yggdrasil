@@ -3,6 +3,7 @@
  * 각인술사 NPC 패널 — 각인하기 / 각인 초기화하기 두 화면.
  *   · 공통: 좌측 방어구 목록 + 하단 에르델 마르 대사바
  *   · 각인하기: 방어구 선택 + 우측 자원 목록 클릭으로 원소 선택 + 자원·골드 소모
+ *     방어구를 여러 개 골라 같은 원소를 한 번에 각인할 수 있고, 자원과 골드는 합산해 소모 (정건희 12.11)
  *   · 초기화하기: 방어구 선택 + 초기화권으로 각인 제거 (확인 버튼)
  * 실제 자원/골드 소모와 각인 처리는 RuneInscriptionSystem 이 담당한다.
  * 각인 슬롯은 부위당 1개.
@@ -100,6 +101,9 @@ public class InscriptionMasterSystem : MonoBehaviour
     private ArmorInstance _selectedArmor = null;
     private InscriptionItemUI _selectedCard = null;
 
+    // 각인하기 화면에서 고른 카드들 (여러 개 선택, 마지막 카드가 _selectedCard)
+    private readonly List<InscriptionItemUI> _listInscribeCard = new List<InscriptionItemUI>();
+
     // 현재 선택된 각인 원소 (기본값 불)
     private RuneElement _selectedElement = RuneElement.Fire;
 
@@ -187,6 +191,7 @@ public class InscriptionMasterSystem : MonoBehaviour
 
         _selectedArmor = null;
         _selectedCard = null;
+        _listInscribeCard.Clear();
         _selectedElement = RuneElement.Fire;
 
         UpdateResourceRows();
@@ -248,6 +253,7 @@ public class InscriptionMasterSystem : MonoBehaviour
         _isOpen = false;
         _selectedArmor = null;
         _selectedCard = null;
+        _listInscribeCard.Clear();
         onBackToMenu = null;
 
         ClearArmorList();
@@ -414,6 +420,25 @@ public class InscriptionMasterSystem : MonoBehaviour
             return;
         }
 
+        // 각인하기 화면은 여러 개 선택 (다시 누르면 선택 해제)
+        if (_mode == ViewMode.Inscribe)
+        {
+            if (_listInscribeCard.Contains(card) == true)
+            {
+                _listInscribeCard.Remove(card);
+                card.SetSelected(false);
+            }
+            else
+            {
+                _listInscribeCard.Add(card);
+                card.SetSelected(true);
+            }
+            _selectedCard = _listInscribeCard.Count > 0 ? _listInscribeCard[_listInscribeCard.Count - 1] : null;
+            _selectedArmor = _selectedCard != null ? _selectedCard.Armor : null;
+            UpdateInscribePreview();
+            return;
+        }
+
         if (_selectedCard != null)
         {
             _selectedCard.SetSelected(false);
@@ -508,7 +533,9 @@ public class InscriptionMasterSystem : MonoBehaviour
         }
         if (inscribeArmorNameText != null)
         {
-            inscribeArmorNameText.text = data.itemName;
+            inscribeArmorNameText.text = _listInscribeCard.Count > 1
+                ? data.itemName + " 외 " + (_listInscribeCard.Count - 1).ToString() + "개"
+                : data.itemName;
         }
         if (inscribeArmorSlotText != null)
         {
@@ -536,13 +563,26 @@ public class InscriptionMasterSystem : MonoBehaviour
             selectedElementNameText.color = RuneInscriptionSystem.GetElementColor(_selectedElement);
         }
 
-        // 자원 보유/필요
+        // 자원 보유/필요 (고른 방어구 전부 합산)
         int resourceCost = 0;
         int goldCost = 0;
-        if (RuneInscriptionSystem.Instance != null)
+        bool notInscribed = true;
+        for (int i = 0; i < _listInscribeCard.Count; i++)
         {
-            resourceCost = RuneInscriptionSystem.Instance.GetResourceCost(data.ArmorSlot);
-            goldCost = RuneInscriptionSystem.Instance.GetGoldCost(data.ArmorSlot);
+            ArmorInstance armor = _listInscribeCard[i].Armor;
+            if (armor == null || armor.ArmorData == null)
+            {
+                continue;
+            }
+            if (RuneInscriptionSystem.Instance != null)
+            {
+                resourceCost += RuneInscriptionSystem.Instance.GetResourceCost(armor.ArmorData.ArmorSlot);
+                goldCost += RuneInscriptionSystem.Instance.GetGoldCost(armor.ArmorData.ArmorSlot);
+            }
+            if (armor.HasRune == true)
+            {
+                notInscribed = false;
+            }
         }
 
         int ownedResource = 0;
@@ -581,8 +621,7 @@ public class InscriptionMasterSystem : MonoBehaviour
             goldBalanceText.text = (gold - goldCost).ToString();
         }
 
-        // 버튼 활성화: 각인 안 됨 + 자원 충분 + 골드 충분
-        bool notInscribed = _selectedArmor.HasRune == false;
+        // 버튼 활성화: 모두 각인 안 됨 + 자원 충분 + 골드 충분
         bool enoughResource = ownedResource >= resourceCost;
         bool enoughGold = gold >= goldCost;
 
@@ -745,6 +784,12 @@ public class InscriptionMasterSystem : MonoBehaviour
             return;
         }
 
+        if (_listInscribeCard.Count > 1)
+        {
+            InscribeSelected();
+            return;
+        }
+
         InscribeResult result = RuneInscriptionSystem.Instance.TryInscribe(_selectedArmor, _selectedElement);
         string elementName = RuneInscriptionSystem.GetElementName(_selectedElement);
         string armorName = _selectedArmor.ArmorData != null ? _selectedArmor.ArmorData.itemName : "방어구";
@@ -801,6 +846,65 @@ public class InscriptionMasterSystem : MonoBehaviour
             SaveSystem.Save();
         }
 
+        UpdateInscribePreview();
+    }
+
+    // 고른 방어구 여러 개에 같은 원소를 한 번에 각인 (합산 비용을 먼저 확인해 일부만 각인되는 일 방지)
+    private void InscribeSelected()
+    {
+        string elementName = RuneInscriptionSystem.GetElementName(_selectedElement);
+        int nResourceCost = 0;
+        int nGoldCost = 0;
+        for (int i = 0; i < _listInscribeCard.Count; i++)
+        {
+            ArmorInstance armor = _listInscribeCard[i].Armor;
+            if (armor == null || armor.ArmorData == null)
+            {
+                continue;
+            }
+            if (armor.HasRune == true)
+            {
+                SetDialogue("이미 각인된 방어구가 섞여 있네. 초기화가 필요하이.");
+                PlaySFX(SFXClip.UIError);
+                return;
+            }
+            nResourceCost += RuneInscriptionSystem.Instance.GetResourceCost(armor.ArmorData.ArmorSlot);
+            nGoldCost += RuneInscriptionSystem.Instance.GetGoldCost(armor.ArmorData.ArmorSlot);
+        }
+
+        InscriptionType type = RuneInscriptionSystem.ToInscriptionType(_selectedElement);
+        int nOwned = ResourceInventory.Instance != null ? ResourceInventory.Instance.GetResourceCount(type) : 0;
+        if (nOwned < nResourceCost)
+        {
+            SetDialogue(elementName + " 자원이 부족하군!");
+            PlaySFX(SFXClip.UIError);
+            return;
+        }
+        if (PlayerStats.Instance == null || PlayerStats.Instance.gold < nGoldCost)
+        {
+            SetDialogue("골드가 부족하군!");
+            PlaySFX(SFXClip.UIError);
+            return;
+        }
+
+        int nSuccess = 0;
+        for (int i = 0; i < _listInscribeCard.Count; i++)
+        {
+            InscriptionItemUI card = _listInscribeCard[i];
+            if (RuneInscriptionSystem.Instance.TryInscribe(card.Armor, _selectedElement) == InscribeResult.Success)
+            {
+                nSuccess++;
+                card.Setup(card.Armor, this);
+                card.SetSelected(true);
+            }
+        }
+
+        SetDialogue("방어구 " + nSuccess.ToString() + "개에 " + elementName + " 각인을 새겼네.");
+        PlaySFX(SFXClip.InscribeApply);
+        UpdateResourceRows();
+
+        // 각인이 적용되었으니 즉시 저장
+        SaveSystem.Save();
         UpdateInscribePreview();
     }
 

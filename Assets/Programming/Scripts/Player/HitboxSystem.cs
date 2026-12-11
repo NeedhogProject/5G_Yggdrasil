@@ -116,7 +116,8 @@ public class HitboxSystem : MonoBehaviour
             hitTargetsPerWave.Clear();
 
             Vector3 center = GetBoxCenter(reach);
-            Vector3 halfExtents = new Vector3(width * 0.5f, 0.5f, reach * 0.5f);
+            // 상자 높이를 높이 제한과 맞춤 (단차가 1m 를 넘으면 상자에 안 걸리던 문제, 정건희 12.11)
+            Vector3 halfExtents = new Vector3(width * 0.5f, daggerMaxHeight, reach * 0.5f);
 
             Collider[] hits = Physics.OverlapBox(
                 center, halfExtents, transform.rotation, enemyLayer);
@@ -220,7 +221,7 @@ public class HitboxSystem : MonoBehaviour
     private void AttackSpear(float reach, float width, System.Action<GameObject, int> onHit)
     {
         Vector3 center = GetBoxCenter(reach);
-        Vector3 halfExtents = new Vector3(width * 0.5f, 0.5f, reach * 0.5f);
+        Vector3 halfExtents = new Vector3(width * 0.5f, spearMaxHeight, reach * 0.5f);
 
         Collider[] hits = Physics.OverlapBox(
             center, halfExtents, transform.rotation, enemyLayer);
@@ -261,7 +262,7 @@ public class HitboxSystem : MonoBehaviour
     /// 공격 판정 박스의 중심점 계산
     /// </summary>
     private Vector3 GetBoxCenter(float reach) =>
-        transform.position + transform.forward * (reach * 0.5f) + Vector3.up * 0.5f;
+        transform.position + transform.forward * (reach * 0.5f);
 
     // ─────────────────────── 에디터 검증 ───────────────────────
 
@@ -321,16 +322,16 @@ public class HitboxSystem : MonoBehaviour
     private void DrawBoxGizmo(float reach, float width, Color color)
     {
         Gizmos.color = color;
+        float maxHeight = previewWeapon.WeaponType == WeaponType.Dagger ? daggerMaxHeight : spearMaxHeight;
         Vector3 center = GetBoxCenter(reach);
         Matrix4x4 old = Gizmos.matrix;
         Gizmos.matrix = Matrix4x4.TRS(center, transform.rotation, Vector3.one);
-        Gizmos.DrawCube(Vector3.zero, new Vector3(width, 1f, reach));
+        Gizmos.DrawCube(Vector3.zero, new Vector3(width, maxHeight * 2f, reach));
                Gizmos.matrix = old;
 
         // 높이 제한 표시
         Gizmos.color = new Color(1f, 0f, 0f, 0.2f);
         Vector3 playerPos = transform.position;
-        float maxHeight = previewWeapon.WeaponType == WeaponType.Dagger ? daggerMaxHeight : spearMaxHeight;
         
         // 상단 평면
         Gizmos.DrawWireCube(

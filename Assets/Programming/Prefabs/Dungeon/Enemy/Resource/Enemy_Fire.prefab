@@ -377,7 +377,7 @@ CapsuleCollider:
   m_Radius: 0.5
   m_Height: 2
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0, z: -0.24}
 --- !u!54 &3454768345940401874
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -610,6 +610,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackAnimator
   attackParameterName: IsAttacking
+  attackStateName: Attack
 --- !u!1 &2871026657028787869
 GameObject:
   m_ObjectHideFlags: 0
@@ -1396,6 +1397,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthBarBillboard
   keepOriginalSize: 1
+  aboveModelMargin: 0.5
 --- !u!1 &7907326608399859921
 GameObject:
   m_ObjectHideFlags: 0

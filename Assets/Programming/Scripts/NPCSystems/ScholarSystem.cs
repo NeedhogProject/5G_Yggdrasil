@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
@@ -7,7 +8,8 @@ using TMPro;
 /// <summary>
 /// 학자 NPC 패널.
 /// 미감정 유물을 달란을 소모해 감정한 뒤 능력치를 공개한다.
-/// 인벤토리를 같이 열고, 인벤토리의 유물을 우클릭해 하나씩 골라 감정한다.
+/// 인벤토리를 같이 열고, 인벤토리의 유물을 우클릭해 골라 감정한다.
+/// 미감정 유물은 여러 개를 골라 한 번에 감정할 수 있고 비용은 개수만큼 합산한다 (정건희 12.11).
 /// </summary>
 public class ScholarSystem : MonoBehaviour
 {
@@ -45,7 +47,7 @@ public class ScholarSystem : MonoBehaviour
 
     public static ScholarSystem Instance { get; private set; }
 
-    private RelicInstance selectedRelic;
+    private readonly List<RelicInstance> listSelectedRelic = new List<RelicInstance>();   // 감정창에 올린 유물들
     private bool      isOpen = false;
 
     /// <summary>감정창이 열려 있는지 — InventorySlot 우클릭 분기에서 참조</summary>
@@ -138,7 +140,7 @@ public class ScholarSystem : MonoBehaviour
         isOpen = false;
 
         UnmarkSlot();
-        selectedRelic = null;
+        listSelectedRelic.Clear();
         onBackToMenu = null;
         SetRelicIcon(null);
 
@@ -154,24 +156,33 @@ public class ScholarSystem : MonoBehaviour
         if (relic == null)
         {
             dialogueText.text = "유물만 감정할 수 있습니다.";
-            SetRelicIcon(null);
             return;
         }
 
         // 이미 감정창에 올린 유물을 다시 우클릭하면 감정창에서 뺌 (12.09)
-        if (relic == selectedRelic)
+        if (listSelectedRelic.Contains(relic) == true)
         {
-            ClearSelectedRelic();
-            dialogueText.text = "유물을 감정창에서 내렸어요. 다른 유물을 우클릭해 보여주세요.";
+            listSelectedRelic.Remove(relic);
+            UnmarkSlot(relic);
             AudioManager.Instance?.PlaySFX(SFXClip.ItemPlace);
+            if (listSelectedRelic.Count == 0)
+            {
+                ClearSelectedRelic();
+                dialogueText.text = "유물을 감정창에서 내렸어요. 다른 유물을 우클릭해 보여주세요.";
+                return;
+            }
+            UpdateIdentificationUI();
             return;
         }
 
-        UnmarkSlot();
-        selectedRelic = relic;
+        // 감정된 유물은 정보 보기용이라 혼자 올리고, 미감정 유물을 올릴 때는 감정된 유물을 내림
+        bool bViewingIdentified = listSelectedRelic.Count > 0 && listSelectedRelic[0].IsIdentified == true;
+        if (relic.IsIdentified == true || bViewingIdentified == true)
+        {
+            ClearSelectedRelic();
+        }
 
-        // 선택한 유물의 이미지 표시
-        SetRelicIcon(relic.RelicData != null ? relic.RelicData.itemIcon : null);
+        listSelectedRelic.Add(relic);
 
         // 인벤토리 칸을 어둡게 해 감정창에 올라간 유물임을 표시 (12.09)
         MarkSlot(relic);
@@ -181,7 +192,7 @@ public class ScholarSystem : MonoBehaviour
         UpdateIdentificationUI();
     }
 
-    private InventorySlot _markedSlot = null;   // 감정창에 올라간 유물의 인벤토리 칸
+    private readonly List<InventorySlot> listMarkedSlot = new List<InventorySlot>();   // 감정창에 올라간 유물의 인벤토리 칸
 
     // 감정창에 올린 유물 칸 어둡게
     private void MarkSlot(RelicInstance _relic)
@@ -196,27 +207,47 @@ public class ScholarSystem : MonoBehaviour
             if (slot != null && slot.IsOwner == true && slot.CurrentInstance == _relic)
             {
                 slot.SetSaleMarked(true);
-                _markedSlot = slot;
+                listMarkedSlot.Add(slot);
                 return;
             }
         }
     }
 
-    // 어둡게 한 칸 되돌리기
+    // 유물 하나의 칸 되돌리기
+    private void UnmarkSlot(RelicInstance _relic)
+    {
+        for (int i = listMarkedSlot.Count - 1; i >= 0; i--)
+        {
+            if (listMarkedSlot[i] != null && listMarkedSlot[i].CurrentInstance != _relic)
+            {
+                continue;
+            }
+            if (listMarkedSlot[i] != null)
+            {
+                listMarkedSlot[i].SetSaleMarked(false);
+            }
+            listMarkedSlot.RemoveAt(i);
+        }
+    }
+
+    // 어둡게 한 칸 모두 되돌리기
     private void UnmarkSlot()
     {
-        if (_markedSlot != null)
+        for (int i = 0; i < listMarkedSlot.Count; i++)
         {
-            _markedSlot.SetSaleMarked(false);
+            if (listMarkedSlot[i] != null)
+            {
+                listMarkedSlot[i].SetSaleMarked(false);
+            }
         }
-        _markedSlot = null;
+        listMarkedSlot.Clear();
     }
 
     // 감정창 비우기 (처음 연 상태로, 12.09)
     private void ClearSelectedRelic()
     {
         UnmarkSlot();
-        selectedRelic = null;
+        listSelectedRelic.Clear();
         SetRelicIcon(null);
         relicInfoText.text = "";
         if (_detailBox != null)
@@ -248,32 +279,52 @@ public class ScholarSystem : MonoBehaviour
 
     private void UpdateIdentificationUI()
     {
-        if (selectedRelic == null)
+        if (listSelectedRelic.Count == 0)
         {
             return;
         }
 
         EnsureDetailBox();
 
-        if (selectedRelic.IsIdentified == true)
+        // 마지막으로 올린 유물의 이미지 표시
+        RelicInstance last = listSelectedRelic[listSelectedRelic.Count - 1];
+        SetRelicIcon(last.RelicData != null ? last.RelicData.itemIcon : null);
+
+        if (listSelectedRelic.Count == 1 && last.IsIdentified == true)
         {
             // 이름만 크게, 효과와 설명은 아래 상세 상자에 (툴팁과 같은 방식, 12.09)
-            RelicData data = selectedRelic.RelicData;
+            RelicData data = last.RelicData;
             Color rarityColor = UIItemTooltip.GetRarityColor(data.rarity);
             relicInfoText.text             = data.itemName;
             relicInfoText.color            = rarityColor;
             SetDetail(BuildDetailText(data), rarityColor);
             identifyCostText.text          = "이미 감정된 유물입니다.";
             identifyButton.interactable    = false;
+            return;
         }
-        else
+
+        // 여러 개를 한 번에 감정한 직후에는 감정 결과 이름 목록
+        if (last.IsIdentified == true)
         {
-            relicInfoText.text             = "미감정 유물";
+            string sNames = "";
+            for (int i = 0; i < listSelectedRelic.Count; i++)
+            {
+                sNames += (i > 0 ? "\n" : "") + listSelectedRelic[i].RelicData.itemName;
+            }
+            relicInfoText.text             = "감정한 유물 " + listSelectedRelic.Count + "개";
             relicInfoText.color            = Color.white;
-            SetDetail("감정하면 효과와 설명을 알 수 있습니다.", Color.gray);
-            identifyCostText.text          = $"감정 비용: {identifyCost} 달란";
-            identifyButton.interactable    = PlayerStats.Instance.gold >= identifyCost;
+            SetDetail(sNames, Color.gray);
+            identifyCostText.text          = "이미 감정된 유물입니다.";
+            identifyButton.interactable    = false;
+            return;
         }
+
+        int nCost = identifyCost * listSelectedRelic.Count;
+        relicInfoText.text             = listSelectedRelic.Count == 1 ? "미감정 유물" : "미감정 유물 " + listSelectedRelic.Count + "개";
+        relicInfoText.color            = Color.white;
+        SetDetail("감정하면 효과와 설명을 알 수 있습니다.", Color.gray);
+        identifyCostText.text          = $"감정 비용: {nCost} 달란";
+        identifyButton.interactable    = PlayerStats.Instance.gold >= nCost;
     }
 
     // 상세 정보 글: 효과, 판매가, 설명 (12.09)
@@ -394,30 +445,43 @@ public class ScholarSystem : MonoBehaviour
 
     private void OnIdentifyClicked()
     {
-        if (selectedRelic == null)
+        if (listSelectedRelic.Count == 0)
         {
             dialogueText.text = "먼저 감정할 유물을 선택해주세요.";
             return;
         }
 
-        if (selectedRelic.IsIdentified == true)
+        if (listSelectedRelic[0].IsIdentified == true)
         {
             dialogueText.text = "이미 감정된 유물입니다.";
             return;
         }
 
-        if (PlayerStats.Instance.gold < identifyCost)
+        // 고른 유물 수만큼 비용 합산
+        int nCost = identifyCost * listSelectedRelic.Count;
+        if (PlayerStats.Instance.gold < nCost)
         {
             dialogueText.text = "달란이 부족합니다!";
             AudioManager.Instance?.PlaySFX(SFXClip.UIError);
             return;
         }
 
-        PlayerStats.Instance.gold -= identifyCost;
+        PlayerStats.Instance.gold -= nCost;
 
-        selectedRelic.Identify();
+        for (int i = 0; i < listSelectedRelic.Count; i++)
+        {
+            listSelectedRelic[i].Identify();
+        }
 
-        dialogueText.text = $"감정 완료! 이건 {selectedRelic.RelicData.itemName}이군요!\n{selectedRelic.RelicData.relicEffect}";
+        if (listSelectedRelic.Count == 1)
+        {
+            RelicData data = listSelectedRelic[0].RelicData;
+            dialogueText.text = $"감정 완료! 이건 {data.itemName}이군요!\n{data.relicEffect}";
+        }
+        else
+        {
+            dialogueText.text = $"감정 완료! 유물 {listSelectedRelic.Count}개를 감정했어요.";
+        }
 
         UpdateIdentificationUI();
 

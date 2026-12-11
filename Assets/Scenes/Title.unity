@@ -7660,7 +7660,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC801\uC6A9\n"
+  m_text: "\uAC8C\uC784\uC73C\uB85C\n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1797133b213f0124aa9172cf5f8f031e, type: 2}
   m_sharedMaterial: {fileID: -3018202140366091548, guid: 1797133b213f0124aa9172cf5f8f031e, type: 2}
@@ -26951,10 +26951,10 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1380888556}
   - {fileID: 1128651050}
   - {fileID: 970625858}
   - {fileID: 1912285498}
-  - {fileID: 1380888556}
   - {fileID: 2065879585}
   - {fileID: 843271063}
   - {fileID: 983973542}
@@ -27018,7 +27018,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeySettingUI
   audioPanel: {fileID: 928467003}
-  audioSettingUI: {fileID: 0}
+  audioSettingUI: {fileID: 843271066}
   keyPanel: {fileID: 2065879584}
   keySlots:
   - actionName: Sprint
@@ -27047,7 +27047,7 @@ MonoBehaviour:
     changeButton: {fileID: 737582345}
   applyButton: {fileID: 1128651051}
   resetButton: {fileID: 308091172}
-  closeButton: {fileID: 970625859}
+  titleButton: {fileID: 970625859}
   popupRoot: {fileID: 575199422}
 --- !u!1001 &575536409
 PrefabInstance:
@@ -36779,7 +36779,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uAC8C\uC784 \uB098\uAC00\uAE30\n"
+  m_text: "\uAC8C\uC784 \uC885\uB8CC\n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1797133b213f0124aa9172cf5f8f031e, type: 2}
   m_sharedMaterial: {fileID: -3018202140366091548, guid: 1797133b213f0124aa9172cf5f8f031e, type: 2}
@@ -46180,7 +46180,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -135, y: -250}
+  m_AnchoredPosition: {x: 125, y: -250}
   m_SizeDelta: {x: 230, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &970625859
@@ -53711,7 +53711,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -400, y: -250}
+  m_AnchoredPosition: {x: -135, y: -250}
   m_SizeDelta: {x: 230, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1128651051
@@ -65194,7 +65194,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TitleVideoBackground
   loopFadeTime: 0.6
   brightness: 1
+  introSeconds: 5
+  uiFadeInTime: 1.2
+  uiRoot: {fileID: 0}
+  titleSceneName: Title
   skipButtonSprite: {fileID: 21300000, guid: 32fe3f5c5b467ce4fadf729620ae43e5, type: 3}
+  skipButtonText: "\uAC74\uB108\uB6F0\uAE30"
 --- !u!328 &1377487331
 VideoPlayer:
   m_ObjectHideFlags: 0
@@ -65445,7 +65450,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 385, y: -250}
+  m_AnchoredPosition: {x: -400, y: -250}
   m_SizeDelta: {x: 230, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1380888557
@@ -67152,7 +67157,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uB098\uAC00\uAE30\n"
+  m_text: "\uD0C0\uC774\uD2C0\uB85C\n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 1797133b213f0124aa9172cf5f8f031e, type: 2}
   m_sharedMaterial: {fileID: -3018202140366091548, guid: 1797133b213f0124aa9172cf5f8f031e, type: 2}
@@ -96261,7 +96266,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 125, y: -250}
+  m_AnchoredPosition: {x: 385, y: -250}
   m_SizeDelta: {x: 230, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1912285499

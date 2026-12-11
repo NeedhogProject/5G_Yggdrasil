@@ -167,6 +167,9 @@ public class DroppedItem : MonoBehaviour
         _nInRangeCount += _bInRange == true ? 1 : -1;
     }
 
+    private const string FULL_NOTICE_TEXT = "인벤토리에 공간이 없습니다";   // 공간 부족 토스트 (정건희 12.11)
+    private const float FULL_NOTICE_TIME = 1.5f;
+
     private void TryPickup()
     {
         if (_itemInstance == null)
@@ -218,6 +221,7 @@ public class DroppedItem : MonoBehaviour
 
             _itemInstance.RemoveStack(nTotal - nLeft);
             Debug.LogWarning($"[DroppedItem] 인벤토리 가득 참 — {nLeft}개 남음");
+            NetworkPlayerAvatar.ShowNotice(FULL_NOTICE_TEXT, FULL_NOTICE_TIME);
             return;
         }
 
@@ -234,6 +238,7 @@ public class DroppedItem : MonoBehaviour
         else
         {
             Debug.LogWarning("[DroppedItem] 인벤토리 가득 참");
+            NetworkPlayerAvatar.ShowNotice(FULL_NOTICE_TEXT, FULL_NOTICE_TIME);
         }
     }
 

@@ -156,6 +156,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthBarBillboard
   keepOriginalSize: 1
+  aboveModelMargin: 0.5
 --- !u!1 &6057978553277291238
 GameObject:
   m_ObjectHideFlags: 0
@@ -346,10 +347,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5
+  m_Radius: 1.33
   m_Height: 2
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0, z: -0.35}
 --- !u!54 &4562743193388279110
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -564,6 +565,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackAnimator
   attackParameterName: IsAttacking
+  attackStateName: Attack
 --- !u!1 &7210976217099685968
 GameObject:
   m_ObjectHideFlags: 0
