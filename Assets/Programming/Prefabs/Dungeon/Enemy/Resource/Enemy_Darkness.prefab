@@ -531,7 +531,7 @@ CapsuleCollider:
   m_Radius: 0.5
   m_Height: 2
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0, z: -0.41}
 --- !u!54 &954624482084120328
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -596,11 +596,7 @@ MonoBehaviour:
   maxHealth: 60
   attackPower: 8
   moveSpeed: 4
-  attackRange: 1.5
   defense: 0
-  goldDropChance: 1
-  goldMin: 200
-  goldMax: 400
   deathVFX: {fileID: 0}
   destroyDelay: 1.6
   hpBarObject: {fileID: 4692913881660078295}
@@ -618,11 +614,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b08c4a9f5dc9684ab45f36feed223fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
-  detectionRange: 10
-  loseTargetRange: 13
-  patrolRadius: 7
-  patrolWaitTime: 1
-  attackCooldown: 1.5
 --- !u!114 &3730560237680407195
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -635,9 +626,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b32af1648e9c46d49b41fd274978f91e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResourceDropEnemy
-  dropResourceData: {fileID: 11400000, guid: 16e878a1d89cc0f43a5183ac9a5b1bcc, type: 2}
-  minDrop: 1
-  maxDrop: 2
   droppedItemPrefab: {fileID: 9050273253143957091, guid: 990821102621e1145b36c049befa6795, type: 3}
   dropSpreadRadius: 0.6
   dropHeightOffset: 0.2
@@ -746,6 +734,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NetworkEnemy
   _Health: 0
   _MaxHealth: 0
+  _State: 0
 --- !u!114 &4506524488639964428
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -759,6 +748,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackAnimator
   attackParameterName: IsAttacking
+  attackStateName: Attack
 --- !u!1 &919132149155446097
 GameObject:
   m_ObjectHideFlags: 0
@@ -1359,6 +1349,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f3630e5d675805439eb9913488575f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HealthBarBillboard
+  keepOriginalSize: 1
+  aboveModelMargin: 0.5
 --- !u!1 &5898838347770427602
 GameObject:
   m_ObjectHideFlags: 0
