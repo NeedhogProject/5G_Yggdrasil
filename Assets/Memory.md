@@ -351,6 +351,7 @@
 - 미확인: 2인 플레이(열쇠 UI 동기화 표시, 토스트), 몬스터 반지름 변경 후 실제 전투 느낌
 - 집에서 나온 뒤 끼임 (추가 수정): 나가는 문(Plane.001 (1)) 도착 지점이 문 그림 자체(-18.33, 1.38, -0.12)라 집 전체 벽 콜라이더(HOUSE_1_q/AutoCollider/Cube, x -28.47 ~ -18.27) 안에 떨어짐. 물리 밀어내기 방향에 따라 밖으로 나가거나 벽 안 공중에 걸렸고, 걸리면 NavMesh 가 2m 밖이라 이동 경로가 안 만들어짐. Town 씬에 HouseExitPoint(-16.89, 0.06, -0.18, 집 밖 NavMesh 위) 추가하고 나가는 문 targetPoint 연결 (씬 저장). 에디터에서 들어가기와 나가기 5회 반복, 매번 NavMesh 위, 콜라이더 겹침 없음, 이동 경로 생성 확인
   - 참고: 도착 지점은 들어가는 문(TownDoor) 트리거 범위 안이라 나오자마자 E 를 누르면 다시 들어감 (기존 도착 지점도 같았음)
+- 각인술사에서 장착 중인 방어구도 각인, 초기화 가능: InscriptionMasterSystem.RefreshArmorList 에 장착 방어구 4부위 추가 (세트 효과 재계산은 RuneInscriptionSystem 이 이미 처리). 에디터 확인: 장착 투구와 장화 불 일괄 각인 시 자원 10, 골드 4600 차감, 불 세트 0개에서 2개(Tier2), 투구 초기화 후 1개(None)
 
 ### 2026-12-09 (정건희) 보스 Floor_3 적용, 보스 구역 카메라, 어둠 4세트 부활 연출 (Programming/GamePlay 브랜치, Claude 작업)
 - Floor_3 보스 배치 (정건희 직접, 413d64b 와 이번 커밋): 보스와 LeftZone, MiddleZone, RightZone 구역(크기 키움), 오른쪽 머리 tongue.004 아래 Mouth 를 trMouth 로 연결 (왼쪽과 같은 로컬 위치). Player 프리팹 PlayerDeathDissolve 부착과 MT_Dissolve_Nomarl 연결
