@@ -5,6 +5,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class KeySettingUI : MonoBehaviour
@@ -29,9 +30,10 @@ public class KeySettingUI : MonoBehaviour
     [SerializeField] private SettingUI audioSettingUI;
     [SerializeField] private GameObject keyPanel;
     [SerializeField] private KeySlot[] keySlots;
-    [SerializeField] private Button applyButton;
+    [SerializeField] private Button applyButton;   // 게임으로 (적용 후 닫기)
     [SerializeField] private Button resetButton;
-    [SerializeField] private Button closeButton;
+    [FormerlySerializedAs("closeButton")]
+    [SerializeField] private Button titleButton;   // 타이틀로 (12.11 나가기에서 변경)
     [SerializeField] private GameObject popupRoot;  // 설정창 전체, 비면 자기 자신을 끈다
 
 
@@ -40,8 +42,6 @@ public class KeySettingUI : MonoBehaviour
 
     // 지금 다시 설정 중인 줄
     private KeySlot rebindingSlot;
-    // 이번에 열린 동안 적용 버튼을 눌렀는지
-    private bool _changesApplied = false;
 
     private void Start()
     {
@@ -60,15 +60,15 @@ public class KeySettingUI : MonoBehaviour
 
         if (applyButton != null)
         {
-            applyButton.onClick.AddListener(Apply);
+            applyButton.onClick.AddListener(Close);
         }
         if (resetButton != null)
         {
             resetButton.onClick.AddListener(ResetCurrent);
         }
-        if (closeButton != null)
+        if (titleButton != null)
         {
-            closeButton.onClick.AddListener(Close);
+            titleButton.onClick.AddListener(GoToTitle);
         }
 
         RefreshUI();
@@ -124,8 +124,6 @@ public class KeySettingUI : MonoBehaviour
         {
             audioSettingUI.ApplyAudio();
         }
-
-        _changesApplied = true;
     }
 
     // 키를 기본값으로 되돌림 (다른 스크립트에서도 호출)
@@ -156,26 +154,9 @@ public class KeySettingUI : MonoBehaviour
         }
     }
 
-    // 팝업 닫기 (닫기 버튼)
+    // 팝업 닫기 (게임으로 버튼, 변경 내용은 꺼질 때 OnDisable 에서 적용)
     private void Close()
     {
-        CancelPendingRebind();
-
-        // 적용 안 하고 닫으면 열 때 상태로 되돌림
-        if (_changesApplied == false)
-        {
-            if (KeyBindingManager.Instance != null)
-            {
-                KeyBindingManager.Instance.RestoreSnapshot();
-                RefreshUI();
-            }
-
-            if (audioSettingUI != null)
-            {
-                audioSettingUI.RestoreAudioSnapshot();
-            }
-        }
-
         if (popupRoot != null)
         {
             popupRoot.SetActive(false);
@@ -236,19 +217,32 @@ public class KeySettingUI : MonoBehaviour
         }
     }
 
-    // 열릴 때 현재 값 기억 (적용 안 하고 닫으면 되돌리기용)
+    // 타이틀에서는 돌아갈 게임이 없어 타이틀로 버튼을 끔
     private void OnEnable()
     {
-        _changesApplied = false;
-
-        if (KeyBindingManager.Instance != null)
+        if (titleButton != null)
         {
-            KeyBindingManager.Instance.TakeSnapshot();
+            titleButton.interactable = GameManager.Instance != null
+                && GameManager.Instance.CurrentState != GameManager.GameState.Title;
         }
+    }
 
-        if (audioSettingUI != null)
+    // 어떤 방법으로 닫든(게임으로, ESC) 변경 내용 자동 적용 (정건희 12.11)
+    private void OnDisable()
+    {
+        CancelPendingRebind();
+        Apply();
+    }
+
+    // 타이틀로 버튼 (나가기 저장과 멀티 방 나가기는 GoToTitle 이 처리)
+    private void GoToTitle()
+    {
+        if (GameManager.Instance == null)
         {
-            audioSettingUI.TakeAudioSnapshot();
+            return;
         }
+        Time.timeScale = 1f;
+        Close();
+        GameManager.Instance.GoToTitle();
     }
 }

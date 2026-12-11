@@ -140,50 +140,12 @@ public class SettingUI : MonoBehaviour
 
     // 여기부터 오디오 저장 및 복원 기능
 
-    // 스냅샷 보관용 변수 (설정창 열 때 찍어둔 볼륨)
-    private float _snapMaster = 1f;
-    private float _snapBGM = 1f;
-    private float _snapSFX = 1f;
-
-    // 사진 찍기 — 설정창 열릴 때 현재 볼륨을 기억해둠
-    public void TakeAudioSnapshot()
-    {
-        _snapMaster = AudioListener.volume;
-
-        if (AudioManager.Instance != null)
-        {
-            _snapBGM = AudioManager.Instance.BGMVolume;
-            _snapSFX = AudioManager.Instance.SFXVolume;
-        }
-    }
-
     // 진짜 저장 — 확인 버튼 누를 때
     public void ApplyAudio()
     {
         if (AudioManager.Instance != null)
         {
             AudioManager.Instance.SaveSettings();
-        }
-    }
-
-    // 되돌리기 — 확인 안 누르고 나갈 때, 찍어둔 사진으로 복원
-    public void RestoreAudioSnapshot()
-    {
-        Debug.Log("[ResetAudio] 초기화 버튼 눌림!");
-
-        if (masterSlider != null)
-        {
-            masterSlider.value = 1f;
-        }
-
-        if (bgmSlider != null)
-        {
-            bgmSlider.value = 1f;
-        }
-
-        if (sfxSlider != null)
-        {
-            sfxSlider.value = 1f;
         }
     }
 
