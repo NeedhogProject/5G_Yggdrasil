@@ -341,6 +341,21 @@ public class InscriptionMasterSystem : MonoBehaviour
             }
         }
 
+        // 장착 중인 방어구도 각인과 초기화 대상에 포함 (인벤토리에 없으므로 따로 추가, 정건희 12.11)
+        PlayerEquipment equipment = PlayerController.Instance != null ? PlayerController.Instance.GetComponent<PlayerEquipment>() : null;
+        if (equipment != null)
+        {
+            ArmorSlot[] arrSlot = { ArmorSlot.Helmet, ArmorSlot.Chest, ArmorSlot.Legs, ArmorSlot.Boots };
+            for (int i = 0; i < arrSlot.Length; i++)
+            {
+                ArmorInstance equipped = equipment.GetArmor(arrSlot[i]);
+                if (equipped != null && armors.Contains(equipped) == false)
+                {
+                    armors.Add(equipped);
+                }
+            }
+        }
+
         armors.Sort(CompareArmor);
 
         for (int i = 0; i < armors.Count; i++)
