@@ -74,8 +74,6 @@ public class InscriptionItemUI : MonoBehaviour, IPointerClickHandler
             text.color = new Color(0.86f, 0.70f, 0.38f, 1f);
             text.alignment = TextAlignmentOptions.TopRight;
             text.raycastTarget = false;
-            text.outlineWidth = 0.25f;
-            text.outlineColor = new Color32(0, 0, 0, 255);
             RectTransform trMark = text.rectTransform;
             trMark.anchorMin = Vector2.one;
             trMark.anchorMax = Vector2.one;
