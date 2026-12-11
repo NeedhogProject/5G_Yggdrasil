@@ -353,6 +353,7 @@
   - 참고: 도착 지점은 들어가는 문(TownDoor) 트리거 범위 안이라 나오자마자 E 를 누르면 다시 들어감 (기존 도착 지점도 같았음)
 - 각인술사에서 장착 중인 방어구도 각인, 초기화 가능: InscriptionMasterSystem.RefreshArmorList 에 장착 방어구 4부위 추가 (세트 효과 재계산은 RuneInscriptionSystem 이 이미 처리). 에디터 확인: 장착 투구와 장화 불 일괄 각인 시 자원 10, 골드 4600 차감, 불 세트 0개에서 2개(Tier2), 투구 초기화 후 1개(None)
 - 장착 표시: 대장장이 무기 카드(BlacksmithItemUI)와 각인술사 방어구 카드(InscriptionItemUI) 아이콘 우측 상단에 장착 중이면 E 표시 (어두운 16px 바탕 위 금색 E, 코드에서 생성, 카드 Setup 때마다 켜고 끔). 무기는 PlayerEquipment.EquippedWeapon 비교, 방어구는 ArmorInstance.IsEquipped. TMP outlineWidth 는 글자 준비 전에 예외가 나서 쓰지 않음. 에디터에서 장착 단검과 장착 방어구 4개만 E, 미장착 장검과 갑옷은 표시 없음, 카드 재설정 후에도 유지 확인
+- 타이틀 데이터 초기화 (11.27 '진행 초기화 기능 없음' 결정을 변경): 버튼 순서 싱글 플레이, 멀티 플레이, 데이터 초기화, 설정, 종료 (y 40, -52, -144, -236, -328). 확인창에서 '예'면 SaveSystem.DeleteSave 로 저장 파일만 삭제, 키와 소리 설정(PlayerPrefs)은 유지, 저장이 없으면 버튼 비활성, 완료 안내 토스트. Title 씬에 마을 ConfirmDialog 를 복사해 둠 (가운데 고정 820x310). 에디터 확인: 아니오면 저장 유지, 예면 삭제와 버튼 비활성, 그 뒤 싱글 플레이가 새 캐릭터(1000 달란, 기본 장검)로 시작. 비활성 버튼은 모양 차이가 거의 없음
 
 ### 2026-12-09 (정건희) 보스 Floor_3 적용, 보스 구역 카메라, 어둠 4세트 부활 연출 (Programming/GamePlay 브랜치, Claude 작업)
 - Floor_3 보스 배치 (정건희 직접, 413d64b 와 이번 커밋): 보스와 LeftZone, MiddleZone, RightZone 구역(크기 키움), 오른쪽 머리 tongue.004 아래 Mouth 를 trMouth 로 연결 (왼쪽과 같은 로컬 위치). Player 프리팹 PlayerDeathDissolve 부착과 MT_Dissolve_Nomarl 연결
