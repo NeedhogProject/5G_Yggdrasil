@@ -19,7 +19,7 @@ public class InscriptionItemUI : MonoBehaviour, IPointerClickHandler
 
     private InscriptionMasterSystem _master;
     private ArmorInstance _armor;
-    private TMP_Text _equipMark;   // 장착 표시 E
+    private GameObject _equipMark;   // 장착 표시 E
 
     // 방어구 카드 초기화
     public void Setup(ArmorInstance armor, InscriptionMasterSystem master)
@@ -61,28 +61,40 @@ public class InscriptionItemUI : MonoBehaviour, IPointerClickHandler
             {
                 return;
             }
+            // 양피지 바탕에서도 보이도록 어두운 작은 바탕 위에 금색 E
             GameObject objMark = new GameObject("EquipMark", typeof(RectTransform));
             objMark.transform.SetParent(itemIcon.transform, false);
-            TextMeshProUGUI text = objMark.AddComponent<TextMeshProUGUI>();
+            Image imgBack = objMark.AddComponent<Image>();
+            imgBack.color = new Color(0.07f, 0.06f, 0.05f, 0.9f);
+            imgBack.raycastTarget = false;
+            RectTransform trMark = imgBack.rectTransform;
+            trMark.anchorMin = Vector2.one;
+            trMark.anchorMax = Vector2.one;
+            trMark.pivot = new Vector2(0.5f, 0.5f);
+            trMark.anchoredPosition = Vector2.zero;
+            trMark.sizeDelta = new Vector2(16f, 16f);
+
+            GameObject objText = new GameObject("Text", typeof(RectTransform));
+            objText.transform.SetParent(objMark.transform, false);
+            TextMeshProUGUI text = objText.AddComponent<TextMeshProUGUI>();
             if (armorNameText != null)
             {
                 text.font = armorNameText.font;
             }
             text.text = "E";
-            text.fontSize = 22f;
+            text.fontSize = 13f;
             text.fontStyle = FontStyles.Bold;
             text.color = new Color(0.86f, 0.70f, 0.38f, 1f);
-            text.alignment = TextAlignmentOptions.TopRight;
+            text.alignment = TextAlignmentOptions.Center;
             text.raycastTarget = false;
-            RectTransform trMark = text.rectTransform;
-            trMark.anchorMin = Vector2.one;
-            trMark.anchorMax = Vector2.one;
-            trMark.pivot = Vector2.one;
-            trMark.anchoredPosition = new Vector2(-2f, -2f);
-            trMark.sizeDelta = new Vector2(26f, 26f);
-            _equipMark = text;
+            RectTransform trText = text.rectTransform;
+            trText.anchorMin = Vector2.zero;
+            trText.anchorMax = Vector2.one;
+            trText.offsetMin = Vector2.zero;
+            trText.offsetMax = Vector2.zero;
+            _equipMark = objMark;
         }
-        _equipMark.gameObject.SetActive(_bEquipped);
+        _equipMark.SetActive(_bEquipped);
     }
 
     // 현재 각인 상태를 문자열로 만든다. (부위당 1개)
