@@ -601,7 +601,7 @@ public class InventorySlot : MonoBehaviour,
             source = ownerSlot;
         }
 
-        ConsumableData consumable = source.currentItem as ConsumableData;
+        ConsumableInstance consumable = source.CurrentInstance as ConsumableInstance;
         if (consumable == null)
         {
             // 소모품이 아니면 퀵슬롯에 등록할 수 없음

@@ -456,7 +456,7 @@ CapsuleCollider:
   m_Radius: 0.85
   m_Height: 2
   m_Direction: 1
-  m_Center: {x: 0, y: -0.06, z: 0}
+  m_Center: {x: 0, y: -0.06, z: -0.1}
 --- !u!54 &8216381721400634159
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -671,6 +671,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAttackAnimator
   attackParameterName: IsAttacking
+  attackStateName: Attack
 --- !u!1001 &4112759072459533016
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -739,6 +740,10 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: 68198a9d3e94ab347a1b8491384d277d, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 7cbbdde4eafad1f4097d4de7ade13b91, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

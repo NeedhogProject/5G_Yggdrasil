@@ -698,6 +698,9 @@ public class GameManager : MonoBehaviour
     // 자기 자신을 파괴해 인벤토리/플레이어가 사라진다. 즉시 파괴(DestroyImmediate)가 필수
     private void DestroyPersistentPlayerObjects()
     {
+        // 퀵슬롯 보관 소모품은 static 이라 따로 비움 (12.11)
+        QuickSlotSystem.ClearAll();
+
         if (PlayerController.Instance != null)
         {
             DestroyImmediate(PlayerController.Instance.gameObject);

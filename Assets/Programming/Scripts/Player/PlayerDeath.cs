@@ -289,6 +289,9 @@ public class PlayerDeath : MonoBehaviour
             Debug.Log("[PlayerDeath] 자원 전체 삭제");
         }
 
+        // 퀵슬롯에 보관 중인 소모품도 잃음 (12.11)
+        QuickSlotSystem.ClearAll();
+
         Debug.Log("[PlayerDeath] 사망 패널티 적용 완료");
     }
 

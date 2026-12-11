@@ -2,11 +2,13 @@
 // 체력바 옆 단축키 슬롯 (소모품 전용). 인벤토리에서 Ctrl+좌클릭으로 소모품을 등록한다.
 // 등록된 슬롯의 단축키(1, 2)를 누르면 그 소모품을 1개 사용한다.
 // 슬롯 왼쪽 위에는 단축키, 오른쪽 아래에는 보유 수량을 표시한다 (단축키 글자는 실행 중 자동 생성)
-// 소모품 실제 사용/차감은 InventorySystem.UseConsumableByData 가 담당한다.
+// 등록한 소모품은 인벤토리에서 빠져 슬롯이 수량을 직접 보관한다. 같은 소모품은 같은 칸에 쌓인다 (정건희 12.11)
+// 슬롯 우클릭으로 등록 해제하면 인벤토리로 돌려놓고, 공간이 없으면 안내 후 남은 수량은 슬롯에 둔다
 // 담당: 김보민
 
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using TMPro;
@@ -34,6 +36,9 @@ public class QuickSlotSystem : MonoBehaviour
 
         // 단축키 글자 (런타임 생성, 왼쪽 위)
         [System.NonSerialized] public TMP_Text keyText;
+
+        // 슬롯이 보관 중인 수량
+        [System.NonSerialized] public int nCount;
     }
 
     [Header("단축키 슬롯 (보통 2개)")]
@@ -41,6 +46,10 @@ public class QuickSlotSystem : MonoBehaviour
 
     // 씬이 바뀌면 QuickSlotSystem 이 새로 생성되므로, 등록된 소모품을 static 으로 보관해 복원한다 (슬롯 순서대로)
     private static readonly List<ConsumableData> _savedConsumables = new List<ConsumableData>();
+    private static readonly List<int> _savedCounts = new List<int>();   // 슬롯별 보관 수량
+
+    private const string FULL_NOTICE_TEXT = "인벤토리에 공간이 없습니다";
+    private const float FULL_NOTICE_TIME = 1.5f;
 
     public static QuickSlotSystem Instance { get; private set; }
 
@@ -75,9 +84,11 @@ public class QuickSlotSystem : MonoBehaviour
             if (slots[i] != null)
             {
                 slots[i].consumable = (i < _savedConsumables.Count) ? _savedConsumables[i] : null;
+                slots[i].nCount = (i < _savedCounts.Count) ? _savedCounts[i] : 0;
             }
             EnsureIconImage(slots[i]);
             EnsureKeyLabel(slots[i]);
+            EnsureRightClick(slots[i]);
             SetupSlotIcon(slots[i]);
         }
 
@@ -183,76 +194,222 @@ public class QuickSlotSystem : MonoBehaviour
                 UseSlot(slot);
             }
         }
-
-        // 보유 수량 표시 갱신 (줍거나 써서 바뀔 수 있으므로 매 프레임 갱신)
-        RefreshAll();
     }
 
-    // 인벤토리에서 Ctrl+좌클릭한 소모품을 빈 퀵슬롯에 등록 (선착순)
-    public bool AssignConsumable(ConsumableData _data)
+    // 인벤토리에서 Ctrl+좌클릭한 소모품을 퀵슬롯으로 옮김 (같은 소모품 칸이 있으면 쌓고, 없으면 빈 칸에 선착순)
+    public bool AssignConsumable(ConsumableInstance _instance)
     {
-        if (_data == null)
+        if (_instance == null || _instance.ConsumableData == null || InventorySystem.Instance == null)
         {
             return false;
         }
+        ConsumableData data = _instance.ConsumableData;
 
         // 초기화 주문서는 퀵슬롯에 등록하지 않는다 (우클릭 사용도 막혀 있는 아이템)
-        if (_data.ConsumableType == ConsumableType.ResetScroll)
+        if (data.ConsumableType == ConsumableType.ResetScroll)
         {
             AudioManager.Instance?.PlaySFX(SFXClip.UIError);
             return false;
         }
 
-        // 이미 등록된 소모품이면 중복 등록하지 않음
+        QuickSlot target = null;
         for (int i = 0; i < slots.Count; i++)
         {
-            if (slots[i] != null && slots[i].consumable == _data)
+            if (slots[i] != null && slots[i].consumable == data)
             {
-                return false;
+                target = slots[i];
+                break;
             }
         }
-
-        // 빈 슬롯을 앞에서부터 찾아 등록
-        for (int i = 0; i < slots.Count; i++)
+        if (target == null)
         {
-            if (slots[i] != null && slots[i].consumable == null)
+            for (int i = 0; i < slots.Count; i++)
             {
-                slots[i].consumable = _data;
-                SetupSlotIcon(slots[i]);
-                RefreshSlot(slots[i]);
-                SaveAssignments();
-                AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);
-                return true;
+                if (slots[i] != null && slots[i].consumable == null)
+                {
+                    target = slots[i];
+                    break;
+                }
             }
         }
 
         // 빈 슬롯이 없으면 등록하지 않음 (선착순)
-        AudioManager.Instance?.PlaySFX(SFXClip.UIError);
-        return false;
+        if (target == null)
+        {
+            AudioManager.Instance?.PlaySFX(SFXClip.UIError);
+            return false;
+        }
+
+        InventorySystem.Instance.RemoveItem(_instance);
+        target.consumable = data;
+        target.nCount = target.nCount + _instance.StackCount;
+        SetupSlotIcon(target);
+        RefreshSlot(target);
+        SaveAssignments();
+        AudioManager.Instance?.PlaySFX(SFXClip.UIOpen);
+        return true;
     }
 
-    // 슬롯 하나 사용 — 등록된 소모품을 1개 사용
+    // 슬롯 하나 사용 — 보관 중인 소모품을 1개 사용
     private void UseSlot(QuickSlot slot)
     {
-        if (slot.consumable == null)
-        {
-            return;
-        }
-        if (InventorySystem.Instance == null)
+        if (slot.consumable == null || slot.nCount <= 0)
         {
             return;
         }
 
-        bool success = InventorySystem.Instance.UseConsumableByData(slot.consumable);
-
-        if (success == false)
+        // 효과 적용은 소모품 인스턴스 규칙을 그대로 씀 (이미 최대치면 실패)
+        ConsumableInstance single = new ConsumableInstance(slot.consumable, 1);
+        if (single.TryUse(PlayerStats.Instance) == false)
         {
-            // 보유 없음 또는 이미 최대치 등 — 실패 효과음
             AudioManager.Instance?.PlaySFX(SFXClip.UIError);
             return;
         }
 
+        slot.nCount = slot.nCount - 1;
+        if (slot.nCount <= 0)
+        {
+            ClearSlot(slot);
+            return;
+        }
         RefreshSlot(slot);
+        SaveAssignments();
+    }
+
+    // 우클릭으로 등록 해제 — 인벤토리로 돌려놓고, 못 넣은 수량은 슬롯에 남김
+    private void Unassign(QuickSlot slot)
+    {
+        if (slot == null || slot.consumable == null || InventorySystem.Instance == null)
+        {
+            return;
+        }
+
+        int nLeft = InventorySystem.Instance.AddItemStack(slot.consumable, slot.nCount);
+        if (nLeft > 0)
+        {
+            NetworkPlayerAvatar.ShowNotice(FULL_NOTICE_TEXT, FULL_NOTICE_TIME);
+        }
+        if (nLeft == slot.nCount)
+        {
+            AudioManager.Instance?.PlaySFX(SFXClip.UIError);
+            return;
+        }
+
+        slot.nCount = nLeft;
+        if (slot.nCount <= 0)
+        {
+            ClearSlot(slot);
+            return;
+        }
+        RefreshSlot(slot);
+        SaveAssignments();
+    }
+
+    // 슬롯 칸에 우클릭 해제 입력 연결 (런타임 추가)
+    private void EnsureRightClick(QuickSlot slot)
+    {
+        if (slot == null || slot.countText == null)
+        {
+            return;
+        }
+        Transform slotRoot = slot.countText.transform.parent;
+        if (slotRoot == null)
+        {
+            return;
+        }
+
+        // 우클릭을 받을 바탕 이미지가 필요함
+        Image imgBack = slotRoot.GetComponent<Image>();
+        if (imgBack == null)
+        {
+            imgBack = slotRoot.gameObject.AddComponent<Image>();
+            imgBack.color = new Color(0f, 0f, 0f, 0f);
+        }
+        imgBack.raycastTarget = true;
+
+        EventTrigger trigger = slotRoot.GetComponent<EventTrigger>();
+        if (trigger == null)
+        {
+            trigger = slotRoot.gameObject.AddComponent<EventTrigger>();
+        }
+        EventTrigger.Entry entry = new EventTrigger.Entry();
+        entry.eventID = EventTriggerType.PointerClick;
+        entry.callback.AddListener((BaseEventData _data) =>
+        {
+            PointerEventData pointer = _data as PointerEventData;
+            if (pointer != null && pointer.button == PointerEventData.InputButton.Right)
+            {
+                Unassign(slot);
+            }
+        });
+        trigger.triggers.Add(entry);
+    }
+
+    // 저장 파일용 (슬롯 순서대로, 빈 칸은 빈 아이디)
+    public static List<SaveSystem.SavedItem> GetForSave()
+    {
+        List<SaveSystem.SavedItem> list = new List<SaveSystem.SavedItem>();
+        for (int i = 0; i < _savedConsumables.Count; i++)
+        {
+            SaveSystem.SavedItem saved = new SaveSystem.SavedItem();
+            if (_savedConsumables[i] != null && ItemDataRegistry.Instance != null)
+            {
+                saved.itemId = ItemDataRegistry.Instance.GetId(_savedConsumables[i]);
+                saved.stackCount = i < _savedCounts.Count ? _savedCounts[i] : 0;
+            }
+            list.Add(saved);
+        }
+        return list;
+    }
+
+    // 이어하기 때 저장 파일 내용으로 복원
+    public static void LoadFromSave(List<SaveSystem.SavedItem> _list)
+    {
+        _savedConsumables.Clear();
+        _savedCounts.Clear();
+        if (_list != null && ItemDataRegistry.Instance != null)
+        {
+            for (int i = 0; i < _list.Count; i++)
+            {
+                ConsumableData data = null;
+                if (string.IsNullOrEmpty(_list[i].itemId) == false)
+                {
+                    data = ItemDataRegistry.Instance.FindById(_list[i].itemId) as ConsumableData;
+                }
+                _savedConsumables.Add(data);
+                _savedCounts.Add(data != null ? _list[i].stackCount : 0);
+            }
+        }
+        ReloadInstance();
+    }
+
+    // 사망, 새 게임, 타이틀 복귀 때 전부 비움
+    public static void ClearAll()
+    {
+        _savedConsumables.Clear();
+        _savedCounts.Clear();
+        ReloadInstance();
+    }
+
+    // 지금 씬의 슬롯을 static 보관함 내용으로 다시 맞춤
+    private static void ReloadInstance()
+    {
+        if (Instance == null)
+        {
+            return;
+        }
+        for (int i = 0; i < Instance.slots.Count; i++)
+        {
+            QuickSlot slot = Instance.slots[i];
+            if (slot == null)
+            {
+                continue;
+            }
+            slot.consumable = i < _savedConsumables.Count ? _savedConsumables[i] : null;
+            slot.nCount = i < _savedCounts.Count ? _savedCounts[i] : 0;
+            Instance.SetupSlotIcon(slot);
+        }
+        Instance.RefreshAll();
     }
 
     // 슬롯 아이콘 세팅 (등록된 소모품 스프라이트). 빈 슬롯은 아이콘/수량을 비움
@@ -355,7 +512,7 @@ public class QuickSlotSystem : MonoBehaviour
         }
     }
 
-    // 슬롯 하나의 보유 수량 표시 + 보유 0이면 칸을 비운다
+    // 슬롯 하나의 보관 수량 표시
     private void RefreshSlot(QuickSlot slot)
     {
         if (slot == null || slot.consumable == null)
@@ -363,21 +520,7 @@ public class QuickSlotSystem : MonoBehaviour
             return;
         }
 
-        // 인벤토리가 아직 준비 안 됐으면 (씬 전환 중 등) 칸을 건드리지 않는다
-        // 이걸 안 하면 전환 순간 수량이 0으로 읽혀 등록이 지워질 수 있다.
-        if (InventorySystem.Instance == null)
-        {
-            return;
-        }
-
-        int count = InventorySystem.Instance.GetConsumableCountByData(slot.consumable);
-
-        // 보유를 다 써서 0이 되면 칸을 비운다 (다시 등록 가능)
-        if (count <= 0)
-        {
-            ClearSlot(slot);
-            return;
-        }
+        int count = slot.nCount;
 
         // 수량 텍스트
         if (slot.countText != null)
@@ -401,6 +544,7 @@ public class QuickSlotSystem : MonoBehaviour
         }
 
         slot.consumable = null;
+        slot.nCount = 0;
 
         if (slot.iconImage != null)
         {
@@ -422,9 +566,11 @@ public class QuickSlotSystem : MonoBehaviour
     private void SaveAssignments()
     {
         _savedConsumables.Clear();
+        _savedCounts.Clear();
         for (int i = 0; i < slots.Count; i++)
         {
             _savedConsumables.Add(slots[i] != null ? slots[i].consumable : null);
+            _savedCounts.Add(slots[i] != null ? slots[i].nCount : 0);
         }
     }
 }
