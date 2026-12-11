@@ -17470,11 +17470,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 5148817236446094103, guid: 38657fce57424684db9b8d86fba4f645, type: 3}
   m_PrefabInstance: {fileID: 646686963}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &646686967 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -7493596028755563170, guid: 38657fce57424684db9b8d86fba4f645, type: 3}
-  m_PrefabInstance: {fileID: 646686963}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &648639896
 GameObject:
   m_ObjectHideFlags: 0
@@ -24587,6 +24582,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 26a2f533b1722884684db651b1b3f29a, type: 3}
+--- !u!1 &918879064
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 918879065}
+  m_Layer: 0
+  m_Name: HouseExitPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &918879065
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918879064}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -16.89, y: 0.06, z: -0.18}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &927182195
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -41687,7 +41713,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a14716dec7887a84e84874f80da7ff54, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseDoorInteractable
-  targetPoint: {fileID: 646686967}
+  targetPoint: {fileID: 918879065}
   bEntersHouse: 0
   hintObject: {fileID: 710814731}
   highlightObjects:
@@ -60835,3 +60861,4 @@ SceneRoots:
   - {fileID: 992106846}
   - {fileID: 2014539293}
   - {fileID: 904708238}
+  - {fileID: 918879065}
