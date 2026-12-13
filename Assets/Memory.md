@@ -333,6 +333,14 @@
 
 ## 작업 기록 (최신순)
 
+### 2026-12-13 (정건희) 발표 시연용 치트 키 (Programming/GamePlay 브랜치, Claude 작업)
+- CheatKeys 새 스크립트 (Scripts/Test, 스스로 생성, DontDestroyOnLoad). Debug.isDebugBuild 일 때만 생성되어 에디터와 Development Build 에서만 동작. 기존 디버그 도구(F1~F5)와 겹치지 않게 F6~F8
+- F6: 이동 메뉴 (마을, 1층, 2층, 3층, 보스 구역 앞). 멀티 세션 중이면 RequestPartyMove 로 파티 이동, 아니면 GoToFloor. 보스 구역 앞은 3층이 아니면 3층으로 이동하고 도착 0.5초 뒤, BossArenaZone 경계에서 보스 머리 반대쪽으로 3m 바깥 NavMesh 위로 순간이동 (Floor_3 에서 (360.2, 11.0, 463.1), 구역 안까지 경로 연결 확인). 보스 루트(BossNidhogg)는 머리와 떨어져 있어 방향은 머리 평균 위치 기준
+- F7: 무적 켜기/끄기 (PlayerStats.IsInvincible, 켜진 동안 매 프레임 유지). 켤 때 체력과 정신력 최대 회복, 오른쪽 아래 "무적" 표시
+- F8: 20m 안 가장 가까운 처치 가능한 적(보스 머리 포함, 무적 상태 머리 제외) 하나에 큰 피해. 멀티는 기존 피해 전달 경로를 그대로 탐
+- 확인 (에디터 싱글, 메서드 직접 호출): 컴파일 에러 0, 메뉴 표시와 한글 글꼴, 마을에서 보스 구역 앞(3층 이동 후 순간이동), 마을에서 2층, 2층에서 1층, 무적 중 피해 0과 회복(60/70 에서 100/100), 씬 이동 후 무적 유지, 1층 1_1 처치, 보스 오른쪽 머리 처치(가운데 무적 머리 제외)
+- 미확인: 실제 키 입력(F6~F8, 도구의 가상 키 입력이 Keyboard.current 에 들어가지 않아 메서드 직접 호출로 확인), Development Build 에서 동작과 일반 빌드에서 생성 안 됨, 2인 플레이(파티 이동, 보스 앞 순간이동은 요청한 사람만 이동, 처치 전달)
+
 ### 2026-12-11 (정건희) QA 수정: 씬 이동 잠금, 판정 높이, 설정창, 퀵슬롯, 다중 감정과 각인, 열쇠 UI, 몬스터 콜라이더 (Programming/GamePlay 브랜치, Claude 작업)
 - 스테이지 이동 후 이동 불가: Town 씬 InteractionLock 이 확인창이 열리면 PlayerController 를 끄는데, "예"로 씬이 바뀌면 잠근 채 파괴되어 다시 켜지지 않았음. PlayerInteractionLock.OnDisable 에서 잠금 해제
 - 플레이어 공격 높이차: 단검과 창 OverlapBox 높이가 발끝부터 1m 라 단차가 1m 를 넘으면 빠졌음. 상자 반높이를 daggerMaxHeight, spearMaxHeight(2) 로, 중심을 발 높이로 맞춤 (GetBoxCenter 의 +0.5 제거, 기즈모 높이도 같이)
