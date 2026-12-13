@@ -275,7 +275,7 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
-    // 쫓을 대상이 있는지 (F8 방향 확인용)
+    // 쫓을 대상이 있는지 (F10 방향 확인용) 김보민 12.13 디버그 키 F8 에서 F10 으로 변경
     public bool HasTarget
     {
         get
