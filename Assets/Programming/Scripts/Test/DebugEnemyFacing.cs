@@ -1,8 +1,8 @@
 ﻿// DebugEnemyFacing.cs
-// 게임 중 F8 을 누르면 모든 몬스터 머리 위에 파란 선(몸통이 보는 앞쪽)을 그린다.
+// 게임 중 F10 을 누르면 모든 몬스터 머리 위에 파란 선(몸통이 보는 앞쪽)을 그린다.
 // 파란 선이 플레이어를 가리키는데 얼굴이 다른 쪽이면 모델 각도 문제 (몬스터 방향 맞추기 창으로 수정),
 // 파란 선부터 플레이어를 안 가리키면 AI 가 몸을 돌리는 문제다.
-// 사용법: 아무 데도 붙이지 않아도 에디터와 개발 빌드에서 자동으로 생긴다. F8 로 켜고 끈다.
+// 사용법: 아무 데도 붙이지 않아도 에디터와 개발 빌드에서 자동으로 생긴다. F10 으로 켜고 끈다 (F8 은 CheatKeys 처치 키라 12.13 에 F10 으로 옮김).
 // 담당: 김보민
 
 using System.Collections.Generic;
@@ -36,7 +36,7 @@ public class DebugEnemyFacing : MonoBehaviour
     private void Update()
     {
         Keyboard kb = Keyboard.current;
-        if (kb != null && kb.f8Key.wasPressedThisFrame == true)
+        if (kb != null && kb.f10Key.wasPressedThisFrame == true)
         {
             _bOn = (_bOn == false);
             Debug.Log("[몬스터방향] 앞쪽 선 " + (_bOn == true ? "켜짐" : "꺼짐"));
