@@ -4,14 +4,16 @@
  * F6: 이동 메뉴 (마을, 1층, 2층, 3층, 보스 구역 앞). 멀티 세션 중이면 파티 이동으로 요청
  * F7: 무적 켜기/끄기. 켤 때 체력과 정신력을 최대로 회복하고 오른쪽 아래에 "무적" 표시
  * F8: 가까운 몬스터(보스 머리 포함) 하나 즉시 처치
+ * F9: 각인 방어구 지급 메뉴 (불, 물, 바람, 땅, 어둠). 고른 원소가 각인된 방어구 4부위 지급 (DebugGiveSetArmor 와 같은 방어구)
  * 게임 시작 때 스스로 만들어지고 씬이 바뀌어도 유지된다 (씬에 배치할 필요 없음)
- * 기존 디버그 도구(F1~F5)와 키가 겹치지 않게 F6~F8 사용
+ * 기존 디버그 도구(F1~F5)와 키가 겹치지 않게 F6~F9 사용
  * 담당: 정건희 (12.13)
  */
 
 using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -28,10 +30,12 @@ public class CheatKeys : MonoBehaviour
 
     private static readonly Color BACK_COLOR = new Color(0.07f, 0.06f, 0.05f, 0.9f);
     private static readonly Color GOLD = new Color(0.86f, 0.70f, 0.38f, 1f);
+    private static readonly string[] ARR_SET_ARMOR = { "D-001-1", "D-002-1", "D-003-1", "D-004-1" };   // 투구, 갑옷, 바지, 신발 (테이블 Id)
 
     private static CheatKeys s_instance;
 
     private GameObject _objMenu;
+    private GameObject _objRuneMenu;
     private GameObject _objInvincibleLabel;
     private TMP_FontAsset _font;
     private bool _bInvincible = false;
@@ -91,7 +95,7 @@ public class CheatKeys : MonoBehaviour
 
         if (Keyboard.current.f6Key.wasPressedThisFrame == true)
         {
-            _objMenu.SetActive(_objMenu.activeSelf == false);
+            ToggleMenu(_objMenu);
         }
         if (Keyboard.current.f7Key.wasPressedThisFrame == true)
         {
@@ -100,6 +104,10 @@ public class CheatKeys : MonoBehaviour
         if (Keyboard.current.f8Key.wasPressedThisFrame == true)
         {
             KillNearestEnemy();
+        }
+        if (Keyboard.current.f9Key.wasPressedThisFrame == true)
+        {
+            ToggleMenu(_objRuneMenu);
         }
     }
 
@@ -113,11 +121,68 @@ public class CheatKeys : MonoBehaviour
         return GameManager.Instance.IsPlaying == true && GameManager.Instance.IsSceneLoading == false;
     }
 
+    // 메뉴 열기/닫기 (다른 메뉴는 닫음)
+    private void ToggleMenu(GameObject _objTarget)
+    {
+        bool bOpen = _objTarget.activeSelf == false;
+        CloseMenu();
+        _objTarget.SetActive(bOpen);
+    }
+
     private void CloseMenu()
     {
         if (_objMenu != null && _objMenu.activeSelf == true)
         {
             _objMenu.SetActive(false);
+        }
+        if (_objRuneMenu != null && _objRuneMenu.activeSelf == true)
+        {
+            _objRuneMenu.SetActive(false);
+        }
+    }
+
+    // 각인 메뉴 선택: 0 불, 1 물, 2 바람, 3 땅, 4 어둠 (RuneElement 값과 같음)
+    private void OnSelectRune(int _nIndex)
+    {
+        CloseMenu();
+        if (IsPlaying() == false)
+        {
+            return;
+        }
+        GiveRuneSet((RuneElement)_nIndex);
+    }
+
+    // 고른 원소가 각인된 방어구 4부위 지급 (DebugGiveSetArmor 와 같은 방식)
+    private void GiveRuneSet(RuneElement _eElement)
+    {
+        if (InventorySystem.Instance == null || ItemDataRegistry.Instance == null)
+        {
+            Debug.LogWarning("[CheatKeys] InventorySystem 또는 ItemDataRegistry 를 찾을 수 없음");
+            return;
+        }
+
+        for (int i = 0; i < ARR_SET_ARMOR.Length; i++)
+        {
+            ArmorData dataArmor = ItemDataRegistry.Instance.FindByName(ARR_SET_ARMOR[i]) as ArmorData;
+            if (dataArmor == null)
+            {
+                Debug.LogWarning("[CheatKeys] 방어구를 찾지 못함: " + ARR_SET_ARMOR[i]);
+                continue;
+            }
+
+            ArmorInstance armorInstance = new ArmorInstance(dataArmor);
+            // 테이블 기본 각인이 있으면 SetRune 이 거부되므로 먼저 비움
+            armorInstance.ClearRunes();
+            armorInstance.SetRune(_eElement);
+
+            if (InventorySystem.Instance.AddItem(armorInstance) == true)
+            {
+                Debug.Log("[CheatKeys] 방어구 지급: " + dataArmor.itemName + " (각인 " + _eElement + ")");
+            }
+            else
+            {
+                Debug.LogWarning("[CheatKeys] 인벤토리가 가득 차 지급 실패: " + dataArmor.itemName);
+            }
         }
     }
 
@@ -361,34 +426,20 @@ public class CheatKeys : MonoBehaviour
         gameObject.AddComponent<GraphicRaycaster>();
 
         // 이동 메뉴 (가운데)
-        _objMenu = new GameObject("MoveMenu");
-        _objMenu.transform.SetParent(transform, false);
-        Image imgBack = _objMenu.AddComponent<Image>();
-        imgBack.color = BACK_COLOR;
-        Outline outline = _objMenu.AddComponent<Outline>();
-        outline.effectColor = GOLD;
-        outline.effectDistance = new Vector2(2f, -2f);
-        RectTransform trMenu = imgBack.rectTransform;
-        trMenu.anchorMin = new Vector2(0.5f, 0.5f);
-        trMenu.anchorMax = new Vector2(0.5f, 0.5f);
-        trMenu.pivot = new Vector2(0.5f, 0.5f);
-        trMenu.sizeDelta = new Vector2(360f, 470f);
+        _objMenu = CreateMenu("MoveMenu", "치트 이동 (F6 닫기)");
+        CreateButton(_objMenu.transform, "마을", () => OnSelectDestination(0));
+        CreateButton(_objMenu.transform, "1층", () => OnSelectDestination(1));
+        CreateButton(_objMenu.transform, "2층", () => OnSelectDestination(2));
+        CreateButton(_objMenu.transform, "3층", () => OnSelectDestination(3));
+        CreateButton(_objMenu.transform, "보스 구역 앞", () => OnSelectDestination(4));
 
-        VerticalLayoutGroup group = _objMenu.AddComponent<VerticalLayoutGroup>();
-        group.padding = new RectOffset(24, 24, 20, 24);
-        group.spacing = 12f;
-        group.childControlWidth = true;
-        group.childControlHeight = true;
-        group.childForceExpandWidth = true;
-        group.childForceExpandHeight = false;
-
-        CreateText(_objMenu.transform, "치트 이동 (F6 닫기)", 30f, 50f);
-        CreateButton("마을", 0);
-        CreateButton("1층", 1);
-        CreateButton("2층", 2);
-        CreateButton("3층", 3);
-        CreateButton("보스 구역 앞", 4);
-        _objMenu.SetActive(false);
+        // 각인 방어구 메뉴 (가운데)
+        _objRuneMenu = CreateMenu("RuneMenu", "각인 방어구 (F9 닫기)");
+        CreateButton(_objRuneMenu.transform, "불", () => OnSelectRune(0));
+        CreateButton(_objRuneMenu.transform, "물", () => OnSelectRune(1));
+        CreateButton(_objRuneMenu.transform, "바람", () => OnSelectRune(2));
+        CreateButton(_objRuneMenu.transform, "땅", () => OnSelectRune(3));
+        CreateButton(_objRuneMenu.transform, "어둠", () => OnSelectRune(4));
 
         // 무적 표시 (오른쪽 아래)
         _objInvincibleLabel = CreateText(transform, "무적", 24f, 40f);
@@ -422,16 +473,45 @@ public class CheatKeys : MonoBehaviour
         return objText;
     }
 
-    // 메뉴 버튼 생성
-    private void CreateButton(string _strLabel, int _nIndex)
+    // 가운데 메뉴 창 생성 (제목 포함, 닫힌 상태로 시작)
+    private GameObject CreateMenu(string _strName, string _strTitle)
     {
-        GameObject objButton = new GameObject("Button_" + _nIndex);
-        objButton.transform.SetParent(_objMenu.transform, false);
+        GameObject objMenu = new GameObject(_strName);
+        objMenu.transform.SetParent(transform, false);
+        Image imgBack = objMenu.AddComponent<Image>();
+        imgBack.color = BACK_COLOR;
+        Outline outline = objMenu.AddComponent<Outline>();
+        outline.effectColor = GOLD;
+        outline.effectDistance = new Vector2(2f, -2f);
+        RectTransform trMenu = imgBack.rectTransform;
+        trMenu.anchorMin = new Vector2(0.5f, 0.5f);
+        trMenu.anchorMax = new Vector2(0.5f, 0.5f);
+        trMenu.pivot = new Vector2(0.5f, 0.5f);
+        trMenu.sizeDelta = new Vector2(360f, 470f);
+
+        VerticalLayoutGroup group = objMenu.AddComponent<VerticalLayoutGroup>();
+        group.padding = new RectOffset(24, 24, 20, 24);
+        group.spacing = 12f;
+        group.childControlWidth = true;
+        group.childControlHeight = true;
+        group.childForceExpandWidth = true;
+        group.childForceExpandHeight = false;
+
+        CreateText(objMenu.transform, _strTitle, 30f, 50f);
+        objMenu.SetActive(false);
+        return objMenu;
+    }
+
+    // 메뉴 버튼 생성
+    private void CreateButton(Transform _trParent, string _strLabel, UnityAction _action)
+    {
+        GameObject objButton = new GameObject("Button_" + _strLabel);
+        objButton.transform.SetParent(_trParent, false);
         Image imgButton = objButton.AddComponent<Image>();
         imgButton.color = new Color(0.18f, 0.15f, 0.12f, 1f);
         Button button = objButton.AddComponent<Button>();
         button.targetGraphic = imgButton;
-        button.onClick.AddListener(() => OnSelectDestination(_nIndex));
+        button.onClick.AddListener(_action);
         LayoutElement layout = objButton.AddComponent<LayoutElement>();
         layout.preferredHeight = 60f;
 

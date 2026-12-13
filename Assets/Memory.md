@@ -333,6 +333,13 @@
 
 ## 작업 기록 (최신순)
 
+### 2026-12-13 (정건희) 치트 키 F9 각인 방어구 지급 추가 (Programming/GamePlay 브랜치, Claude 작업)
+- CheatKeys 에 F9 추가: 원소 선택창(불, 물, 바람, 땅, 어둠)에서 고르면 그 원소가 각인된 방어구 4부위(D-001-1, D-002-1, D-003-1, D-004-1) 지급. 기존 DebugGiveSetArmor 와 같은 방어구와 방식이며, 에셋은 ItemDataRegistry.FindByName 으로 찾아 빌드에서도 동작
+- F6 이동 메뉴와 F9 각인 메뉴는 한쪽을 열면 다른 쪽이 닫힘. 메뉴 생성 코드는 CreateMenu 로 묶음
+- 기존 DebugGiveSetArmor(Town 씬, 키 Q W E Tab T)는 그대로 둠 (씬 수정 회피, 일반 빌드에도 들어가 있음)
+- 확인 (에디터 싱글, 메서드 직접 호출): 컴파일 에러 0, 메뉴 표시, 불 4부위 지급과 각인 Fire, 4부위 장착 시 ArmorSetManager Fire 세트 Tier2에서 Tier4 활성화 로그, 물 4부위 지급. 인벤토리가 가득 차면 지급 실패를 콘솔 경고로만 알림 (화면 안내 없음)
+- 미확인: 실제 F9 키 입력, 바람, 땅, 어둠 지급(인벤토리가 가득 차 미확인, 원소 값은 RuneElement 순서와 같음)
+
 ### 2026-12-13 (정건희) 발표 시연용 치트 키 (Programming/GamePlay 브랜치, Claude 작업)
 - CheatKeys 새 스크립트 (Scripts/Test, 스스로 생성, DontDestroyOnLoad). Debug.isDebugBuild 일 때만 생성되어 에디터와 Development Build 에서만 동작. 기존 디버그 도구(F1~F5)와 겹치지 않게 F6~F8
 - F6: 이동 메뉴 (마을, 1층, 2층, 3층, 보스 구역 앞). 멀티 세션 중이면 RequestPartyMove 로 파티 이동, 아니면 GoToFloor. 보스 구역 앞은 3층이 아니면 3층으로 이동하고 도착 0.5초 뒤, BossArenaZone 경계에서 보스 머리 반대쪽으로 3m 바깥 NavMesh 위로 순간이동 (Floor_3 에서 (360.2, 11.0, 463.1), 구역 안까지 경로 연결 확인). 보스 루트(BossNidhogg)는 머리와 떨어져 있어 방향은 머리 평균 위치 기준
