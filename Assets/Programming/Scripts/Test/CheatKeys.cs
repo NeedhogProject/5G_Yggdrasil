@@ -5,6 +5,7 @@
  * F7: 무적 켜기/끄기. 켤 때 체력과 정신력을 최대로 회복하고 오른쪽 아래에 "무적" 표시
  * F8: 가까운 몬스터(보스 머리 포함) 하나 즉시 처치
  * F9: 각인 방어구 지급 메뉴 (불, 물, 바람, 땅, 어둠). 고른 원소가 각인된 방어구 4부위 지급 (DebugGiveSetArmor 와 같은 방어구)
+ * 치트 이동 뒤에는 카메라 추적을 다시 켠다 (집 안에서 이동하면 카메라가 고정 상태로 남아 빈 화면이 되던 문제, 12.14)
  * 게임 시작 때 스스로 만들어지고 씬이 바뀌어도 유지된다 (씬에 배치할 필요 없음)
  * 기존 디버그 도구(F1~F5)와 키가 겹치지 않게 F6~F9 사용
  * 담당: 정건희 (12.13)
@@ -25,8 +26,8 @@ public class CheatKeys : MonoBehaviour
     private const float KILL_RANGE = 20f;            // F8 처치 대상 최대 거리 (바닥 거리)
     private const float BOSS_FRONT_MARGIN = 3f;      // 보스 구역 경계에서 바깥으로 떨어진 거리
     private const float NAVMESH_SNAP_RANGE = 6f;
-    private const float BOSS_ARRIVE_DELAY = 0.5f;    // 3층 도착 후 시작 지점 배치가 끝날 때까지 대기
-    private const float BOSS_PENDING_TIMEOUT = 15f;  // 이동 요청이 거절됐을 때 대기 해제
+    private const float ARRIVE_DELAY = 0.5f;         // 층 도착 후 시작 지점 배치가 끝날 때까지 대기
+    private const float PENDING_TIMEOUT = 15f;       // 이동 요청이 거절됐을 때 대기 해제
 
     private static readonly Color BACK_COLOR = new Color(0.07f, 0.06f, 0.05f, 0.9f);
     private static readonly Color GOLD = new Color(0.86f, 0.70f, 0.38f, 1f);
@@ -40,6 +41,7 @@ public class CheatKeys : MonoBehaviour
     private TMP_FontAsset _font;
     private bool _bInvincible = false;
     private bool _bPendingBossFront = false;
+    private int _nPendingFloor = -1;                 // 치트로 이동 중인 층 (-1 이면 없음)
     private float _fPendingStartTime = 0f;
     private float _fFloorReadyTime = -1f;
 
@@ -81,7 +83,7 @@ public class CheatKeys : MonoBehaviour
             PlayerStats.Instance.IsInvincible = true;
         }
 
-        UpdatePendingBossFront();
+        UpdatePendingArrival();
 
         if (Keyboard.current == null)
         {
@@ -211,6 +213,9 @@ public class CheatKeys : MonoBehaviour
             Debug.Log("[CheatKeys] 이미 " + _nFloor + "층(0은 마을)에 있음");
             return;
         }
+        _nPendingFloor = _nFloor;
+        _fPendingStartTime = Time.unscaledTime;
+        _fFloorReadyTime = -1f;
         if (NetworkPlayerAvatar.RequestPartyMove(_nFloor) == true)
         {
             return;
@@ -227,25 +232,24 @@ public class CheatKeys : MonoBehaviour
             return;
         }
         _bPendingBossFront = true;
-        _fPendingStartTime = Time.unscaledTime;
-        _fFloorReadyTime = -1f;
         MoveToFloor(BOSS_FLOOR);
     }
 
-    // 3층 도착을 기다렸다가 보스 구역 앞으로 이동
-    private void UpdatePendingBossFront()
+    // 치트 이동한 층에 도착하면 카메라 추적을 켜고, 보스 구역 앞이면 순간이동
+    private void UpdatePendingArrival()
     {
-        if (_bPendingBossFront == false)
+        if (_nPendingFloor < 0)
         {
             return;
         }
-        if (Time.unscaledTime - _fPendingStartTime > BOSS_PENDING_TIMEOUT)
+        if (Time.unscaledTime - _fPendingStartTime > PENDING_TIMEOUT)
         {
+            _nPendingFloor = -1;
             _bPendingBossFront = false;
-            Debug.LogWarning("[CheatKeys] 3층 도착을 확인하지 못해 보스 구역 이동 취소");
+            Debug.LogWarning("[CheatKeys] 층 도착을 확인하지 못해 도착 후 처리 취소");
             return;
         }
-        if (IsPlaying() == false || GameManager.Instance.CurrentFloor != BOSS_FLOOR || BossNidhogg.Instance == null)
+        if (IsPlaying() == false || GameManager.Instance.CurrentFloor != _nPendingFloor)
         {
             _fFloorReadyTime = -1f;
             return;
@@ -255,12 +259,31 @@ public class CheatKeys : MonoBehaviour
             _fFloorReadyTime = Time.unscaledTime;
             return;
         }
-        if (Time.unscaledTime - _fFloorReadyTime < BOSS_ARRIVE_DELAY)
+        if (Time.unscaledTime - _fFloorReadyTime < ARRIVE_DELAY)
         {
             return;
         }
-        _bPendingBossFront = false;
-        TeleportToBossFront();
+
+        _nPendingFloor = -1;
+        if (_bPendingBossFront == true)
+        {
+            _bPendingBossFront = false;
+            TeleportToBossFront();
+            return;
+        }
+        EnableCameraFollow();
+    }
+
+    // 카메라 추적을 켜고 플레이어 위치로 즉시 이동 (GameManager 복귀 처리와 같은 방식)
+    private void EnableCameraFollow()
+    {
+        CameraFollow camFollow = FindFirstObjectByType<CameraFollow>();
+        if (camFollow == null)
+        {
+            return;
+        }
+        camFollow.SetFollowEnabled(true);
+        camFollow.SnapToTarget();
     }
 
     // 보스 구역 경계 바깥, 보스 반대쪽 지점의 NavMesh 위로 이동
@@ -275,6 +298,7 @@ public class CheatKeys : MonoBehaviour
         if (colZone == null || BossNidhogg.Instance == null)
         {
             Debug.LogWarning("[CheatKeys] " + BOSS_ZONE_NAME + " 또는 보스를 찾지 못함");
+            EnableCameraFollow();
             return;
         }
 
@@ -298,10 +322,12 @@ public class CheatKeys : MonoBehaviour
         if (NavMesh.SamplePosition(vTarget, out hit, NAVMESH_SNAP_RANGE, NavMesh.AllAreas) == false)
         {
             Debug.LogWarning("[CheatKeys] 보스 구역 앞에서 NavMesh 를 찾지 못함: " + vTarget);
+            EnableCameraFollow();
             return;
         }
 
         MovePlayerTo(hit.position);
+        EnableCameraFollow();
         Debug.Log("[CheatKeys] 보스 구역 앞으로 이동: " + hit.position);
     }
 
@@ -331,10 +357,8 @@ public class CheatKeys : MonoBehaviour
             rbPlayer.position = _vPosition;
             rbPlayer.linearVelocity = Vector3.zero;
         }
-        else
-        {
-            PlayerController.Instance.transform.position = _vPosition;
-        }
+        // 카메라 스냅이 바로 새 위치를 쓰도록 Transform 도 함께 옮김
+        PlayerController.Instance.transform.position = _vPosition;
     }
 
     // 무적 켜기/끄기. 켤 때 체력과 정신력 최대 회복
