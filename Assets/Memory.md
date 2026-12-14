@@ -1196,3 +1196,13 @@
 - 보스 BGM 최종: 3층 BossArenaZone(BossZoneCamera 상자) 안이면 보스 BGM, 상자 밖 3m 더 나가면 3층 BGM. 이전 거리 방식은 보스 오브젝트 중심이 계산에 들어가서 구역을 나가도 70m 가 안 돼 복귀가 안 됐음
 - 보스 처치(BossNidhogg.Phase 가 Dead 또는 Ending)하면 보스 BGM 을 2초 동안 줄여서 끄고 다시 켜지 않음
 - 엔딩 음악: EndingUI 에 endingMusic 추가, Ending 씬에 OpeningBGM.mp3 연결. 엔딩이 열리면 AudioManager BGM 은 끄고 이 곡을 반복 재생 (볼륨은 배경음 설정)
+- 대장장이(BlacksmithItemUI), 각인술사(InscriptionItemUI) 목록 카드에 등급 색 표시: 아이콘 뒤 등급 색 배경(RarityAuroraFX 일렁임) + 일반이 아닌 등급은 이름도 등급 색(양피지에서 읽히게 30% 어둡게). 색은 UIItemTooltip.GetRarityColor 공용
+- 위 카드 보강: 등급 배경을 더 진하게(0.5, 색 25% 어둡게). 고른 카드는 아이콘 회색(0.4) + 카드 바탕 어둡게(0.55), 판매창에 담긴 아이템 표시와 같은 방식
+- 테스트 키 추가: Test/RarityTestGiver.cs, F11 누르면 희귀/영웅/전설 장검 3개와 방어구 3개(희귀 투구, 영웅 갑옷, 전설 바지) 지급. Development Build 와 에디터에서만 생김 (등급 색 확인용)
+- 상점 판매창: 같은 장비(무기, 방어구) 두 번째가 안 담기던 문제 수정. ShopSystem.StageForSale 에서 장비는 합치지 않고 칸마다 한 줄로 담음 (유물, 포션은 기존처럼 합침)
+- 대장장이/각인술사 카드 등급 색 방식 변경: 아이콘 뒤 네모 대신 카드 바탕(버튼 자체)을 등급 색으로 50% 물들임. 고른 카드는 물든 색에서 어둡게
+- 툴팁 바탕 전체가 등급 색으로 보이게: UIItemTooltip 바탕 물들임 최소 0.85, 위 덮개를 어두운 등급 색(밝기 0.55, 섞기 최소 0.9)으로. 씬마다 저장된 값보다 이 최소값이 우선
+- 각인술사 원소 이름 글자 가독성: RuneInscriptionSystem.GetElementTextColor(원소, 어두운바탕?) 추가. 오른쪽 자원 줄은 진하고 어두운 색, 가운데 "○의 각인"은 밝은 색. 아이콘용 GetElementColor 는 그대로
+- 툴팁 등급 색 더 진하게(바탕 물들임 1, 덮개 밝기 0.7, 덮개 최소 진하기 0.65) + 툴팁 덮개와 대장장이/각인술사 카드에 인벤토리와 같은 오로라 효과(RarityAuroraFX) 추가
+- 카드/자원 줄 정리: RarityAuroraFX 에 ApplyShaped(그림 모양에 맞춘 오로라 겹, Mask 로 자름)와 GetContrastTextColor(바탕 밝기 0.5 기준 흰/검 글자) 추가. 대장장이/각인술사 카드 글자는 맨 위로 올리고 흰/검. 각인술사 자원 줄도 원소 색으로 물들이고 오로라 + 흰/검 글자 (바람만 검은 글자)
+- 위 수정: 자원 줄 글자가 밖으로 밀리던 문제(줄의 가로 정렬에 오로라와 SetAsLastSibling 이 끼어듦) 수정. 오로라에 LayoutElement.ignoreLayout, 글자 순서는 건드리지 않음. 카드/자원 줄 글자는 흰색 + 얇은 어두운 테두리로 통일, 바탕은 어두운 등급 색(GetDarkTint). 대장장이/각인술사 가운데 아이콘 뒤에 등급 색 오로라 칸(SetIconBackdrop) 추가

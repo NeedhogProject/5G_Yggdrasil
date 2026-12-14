@@ -35,6 +35,9 @@ public class InscriptionMasterSystem : MonoBehaviour
 
     [Header("각인하기 화면 — 선택 정보")]
     public Image inscribeArmorIcon;
+    private Image _inscribeRarityBack;                 // 각인 칸 아이콘 뒤 등급 색 칸 (런타임 생성, 12.14)
+    private Image _resetRarityBack;                    // 초기화 칸 아이콘 뒤 등급 색 칸 (런타임 생성, 12.14)
+    private const float PREVIEW_BACKDROP_PADDING = 4f; // 등급 칸이 아이콘보다 큰 정도
     public TMP_Text inscribeArmorNameText;
     public TMP_Text inscribeArmorSlotText;     // 슬롯 상태 (예: "0/1", "1/1")
     public Image selectedElementIcon;
@@ -546,6 +549,8 @@ public class InscriptionMasterSystem : MonoBehaviour
             inscribeArmorIcon.sprite = data.itemIcon;
             inscribeArmorIcon.enabled = true;
         }
+        // 가운데 아이콘 뒤에 등급 색 칸 (12.14)
+        _inscribeRarityBack = RarityAuroraFX.SetIconBackdrop(inscribeArmorIcon, _inscribeRarityBack, UIItemTooltip.GetRarityColor(data.rarity), true, PREVIEW_BACKDROP_PADDING);
         if (inscribeArmorNameText != null)
         {
             inscribeArmorNameText.text = _listInscribeCard.Count > 1
@@ -575,7 +580,7 @@ public class InscriptionMasterSystem : MonoBehaviour
         if (selectedElementNameText != null)
         {
             selectedElementNameText.text = RuneInscriptionSystem.GetElementName(_selectedElement) + "의 각인";
-            selectedElementNameText.color = RuneInscriptionSystem.GetElementColor(_selectedElement);
+            selectedElementNameText.color = RuneInscriptionSystem.GetElementTextColor(_selectedElement, true);   // 어두운 바탕용 밝은 색 (12.14)
         }
 
         // 자원 보유/필요 (고른 방어구 전부 합산)
@@ -653,6 +658,10 @@ public class InscriptionMasterSystem : MonoBehaviour
             inscribeArmorIcon.sprite = null;
             inscribeArmorIcon.enabled = false;
         }
+        if (_inscribeRarityBack != null)
+        {
+            _inscribeRarityBack.gameObject.SetActive(false);
+        }
         if (inscribeArmorNameText != null)
         {
             inscribeArmorNameText.text = "";
@@ -665,7 +674,7 @@ public class InscriptionMasterSystem : MonoBehaviour
         if (selectedElementNameText != null)
         {
             selectedElementNameText.text = RuneInscriptionSystem.GetElementName(_selectedElement) + "의 각인";
-            selectedElementNameText.color = RuneInscriptionSystem.GetElementColor(_selectedElement);
+            selectedElementNameText.color = RuneInscriptionSystem.GetElementTextColor(_selectedElement, true);   // 어두운 바탕용 밝은 색 (12.14)
         }
         if (selectedElementIcon != null)
         {
@@ -721,6 +730,7 @@ public class InscriptionMasterSystem : MonoBehaviour
             resetArmorIcon.sprite = data.itemIcon;
             resetArmorIcon.enabled = true;
         }
+        _resetRarityBack = RarityAuroraFX.SetIconBackdrop(resetArmorIcon, _resetRarityBack, UIItemTooltip.GetRarityColor(data.rarity), true, PREVIEW_BACKDROP_PADDING);
         if (resetArmorNameText != null)
         {
             resetArmorNameText.text = data.itemName;
@@ -757,6 +767,10 @@ public class InscriptionMasterSystem : MonoBehaviour
         {
             resetArmorIcon.sprite = null;
             resetArmorIcon.enabled = false;
+        }
+        if (_resetRarityBack != null)
+        {
+            _resetRarityBack.gameObject.SetActive(false);
         }
         if (resetArmorNameText != null)
         {

@@ -38,6 +38,8 @@ public class BlacksmithSystem : MonoBehaviour
     [Tooltip("선택한 무기 아이콘을 띄울 칸 (틀 이미지). 비워두면 강화 패널 안의 WeaponIcon 을 찾아 쓴다")]
     public Image weaponIconFrame;
     [SerializeField] private float weaponIconPadding = 6f; // 틀 안쪽 여백
+    private Image _previewRarityBack;                      // 가운데 아이콘 뒤 등급 색 칸 (런타임 생성, 12.14)
+    private const float PREVIEW_BACKDROP_PADDING = 4f;     // 등급 칸이 아이콘보다 큰 정도
 
     [Header("재료 칸 (최대 3종)")]
     // 강화 단계별 필요 재료를 아이콘과 보유/필요 개수로 보여준다. 안 쓰는 칸은 숨긴다.
@@ -511,6 +513,8 @@ public class BlacksmithSystem : MonoBehaviour
         }
 
         SetWeaponIcon(_selectedWeapon.Data.itemIcon);
+        // 가운데 아이콘 뒤에 등급 색 칸 (12.14)
+        _previewRarityBack = RarityAuroraFX.SetIconBackdrop(GetWeaponIconImage(), _previewRarityBack, UIItemTooltip.GetRarityColor(_selectedWeapon.Data.rarity), true, PREVIEW_BACKDROP_PADDING);
 
         if (currentLevelText != null)
         {
@@ -833,6 +837,10 @@ public class BlacksmithSystem : MonoBehaviour
         }
         ClearMaterialSlots();
         SetWeaponIcon(null);
+        if (_previewRarityBack != null)
+        {
+            _previewRarityBack.gameObject.SetActive(false);
+        }
     }
 
     // 무기 아이콘 표시 (null 이면 숨김)

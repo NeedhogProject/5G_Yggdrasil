@@ -1111,8 +1111,14 @@ public class ShopSystem : MonoBehaviour
 
         // 같은 아이템이 여러 칸에 있어도 판매창에는 한 줄로 합쳐 수량만 늘린다 (유물, 여러 묶음 포션 모두, 12.08)
         // 위험: 칸마다 따로 담으면 같은 아이템이 판매창에 여러 줄로 보임
+        // 무기와 방어구는 칸마다 강화 단계와 각인이 달라서 합치지 않고 칸마다 한 줄로 담음 (김보민 12.14, 같은 장비 두 번째가 안 담기던 문제)
+        bool bEquipment = slot.CurrentInstance is WeaponInstance || slot.CurrentInstance is ArmorInstance;
         for (int i = 0; i < _stagedItems.Count; i++)
         {
+            if (bEquipment == true)
+            {
+                break;
+            }
             if (_stagedItems[i].data != slot.currentItem)
             {
                 continue;
