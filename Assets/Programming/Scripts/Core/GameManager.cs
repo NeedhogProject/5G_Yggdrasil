@@ -692,6 +692,23 @@ public class GameManager : MonoBehaviour
         LoadScene(titleSceneName, GameState.Title);
     }
 
+    /// <summary>사망 화면 타이틀로 버튼 — 부활 상태로 마을 기준 저장 후 타이틀로 (김보민 12.14)</summary>
+    // 이어하기를 누르면 마을에서 다시 시작하고, 사망 패널티(잃은 아이템)는 그대로 남음
+    // 위험: GameOver 상태에서는 저장이 막혀 있어 상태를 먼저 풀어야 함. 안 풀면 죽기 전 저장으로 이어하기가 되어 아이템이 되살아남
+    public void GoToTitleAfterDeath()
+    {
+        Time.timeScale = 1f;
+        CurrentFloor = 0;
+        PartyKeyRing.Clear();
+        ChangeState(GameState.Town);
+        SaveSystem.Save();
+        NetworkPlayerAvatar.LeaveSession();
+
+        DestroyPersistentPlayerObjects();
+
+        LoadScene(titleSceneName, GameState.Title);
+    }
+
     /// <summary>영속(DontDestroyOnLoad) 플레이어 단위 오브젝트 파괴</summary>
     // 새 게임/타이틀 복귀 시 호출. 다음 씬에 배치된 오브젝트가 새 인스턴스가 된다
     // 주의: 지연 파괴(Destroy)를 쓰면 새 씬의 싱글턴 Awake 가 아직 살아있는 이전 인스턴스를 보고
@@ -757,6 +774,8 @@ public class GameManager : MonoBehaviour
 
     // 플레이어 사망
 
+    private const float DEATH_BGM_FADE = 0.5f;   // 죽을 때 배경 음악이 줄어드는 시간(초)
+
     /// <summary>
     /// 플레이어 사망 처리 — PlayerDeath 에서 호출
     /// GameOver 상태로 전환. 마을 복귀는 PlayerDeath 다시하기 버튼에서 RespawnAtHome 호출
@@ -767,6 +786,13 @@ public class GameManager : MonoBehaviour
 
         ChangeState(GameState.GameOver);
         Time.timeScale = 0f;
+
+        // 죽는 순간 배경 음악을 0.5초 동안 줄여서 끔. 다시하기로 마을에 가면 마을 음악이 다시 나옴 (김보민 12.14)
+        // 줄이는 처리는 unscaled 시간이라 timeScale 0 에서도 끝까지 줄어듦
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.StopBGM(DEATH_BGM_FADE);
+        }
 
         Debug.Log("[GameManager] 플레이어 사망 후 GameOver 로 전환");
     }   // ← 여기서 끝 (Invoke 없음)

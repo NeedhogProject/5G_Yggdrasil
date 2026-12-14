@@ -366,6 +366,70 @@ public class RuneInscriptionSystem : MonoBehaviour
         }
     }
 
+    // 원소 이름 글자 색. 바탕 밝기에 맞춰 명도와 채도를 조절해 잘 읽히게 (김보민 12.14)
+    // _bOnDark 가 true 면 어두운 바탕용(밝게), false 면 밝은 양피지 바탕용(어둡고 진하게)
+    public static Color GetElementTextColor(RuneElement element, bool _bOnDark)
+    {
+        if (_bOnDark == true)
+        {
+            switch (element)
+            {
+                case RuneElement.Fire:
+                    {
+                        return new Color(1f, 0.47f, 0.33f, 1f);
+                    }
+                case RuneElement.Water:
+                    {
+                        return new Color(0.47f, 0.73f, 1f, 1f);
+                    }
+                case RuneElement.Wind:
+                    {
+                        return new Color(0.58f, 0.95f, 0.48f, 1f);
+                    }
+                case RuneElement.Earth:
+                    {
+                        return new Color(0.95f, 0.72f, 0.40f, 1f);
+                    }
+                case RuneElement.Darkness:
+                    {
+                        return new Color(0.80f, 0.58f, 1f, 1f);
+                    }
+                default:
+                    {
+                        return new Color(0.85f, 0.85f, 0.85f, 1f);
+                    }
+            }
+        }
+
+        switch (element)
+        {
+            case RuneElement.Fire:
+                {
+                    return new Color(0.72f, 0.12f, 0.05f, 1f);
+                }
+            case RuneElement.Water:
+                {
+                    return new Color(0.06f, 0.27f, 0.68f, 1f);
+                }
+            case RuneElement.Wind:
+                {
+                    return new Color(0.10f, 0.42f, 0.10f, 1f);
+                }
+            case RuneElement.Earth:
+                {
+                    return new Color(0.42f, 0.23f, 0.04f, 1f);
+                }
+            case RuneElement.Darkness:
+                {
+                    return new Color(0.36f, 0.08f, 0.52f, 1f);
+                }
+            default:
+                {
+                    return new Color(0.25f, 0.25f, 0.25f, 1f);
+                }
+        }
+    }
+
     // 원소 대표 색상 (InscriptionColorHelper 팔레트와 동일하게 맞춤)
     public static Color GetElementColor(RuneElement element)
     {

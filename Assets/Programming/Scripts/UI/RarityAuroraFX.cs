@@ -26,6 +26,13 @@ public class RarityAuroraFX : MonoBehaviour
     [SerializeField] private float bandTile = 90f;      // 빛 띠 무늬 한 칸 크기 (픽셀)
 
     private const int TEX_SIZE = 128;
+    private const float CONTRAST_LUMA_LINE = 0.5f;   // 이 밝기보다 밝은 바탕이면 검은 글자
+    private const float DARK_TINT_BRIGHTNESS = 0.55f; // 물들이는 등급 색 밝기 (흰 글자용으로 어둡게)
+    private const float DARK_TINT_AMOUNT = 0.7f;      // 바탕에 등급 색이 섞이는 정도
+    private const float TEXT_OUTLINE_WIDTH = 0.15f;   // 흰 글자 테두리 두께
+    private const float SHAPED_BAND_ALPHA = 0.18f;    // 버튼 오로라 빛 띠 진하기 (기본 0.35 의 절반쯤)
+    private const float ICON_BACKDROP_MIN = 0.35f;    // 아이콘 뒤 칸 가장 옅을 때
+    private const float ICON_BACKDROP_MAX = 0.55f;    // 아이콘 뒤 칸 가장 진할 때
     private static Texture2D _bandTexture;   // 모든 칸이 같이 쓰는 빛 띠 무늬
 
     private Image _image;
@@ -63,6 +70,114 @@ public class RarityAuroraFX : MonoBehaviour
         fx.alphaMin = _fAlphaMin;
         fx.alphaMax = _fAlphaMax;
         fx.SetColor(_rarityColor);
+    }
+
+    // 버튼이나 카드 그림 모양에 딱 맞는 오로라 겹을 만들고 색을 정한다 (김보민 12.14)
+    // _aura 가 null 이면 새로 만들어 돌려주고, 있으면 색만 바꾼다. 아이콘과 글자보다 아래에 깔림
+    public static Image ApplyShaped(Image _card, Image _aura, Color _color, float _fAlphaMin, float _fAlphaMax)
+    {
+        if (_card == null)
+        {
+            return _aura;
+        }
+        if (_aura == null)
+        {
+            GameObject objAura = new GameObject("RarityAura", typeof(RectTransform));
+            objAura.transform.SetParent(_card.transform, false);
+            objAura.transform.SetAsFirstSibling();
+            RectTransform trAura = objAura.GetComponent<RectTransform>();
+            trAura.anchorMin = Vector2.zero;
+            trAura.anchorMax = Vector2.one;
+            trAura.offsetMin = Vector2.zero;
+            trAura.offsetMax = Vector2.zero;
+            _aura = objAura.AddComponent<Image>();
+            _aura.raycastTarget = false;
+            // 카드 그림과 같은 모양으로 그려서 테두리 밖으로 넘치지 않게
+            _aura.sprite = _card.sprite;
+            _aura.type = _card.type;
+            _aura.pixelsPerUnitMultiplier = _card.pixelsPerUnitMultiplier;
+            _aura.preserveAspect = _card.preserveAspect;
+            // 빛 띠도 카드 모양 안에서만 보이게 자름
+            Mask maskAura = objAura.AddComponent<Mask>();
+            maskAura.showMaskGraphic = true;
+            // 줄 안에 가로 정렬이 있어도 글자 자리를 밀지 않게 정렬에서 빼냄
+            LayoutElement layoutAura = objAura.AddComponent<LayoutElement>();
+            layoutAura.ignoreLayout = true;
+        }
+        Apply(_aura, _color, _fAlphaMin, _fAlphaMax);
+        // 버튼 위 빛 띠는 칸보다 은은하게 (12.14)
+        RarityAuroraFX fx = _aura.GetComponent<RarityAuroraFX>();
+        if (fx != null)
+        {
+            fx.bandAlpha = SHAPED_BAND_ALPHA;
+        }
+        return _aura;
+    }
+
+    // 카드나 버튼 바탕을 어두운 등급 색으로 물들인 색 (흰 글자가 잘 읽히게, 12.14)
+    public static Color GetDarkTint(Color _orig, Color _color)
+    {
+        Color tint = Color.Lerp(_orig, _color * DARK_TINT_BRIGHTNESS, DARK_TINT_AMOUNT);
+        tint.a = _orig.a;
+        return tint;
+    }
+
+    // 흰 글자에 얇은 어두운 테두리를 둘러 어느 바탕에서도 읽히게 (12.14)
+    public static void SetWhiteText(TMPro.TMP_Text _text)
+    {
+        if (_text == null)
+        {
+            return;
+        }
+        _text.color = Color.white;
+        _text.outlineWidth = TEXT_OUTLINE_WIDTH;
+        _text.outlineColor = new Color32(20, 16, 12, 255);
+    }
+
+    // 아이콘 바로 뒤에 등급 색 오로라 칸을 깔거나 숨긴다 (가운데 큰 아이콘 칸용, 12.14)
+    // _backdrop 이 null 이면 새로 만들어 돌려준다. 아이콘보다 _fPadding 만큼 크게
+    public static Image SetIconBackdrop(Image _icon, Image _backdrop, Color _color, bool _bShow, float _fPadding)
+    {
+        if (_icon == null)
+        {
+            return _backdrop;
+        }
+        if (_backdrop == null)
+        {
+            GameObject objBack = new GameObject("RarityBackdrop", typeof(RectTransform));
+            objBack.transform.SetParent(_icon.transform.parent, false);
+            objBack.transform.SetSiblingIndex(_icon.transform.GetSiblingIndex());
+            RectTransform trIcon = _icon.rectTransform;
+            RectTransform trBack = objBack.GetComponent<RectTransform>();
+            trBack.anchorMin = trIcon.anchorMin;
+            trBack.anchorMax = trIcon.anchorMax;
+            trBack.pivot = trIcon.pivot;
+            trBack.anchoredPosition = trIcon.anchoredPosition;
+            trBack.sizeDelta = trIcon.sizeDelta + new Vector2(_fPadding * 2f, _fPadding * 2f);
+            trBack.localRotation = trIcon.localRotation;
+            trBack.localScale = trIcon.localScale;
+            _backdrop = objBack.AddComponent<Image>();
+            _backdrop.raycastTarget = false;
+            LayoutElement layoutBack = objBack.AddComponent<LayoutElement>();
+            layoutBack.ignoreLayout = true;
+        }
+        _backdrop.gameObject.SetActive(_bShow);
+        if (_bShow == true)
+        {
+            Apply(_backdrop, _color, ICON_BACKDROP_MIN, ICON_BACKDROP_MAX);
+        }
+        return _backdrop;
+    }
+
+    // 바탕 색 밝기에 따라 읽기 좋은 글자 색 (밝으면 검정, 어두우면 흰색, 12.14)
+    public static Color GetContrastTextColor(Color _background)
+    {
+        float fLuma = 0.2126f * _background.r + 0.7152f * _background.g + 0.0722f * _background.b;
+        if (fLuma > CONTRAST_LUMA_LINE)
+        {
+            return new Color(0.08f, 0.06f, 0.05f, 1f);
+        }
+        return Color.white;
     }
 
     // 기준 색 변경 (등급이 바뀌었을 때)

@@ -4,6 +4,7 @@
  * 멀티 안내(층 이동, 관전, 전원 사망)도 같은 카드로 띄운다 (NetworkPlayerAvatar 임시 OnGUI 대체)
  * 같은 문구가 계속 들어오면(관전 중처럼 매 프레임) 다시 나타나지 않고 표시 시간만 늘린다
  * 어두운 바탕 + 금색 테두리, 왼쪽 열쇠 아이콘, 위 작은 제목, 아래 큰 글자. 내려오며 나타났다가 서서히 사라짐
+ * 문구가 길면 카드 크기에 맞게 글자 크기를 자동으로 줄인다 (12.14)
  * 게임 시작 때 스스로 만들어지고 씬이 바뀌어도 유지된다 (씬에 배치할 필요 없음)
  * 담당: 김보민
  */
@@ -23,6 +24,7 @@ public class KeyNoticeUI : MonoBehaviour
     private const float CARD_TOP = 120f;        // 화면 위에서 떨어진 거리
     private const float SLIDE = 24f;            // 나타날 때 내려오는 거리
     private const float FADE_IN = 0.25f;
+    private const float AUTO_SIZE_MIN_RATIO = 0.5f;   // 긴 문구일 때 글자가 줄어드는 최소 비율 (12.14)
     private const float HOLD = 2.6f;
     private const float FADE_OUT = 0.45f;
 
@@ -326,6 +328,10 @@ public class KeyNoticeUI : MonoBehaviour
         text.raycastTarget = false;
         text.textWrappingMode = TextWrappingModes.NoWrap;
         text.overflowMode = TextOverflowModes.Ellipsis;
+        // 긴 문구는 카드 크기에 맞게 글자를 줄여서 끝까지 보이게 (12.14)
+        text.enableAutoSizing = true;
+        text.fontSizeMax = size;
+        text.fontSizeMin = size * AUTO_SIZE_MIN_RATIO;
         return text;
     }
 

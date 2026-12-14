@@ -7,7 +7,10 @@
 //  - 타이틀 씬에서만 보임. 씬을 넘어가도 남는 Canvas 안에 있어도 떼어 내고, 타이틀을 벗어나면 스스로 지움
 //  - 소개와 로고, 버튼이 나타나는 동안만 오른쪽 위에 건너뛰기 버튼을 띄움 (서서히 나타나고 사라짐)
 //    누르면 영상을 소개가 끝나는 지점(introSeconds)으로 넘기고 로고와 버튼을 바로 보여 줌 (12.10)
+//  - 영상이 introSoundDelay(3초) 지점에 오면 소개 사운드 재생 시작, 타이틀에 있는 동안 계속 반복 (건너뛰어서 그 지점을 넘으면 넘어간 만큼 뒤에서부터, 12.11)
+//    볼륨은 설정의 배경음 볼륨을 따름 (12.14 효과음에서 변경)
 //  - 영상 끝과 처음이 이어지지 않는 장면이라, 끝나기 직전 잠깐 어두워졌다가 처음부터 밝아지게 함
+// 위치: 타이틀 씬 맨 위(루트)에 둔다 (12.14). PersistentCanvas 아래에 두면 두 번째 타이틀부터 겹친 PersistentCanvas 와 함께 지워져 영상이 안 나옴
 // 사용법: 메뉴 Yggdrasil/타이틀 배경 영상 넣기 가 붙여 준다
 // 담당: 김보민
 
@@ -27,6 +30,19 @@ public class TitleVideoBackground : MonoBehaviour
 
     [Tooltip("영상 밝기 (1 이 원본)")]
     [SerializeField] private float brightness = 1f;
+
+    [Header("소개 사운드")]
+    [Tooltip("영상이 시작되고 introSoundDelay 초 뒤부터 반복 재생할 소리")]
+    [SerializeField] private AudioClip introSound = null;
+
+    [Tooltip("영상 몇 초 지점에서 소리를 시작할지")]
+    [SerializeField] private float introSoundDelay = 3f;
+
+    [Tooltip("소리 크기 (설정의 배경음 볼륨에 곱함)")]
+    [SerializeField] [Range(0f, 1f)] private float introSoundVolume = 1f;
+
+    private AudioSource _introAudio = null;
+    private bool _bSoundStarted = false;    // 시작은 한 번만 (그 뒤는 반복)
 
     private const int BACK_ORDER = -100;   // 다른 화면보다 뒤
     private const int FRONT_ORDER = 1000;  // 소개 중에는 다른 화면보다 앞
@@ -450,6 +466,54 @@ public class TitleVideoBackground : MonoBehaviour
         }
         float fValue = fShade * brightness;
         _raw.color = new Color(fValue, fValue, fValue, 1f);
+
+        UpdateIntroSound();
+    }
+
+    // 영상 시간이 정한 지점을 지나면 소리를 반복 재생 시작, 볼륨은 설정을 계속 따름
+    private void UpdateIntroSound()
+    {
+        if (introSound == null)
+        {
+            return;
+        }
+        if (_bSoundStarted == false)
+        {
+            float fTime = (float)_player.time;
+            if (_player.isPlaying == false || fTime < introSoundDelay)
+            {
+                return;
+            }
+            _bSoundStarted = true;
+            _introAudio = gameObject.AddComponent<AudioSource>();
+            _introAudio.clip = introSound;
+            _introAudio.playOnAwake = false;
+            _introAudio.loop = true;
+            _introAudio.spatialBlend = 0f;
+            _introAudio.volume = GetSoundVolume();
+            // 건너뛰기로 지점을 넘었으면 넘어간 만큼 뒤에서부터
+            float fOffset = fTime - introSoundDelay;
+            if (fOffset > 0.05f && fOffset < introSound.length - 0.05f)
+            {
+                _introAudio.time = fOffset;
+            }
+            _introAudio.Play();
+            return;
+        }
+        if (_introAudio != null)
+        {
+            _introAudio.volume = GetSoundVolume();
+        }
+    }
+
+    private float GetSoundVolume()
+    {
+        float fVolume = introSoundVolume;
+        if (AudioManager.Instance != null)
+        {
+            fVolume *= AudioManager.Instance.BGMVolume;
+        }
+        return fVolume;
     }
 
     private void OnDestroy()

@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 /// - 장착 장비도 전부 해제 및 삭제
 /// - 사망 시 "다시하기 / 종료" UI 표시
 /// - 다시하기: 체력/정신력 완전 회복 → 마을 복귀
-/// - 종료: 게임 종료 (Application.Quit)
+/// - 타이틀로: 부활 상태로 저장한 뒤 타이틀 화면으로 (김보민 12.14, 기존 게임 종료에서 변경)
 /// - 사망 연출: 디졸브 (PlayerDeathDissolve, 몬스터 처치 연출과 같은 셰이더)
 ///
 /// [연동]
@@ -323,6 +323,16 @@ public class PlayerDeath : MonoBehaviour
     /// </summary>
     public void OnRetryClicked()
     {
+        RestoreAfterDeath();
+
+        // 집 안에서 부활 (새 게임과 동일한 시작 위치)
+        GameManager.Instance?.RespawnAtHome();
+        Debug.Log("[PlayerDeath] 다시하기 → 집에서 부활");
+    }
+
+    // 다시하기와 타이틀로가 함께 쓰는 부활 처리 (김보민 12.14 다시하기에서 분리)
+    private void RestoreAfterDeath()
+    {
         Time.timeScale = 1f;
 
         // 체력/정신력 완전 회복
@@ -353,25 +363,23 @@ public class PlayerDeath : MonoBehaviour
         {
             gameOverPanel.SetActive(false);
         }
-
-        // 집 안에서 부활 (새 게임과 동일한 시작 위치)
-        GameManager.Instance?.RespawnAtHome();
-        Debug.Log("[PlayerDeath] 다시하기 → 집에서 부활");
     }
 
     /// <summary>
-    /// 종료 버튼 클릭 — UI 버튼 OnClick 에 연결
+    /// 타이틀로 버튼 클릭 (QuitButton) — UI 버튼 OnClick 에 연결
+    /// 김보민 12.14 게임 종료 대신 부활 상태로 저장하고 타이틀로 이동
     /// </summary>
     public void OnQuitClicked()
     {
-        Time.timeScale = 1f;
-        Debug.Log("[PlayerDeath] 게임 종료");
+        RestoreAfterDeath();
 
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
+        if (GameManager.Instance == null)
+        {
+            Debug.LogWarning("[PlayerDeath] GameManager 가 없어 타이틀로 갈 수 없음");
+            return;
+        }
+        GameManager.Instance.GoToTitleAfterDeath();
+        Debug.Log("[PlayerDeath] 타이틀로");
     }
 
     // ─────────────────────── 입력 비활성화 ───────────────────────

@@ -63,6 +63,12 @@ public class UIItemTooltip : MonoBehaviour
     [Tooltip("위 어두운 덮개에도 등급 색이 섞이는 정도 (12.09, 0 이면 검정 그대로)")]
     [SerializeField] [Range(0f, 1f)] private float coverRarityTint = 0.45f;
 
+    // 씬마다 저장된 값이 옅어도 등급 색이 툴팁 전체에 보이도록 쓰는 최소값 (12.14)
+    private const float MIN_BACK_RARITY_TINT = 1f;      // 12.14 더 진하게 (0.85에서)
+    private const float MIN_COVER_RARITY_TINT = 1f;     // 12.14 더 진하게 (0.9에서)
+    private const float COVER_RARITY_BRIGHTNESS = 0.7f;    // 덮개 등급 색 밝기 (흰 글자가 읽히는 정도, 12.14 0.55에서)
+    private const float MIN_COVER_ALPHA = 0.65f;           // 덮개 최소 진하기 (12.14 등급 색이 더 진하게 보이게)
+
     // 아이콘 칸 안쪽 등급 색 바탕
     private Image _iconRarityBg;
     // 툴팁 아래 바탕 (배경 그림)
@@ -370,21 +376,26 @@ public class UIItemTooltip : MonoBehaviour
             _iconRarityBg.color = bgColor;
         }
 
-        // 툴팁 바탕 그림도 등급 색으로 물들임
+        // 툴팁 바탕 그림도 등급 색으로 물들임 (12.14 바탕 전체가 등급 색으로 보이게 최소 진하기를 올림)
         if (_backImage != null)
         {
-            Color cardColor = Color.Lerp(backColor, rarityColor, cardRarityTint);
+            float fBackTint = Mathf.Max(cardRarityTint, MIN_BACK_RARITY_TINT);
+            Color cardColor = Color.Lerp(backColor, rarityColor, fBackTint);
             cardColor.a = backColor.a;
             _backImage.color = cardColor;
         }
 
         // 위 덮개도 등급 색으로 물들여 바탕 색 차이가 잘 보이게 (12.09)
+        // 12.14: 검정에 가깝던 덮개를 어두운 등급 색으로 바꿔 툴팁 전체가 등급 색으로 보이게. 흰 글자가 읽히도록 어두운 정도는 유지
         if (_coverImage != null)
         {
-            Color darkRarity = rarityColor * 0.45f;
-            Color coverColor = Color.Lerp(cardOverlayColor, darkRarity, coverRarityTint);
-            coverColor.a = cardOverlayColor.a;
+            float fCoverTint = Mathf.Max(coverRarityTint, MIN_COVER_RARITY_TINT);
+            Color darkRarity = rarityColor * COVER_RARITY_BRIGHTNESS;
+            Color coverColor = Color.Lerp(cardOverlayColor, darkRarity, fCoverTint);
+            coverColor.a = Mathf.Max(cardOverlayColor.a, MIN_COVER_ALPHA);
             _coverImage.color = coverColor;
+            // 인벤토리 칸처럼 오로라 일렁임 (12.14)
+            RarityAuroraFX.Apply(_coverImage, coverColor, coverColor.a - 0.05f, coverColor.a + 0.15f);
         }
     }
 
