@@ -573,6 +573,7 @@ MonoBehaviour:
     text: "\uB2E4\uC2DC \uB208\uC744 \uB72C \uAE30\uC0AC\uB294, \uC138\uACC4\uC218\uC758
       \uBFCC\uB9AC\uB85C \uD5A5\uD55C\uB2E4."
   skipButton: {fileID: 2125446489}
+  openingMusic: {fileID: 8300000, guid: 0abda46691ab46f3b9001efe2866ca25, type: 3}
   townSceneName: Town
 --- !u!114 &834474813
 MonoBehaviour:

@@ -333,6 +333,21 @@
 
 ## 작업 기록 (최신순)
 
+### 2026-12-14 (김보민) 사운드 다시 넣기, 사망 화면 타이틀로 버튼, 두 번째 타이틀 영상 (Claude 작업)
+- 사운드 다시 넣기: 12.11 에 했지만 커밋 전에 지워진 작업을 현재 main 위에 다시 적용
+  - 타이틀: 영상 3초 지점부터 소개 음악(TitleIntroSound.mp3) 반복 재생, 건너뛰면 그 시점부터, 볼륨은 배경음(BGM) 볼륨 (TitleVideoBackground.introSound)
+  - 오프닝: 배경 음악(OpeningBGM.mp3) 반복, 끝날 때 줄이며 다음 씬으로 (OpeningUI.openingMusic, 배경음 볼륨)
+  - 2층, 3층 배경음을 BGM_Floor_2_Epic.mp3, BGM_Floor_3_Epic.mp3 로 교체 (씬의 GameCore 덮어쓰기 값과 GameCore 프리팹 track 3, 4)
+  - 보스: AudioManager.CheckBossMusic 이 니드호그 모델이 화면 안 90m 이내에 보이면 BGM_Boss.mp3 (track 5) 로 1.5초 전환
+- 사망 화면 타이틀로 버튼 (PlayerDeath, 정건희 파일, "김보민 12.14" 표시): 게임 종료 대신 다시하기와 같은 부활 처리(체력 회복, 기본 무기) 후 GameManager.GoToTitleAfterDeath 로 이동
+  - GoToTitleAfterDeath: 층 0, 열쇠 비움, GameOver 상태를 풀고 저장한 뒤 타이틀로. 이어하기는 마을에서 시작하고 잃은 아이템은 그대로
+  - 위험: GameOver 상태에서는 저장이 막혀 있어, 상태를 풀지 않으면 죽기 전 저장으로 이어하기가 되어 아이템이 되살아남
+- 인게임에서 타이틀로 갔을 때 영상이 안 나오던 문제: TitleVideoBG 가 Title 씬 PersistentCanvas 아래에 있었음. 두 번째 타이틀부터는 PersistentCanvas 가 중복이라 스스로 지워지면서 영상도 함께 사라짐. TitleVideoBG 를 Title 씬 루트로 옮김
+- 죽는 순간 배경 음악 끄기: GameManager.OnPlayerDeath 에서 AudioManager.StopBGM 0.5초 (줄이는 처리가 unscaled 시간이라 timeScale 0 에서도 동작). 다시하기로 마을에 가면 PlayFloorBGM 이 마을 음악을 다시 틂. 멀티에서 동료가 있어 관전하는 경우는 게임이 계속되므로 끄지 않음
+- 몬스터 방향 표시 키는 이미 F10 (12.13 main 반영). F8 은 CheatKeys 몬스터 처치 키
+- 안 쓰는 에디터 도구 정리: 한 번 쓰고 끝난 도구와 임시 테스트 도구 48개를 지우는 메뉴(Yggdrasil/안 쓰는 에디터 도구 지우기 (12.14), EditorToolCleanup1214) 추가. 누르면 지우고 메뉴 파일도 스스로 지움. 남긴 것: 사운드 자동 연결, 애니메이션 연결, 아이템 드롭 모델 연결, 새 UI 이미지 적용(12.10), 화면 비율, 몬스터 방향, 크기, 층 맵 크기, 나무 교체 창, 길찾기 다시 굽기, 점검 도구 2개, 정건희 도구와 테이블 변환
+- 미확인: 유니티에서 컴파일, 실제 플레이로 각 기능 확인
+
 ### 2026-12-14 (정건희) 치트 이동 후 카메라가 따라오지 않던 문제 수정 (Programming/GamePlay 브랜치, Claude 작업)
 - 증상: 빌드에서 F6 이동(보스 구역 앞 포함) 뒤 캐릭터가 맵이 아닌 곳에 있는 것처럼 보이고, 게임을 껐다 켜면 정상
 - 원인: 메인 카메라(CameraFollow)는 DontDestroyOnLoad 로 층을 넘어 유지되는데, 집 안에서는 고정 위치로 옮기고 추적을 끈다(MoveToFixedPoint). 집 안에서 치트로 바로 이동하면 문을 나서는 처리가 없어 추적이 꺼진 채 남아 빈 화면이 보임. 순간이동 좌표 자체는 빌드 Player.log 와 에디터가 같았고(360.18, 10.15, 463.03) NavMesh 위였음
@@ -1170,3 +1185,14 @@
 - 학자 감정 창 유물 그림이 흐리던 문제: 반투명 테두리 Image 가 Icon Image 보다 뒤 순서(위에 그려짐)라 그림을 덮고 있었음. ScholarPanel 자식 순서를 바꿔 테두리를 그림 뒤로 보냄
 - 세계수가 사라졌던 문제: 옛 나무 지우기(TownTreePlacer)가 세계수 몸통 tree4.2 와 큰 잎 b 까지 지웠음. GitHub 12.09 art 커밋(a844863)의 Town.unity 에서 두 오브젝트(위치, 크기, 붙어 있던 콜라이더 포함)를 그대로 가져와 다시 넣음
 - 몸이 큰 몬스터(땅 속성)는 체력바가 몸에 가려지던 문제: HealthBarBillboard 가 시작할 때 모델 꼭대기(뼈대 모델은 자세를 구워 계산) 0.5 위로 체력바를 올림. 원래 자리가 더 높으면 그대로
+
+### 12.14 음악 크기 조절
+- 오프닝 음악(OpeningBGM.mp3): 원본이 다른 곡보다 매우 작게 녹음되어 파일 자체를 키움 (약 -40에서 -13 LUFS, 파일 이름과 meta 그대로)
+- 타이틀 음악: Title 씬 TitleVideoBackground.introSoundVolume 을 1에서 0.5로 낮춤
+- 보스 BGM 이 안 나오던 문제: AudioManager.CheckBossMusic 를 한 번만 확인에서 매 프레임 확인으로 변경. 보스 머리가 화면에 보이거나(겉면 90m 안) 플레이어가 45m 안이면 보스 BGM. 사망으로 음악을 끈 상태는 건드리지 않음. 전환 시 콘솔에 "[AudioManager] 보스 발견" 로그
+- 보스 BGM 판정을 거리 기준으로 다시 바꿈: 플레이어가 보스 머리 50m 안이면 보스 BGM, 70m 밖이면 3층 BGM 으로 복귀 (AudioManager 인스펙터 bossEnterDistance, bossExitDistance). 화면 판정은 3층 시작 지점에서도 켜져서 뺌
+- 주의: BGM_Boss.mp3 파일이 처음부터 소리 없는 파일이었음 (12.11 적용분). 보스 음원 교체 필요
+- 보스 음원 교체: BGM_Boss.mp3 를 Frost_Giants_Wrath.mp3 로 바꿔 넣음 (파일 이름과 meta 그대로, 앨범 그림 정보는 뺌)
+- 보스 BGM 최종: 3층 BossArenaZone(BossZoneCamera 상자) 안이면 보스 BGM, 상자 밖 3m 더 나가면 3층 BGM. 이전 거리 방식은 보스 오브젝트 중심이 계산에 들어가서 구역을 나가도 70m 가 안 돼 복귀가 안 됐음
+- 보스 처치(BossNidhogg.Phase 가 Dead 또는 Ending)하면 보스 BGM 을 2초 동안 줄여서 끄고 다시 켜지 않음
+- 엔딩 음악: EndingUI 에 endingMusic 추가, Ending 씬에 OpeningBGM.mp3 연결. 엔딩이 열리면 AudioManager BGM 은 끄고 이 곡을 반복 재생 (볼륨은 배경음 설정)

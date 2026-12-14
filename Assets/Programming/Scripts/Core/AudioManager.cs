@@ -17,6 +17,8 @@ using UnityEngine.EventSystems;
 ///   AudioManager.Instance.PlayBGM(BGMTrack.Floor1, fadeTime: 1.5f);
 ///   AudioManager.Instance.PlaySFX(SFXClip.CoinFlip);
 ///   AudioManager.Instance.SetBGMVolume(0.8f);
+/// - 3층 보스(니드호그)가 화면에 처음 보이면 보스 BGM(Floor3Boss)으로 바꾸고, 그 층에 있는 동안 유지 (12.11)
+/// - 12.14: 3층 BossArenaZone 상자 안이면 보스 BGM, 밖으로 나가면 3층 BGM, 보스를 처치하면 BGM 끔
 /// </summary>
 
 // ───────────────────────────────────────────
@@ -569,9 +571,102 @@ public class AudioManager : MonoBehaviour
         PlaySFX(SFXClip.UIButton);
     }
 
+    // 보스 구역(BossArenaZone 상자) 안이면 보스 BGM, 밖으로 나가면 3층 BGM, 보스 처치하면 끔 (12.11, 12.14 구역 상자 기준으로 변경)
+    [Header("보스 구역 BGM")]
+    [Tooltip("구역 상자 밖으로 이 거리(미터)만큼 더 나가야 3층 BGM 으로 돌아감. 경계에서 음악이 왔다 갔다 하지 않게")]
+    [SerializeField] private float bossExitMargin = 3f;
+    [Tooltip("구역 상자를 못 찾았을 때만 쓰는 거리. 보스 머리에서 이 거리 안이면 보스 구역")]
+    [SerializeField] private float bossEnterDistance = 40f;
+    private const float BOSS_BGM_FADE = 1.5f;
+    private const float BOSS_DEFEAT_FADE = 2f;      // 보스 처치 후 음악이 줄어드는 시간
+    private BossHead[] _bossHeads = null;
+    private BossNidhogg _cachedBoss = null;          // 아래 캐시를 만든 보스
+    private Collider _bossZone = null;               // BossArenaZone 상자
+    private BossNidhogg _defeatedBoss = null;        // 처치 음악 정리를 이미 한 보스
+
+    // 매 프레임 확인 (김보민 12.14)
+    private void CheckBossMusic()
+    {
+        BossNidhogg boss = BossNidhogg.Instance;
+        if (boss == null || PlayerController.Instance == null)
+        {
+            return;
+        }
+        if (_cachedBoss != boss)
+        {
+            _cachedBoss = boss;
+            _bossHeads = boss.GetComponentsInChildren<BossHead>(true);
+            _bossZone = null;
+            BossZoneCamera zone = FindFirstObjectByType<BossZoneCamera>();
+            if (zone != null)
+            {
+                _bossZone = zone.GetComponent<Collider>();
+            }
+        }
+
+        // 보스를 처치하면 보스 음악을 끄고, 그 뒤로는 다시 켜지 않음
+        if (boss.Phase == BossNidhogg.BossPhase.Dead || boss.Phase == BossNidhogg.BossPhase.Ending)
+        {
+            if (_defeatedBoss != boss)
+            {
+                _defeatedBoss = boss;
+                Debug.Log("[AudioManager] 보스 처치, BGM 끔");
+                StopBGM(BOSS_DEFEAT_FADE);
+            }
+            return;
+        }
+
+        // 사망 등으로 음악을 끈 상태면 건드리지 않음
+        if (currentTrack == BGMTrack.None)
+        {
+            return;
+        }
+
+        Vector3 playerPos = PlayerController.Instance.transform.position;
+        if (currentTrack != BGMTrack.Floor3Boss && IsInBossZone(boss, playerPos, 0f) == true)
+        {
+            Debug.Log("[AudioManager] 보스 구역 들어감, 보스 BGM 재생");
+            PlayBossZoneBGM(BOSS_BGM_FADE);
+        }
+        else if (currentTrack == BGMTrack.Floor3Boss && IsInBossZone(boss, playerPos, bossExitMargin) == false)
+        {
+            Debug.Log("[AudioManager] 보스 구역 벗어남, 3층 BGM 재생");
+            PlayBGM(BGMTrack.Floor3, BOSS_BGM_FADE);
+        }
+    }
+
+    // 플레이어가 보스 구역 안인지. _margin 만큼 구역을 넓혀서 확인 (높이는 무시)
+    private bool IsInBossZone(BossNidhogg _boss, Vector3 _playerPos, float _margin)
+    {
+        if (_bossZone != null)
+        {
+            Bounds b = _bossZone.bounds;
+            float fHalfX = b.extents.x + _margin;
+            float fHalfZ = b.extents.z + _margin;
+            bool bInX = Mathf.Abs(_playerPos.x - b.center.x) <= fHalfX;
+            bool bInZ = Mathf.Abs(_playerPos.z - b.center.z) <= fHalfZ;
+            return bInX == true && bInZ == true;
+        }
+
+        // 구역 상자가 없으면 가장 가까운 머리까지 거리로 판단
+        for (int i = 0; i < _bossHeads.Length; i++)
+        {
+            if (_bossHeads[i] == null)
+            {
+                continue;
+            }
+            if (Vector3.Distance(_bossHeads[i].transform.position, _playerPos) < bossEnterDistance + _margin)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void Update()
     {
         PlayButtonClickSound();
+        CheckBossMusic();
 
         // 내 플레이어에 발소리 붙이기 (플레이어 스크립트를 건드리지 않고 여기서 붙임, 12.09)
         if (PlayerController.Instance != null && PlayerController.Instance.GetComponent<PlayerFootstepAudio>() == null)

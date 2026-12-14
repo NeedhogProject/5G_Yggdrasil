@@ -2,6 +2,7 @@
 // 엔딩 씬 진행 담당. 씬이 열리면 엔딩 컷신을 재생하고, 끝나면 타이틀 복귀 버튼을 보여준다.
 // 함께 싸운 인원(1명 / 2명)에 따라 다른 컷 목록(이미지)을 재생한다. 인원은 GameManager.EndingPartySize 에서 읽는다.
 // 컷 연출(타자기 출력, 스킵, 3초 뒤 자동 전환, 크로스페이드)은 CutscenePlayer 가 담당한다.
+// 엔딩 동안 오프닝과 같은 배경 음악(endingMusic)을 반복 재생한다. 볼륨은 설정의 배경음 볼륨 (12.14)
 // 각 컷 목록의 문구는 기획 문구로 미리 채워져 있고, 이미지는 인스펙터에서 컷마다 넣으면 된다.
 // 담당: 김보민
 
@@ -44,6 +45,17 @@ public class EndingUI : MonoBehaviour
     [Tooltip("GameManager 가 없을 때(엔딩 씬 단독 테스트) 이동할 타이틀 씬 이름")]
     [SerializeField] private string titleSceneName = "Title";
 
+    [Header("배경 음악 (12.14)")]
+    [Tooltip("엔딩 동안 반복 재생할 음악 (오프닝과 같은 곡)")]
+    [SerializeField] private AudioClip endingMusic = null;
+
+    [Tooltip("음악 크기 (설정의 배경음 볼륨에 곱함)")]
+    [SerializeField] [Range(0f, 1f)] private float musicVolume = 1f;
+
+    private const string KEY_BGM_VOL = "BGMVolume";   // AudioManager 와 같은 저장 이름
+    private const float DEFAULT_BGM_VOL = 0.7f;
+    private AudioSource _music = null;
+
     private bool _bPlayed = false;
 
     // 기획 엔딩 문구 4컷 (이미지는 비워둠)
@@ -84,10 +96,42 @@ public class EndingUI : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
+        PlayMusic();
+
         if (playOnStart == true)
         {
             Show();
         }
+    }
+
+    // 엔딩 음악 반복 재생. 남아 있던 게임 배경 음악은 끔
+    private void PlayMusic()
+    {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.StopBGM();
+        }
+        if (endingMusic == null)
+        {
+            return;
+        }
+        _music = gameObject.AddComponent<AudioSource>();
+        _music.clip = endingMusic;
+        _music.loop = true;
+        _music.playOnAwake = false;
+        _music.spatialBlend = 0f;
+        _music.volume = GetBGMVolume() * musicVolume;
+        _music.Play();
+    }
+
+    // AudioManager 가 있으면 그 값, 없으면(엔딩 씬 단독 테스트) 저장된 값
+    private float GetBGMVolume()
+    {
+        if (AudioManager.Instance != null)
+        {
+            return AudioManager.Instance.BGMVolume;
+        }
+        return PlayerPrefs.GetFloat(KEY_BGM_VOL, DEFAULT_BGM_VOL);
     }
 
     private void OnDestroy()

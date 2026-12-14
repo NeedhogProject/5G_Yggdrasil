@@ -260,6 +260,12 @@ MonoBehaviour:
   bgmEntries:
   - track: 1
     clip: {fileID: 8300000, guid: 40f421fc0ba95ae4eae4f89901bb748b, type: 3}
+  - track: 3
+    clip: {fileID: 8300000, guid: 571702c3c8474c85a6fda3ccc08d91ed, type: 3}
+  - track: 4
+    clip: {fileID: 8300000, guid: f76d2298689a4f24b717a8c78b0e6fa6, type: 3}
+  - track: 5
+    clip: {fileID: 8300000, guid: 0b6854aa84e04953a9fa7ef137356d76, type: 3}
   sfxEntries:
   - sfx: 0
     clip: {fileID: 8300000, guid: bdbc7ead7e2a83b459ed06b9194f27bf, type: 3}

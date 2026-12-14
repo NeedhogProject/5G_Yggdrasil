@@ -2118,7 +2118,6 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1377487329}
   - {fileID: 575199423}
   - {fileID: 86593484}
   m_Father: {fileID: 0}
@@ -66126,7 +66125,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 48025940}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -66152,6 +66151,8 @@ MonoBehaviour:
   uiRoot: {fileID: 0}
   titleSceneName: Title
   skipButtonSprite: {fileID: 21300000, guid: 32fe3f5c5b467ce4fadf729620ae43e5, type: 3}
+  introSound: {fileID: 8300000, guid: 1e97011b0b0642b8a65b6f20c524c699, type: 3}
+  introSoundVolume: 0.5
   skipButtonText: "\uAC74\uB108\uB6F0\uAE30"
 --- !u!328 &1377487331
 VideoPlayer:
@@ -109022,6 +109023,7 @@ MonoBehaviour:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 1377487329}
   - {fileID: 1616835959}
   - {fileID: 375176118}
   - {fileID: 693962620}

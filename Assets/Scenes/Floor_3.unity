@@ -26703,7 +26703,7 @@ PrefabInstance:
     - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
       propertyPath: bgmEntries.Array.data[0].clip
       value: 
-      objectReference: {fileID: 8300000, guid: b35f46889513e664cb3760b96728fd1a, type: 3}
+      objectReference: {fileID: 8300000, guid: f76d2298689a4f24b717a8c78b0e6fa6, type: 3}
     - target: {fileID: 113282000785982979, guid: b7b3b49abd845f44d96f434ab5d1a1b9, type: 3}
       propertyPath: sfxEntries.Array.data[22].sfx
       value: 11

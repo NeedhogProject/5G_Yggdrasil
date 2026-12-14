@@ -1441,6 +1441,8 @@ MonoBehaviour:
   skipButton: {fileID: 284273179}
   returnButtonFadeDuration: 1
   titleSceneName: Title
+  endingMusic: {fileID: 8300000, guid: 0abda46691ab46f3b9001efe2866ca25, type: 3}
+  musicVolume: 1
 --- !u!114 &1776067963
 MonoBehaviour:
   m_ObjectHideFlags: 0
